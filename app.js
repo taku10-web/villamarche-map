@@ -654,7 +654,7 @@ app.addEventListener('click', function (e) {
   var b;
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
   if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
-  if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
+  if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (!document.getElementById('mapc')) window.scrollTo({ top: 0, behavior: 'smooth' }); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
   if ((b = e.target.closest('[data-gl]'))) { GL.loc = b.dataset.gl; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('[data-gt]'))) { GL.t = b.dataset.gt; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('#gal [data-gp]'))) { galSheet(b.dataset.gp); return; }
