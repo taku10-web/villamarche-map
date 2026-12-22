@@ -1,5 +1,5 @@
 /* オフラインでも開けるようにするしくみ。中身を更新したら VER の数字を上げる */
-var VER = 'vm2027-v77';
+var VER = 'vm2027-v78';
 var CORE = ['./', 'index.html', 'app.js', 'data.js', 'manifest.webmanifest', 'img/floor.svg', 'img/hero.jpg', 'img/icon-192.png', 'shindan/index.html', 'shindan/hero.jpg'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(CORE); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
