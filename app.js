@@ -98,9 +98,34 @@ function vHome() {
     '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
     '<a href="#/map/wed" style="--navy:#9A7B4F"><span class="ic">✧</span><b>結婚式モード</b><small>式場の写真をマップで</small></a>' +
-    '<a href="' + esc(E.instagram) + '" target="_blank" rel="noopener" style="--navy:#C8643B"><span class="ic">◎</span><b>公式Instagram</b><small>最新情報をお知らせ</small></a>' +
+    '<a href="#/gallery" style="--navy:#5E9FC2"><span class="ic">▦</span><b>フォトギャラリー</b><small>実際の結婚式の写真</small></a>' +
     '</nav>' + tip +
-    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a></p>';
+    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
+}
+
+/* --- フォトギャラリー(結婚式モードと同じ写真 GAL.photos。場所で絞り込み) --- */
+var GL = { loc: 'all' };
+var GLOC = ['ガーデン', 'チャペル', '披露宴会場', 'エントランス'];
+function vGallery() {
+  if (!window.GAL) return header('フォトギャラリー') + '<p class="empty">写真を読み込めませんでした。</p>';
+  return header('フォトギャラリー') + '<div class="bar"><p class="glead">ヴィラ・エステリオで実際にあった結婚式の写真です。</p>' +
+    '<div class="chips g2" id="gloc" style="grid-template-columns:repeat(5,1fr)">' + [['all', 'すべて']].concat(GLOC.map(function (l) { return [l, l]; })).map(function (x) {
+      return '<button type="button" data-gl="' + esc(x[0]) + '" aria-pressed="' + (GL.loc === x[0]) + '">' + esc(x[1]) + '</button>';
+    }).join('') + '</div></div><div id="gal"></div>';
+}
+function galList() { return GAL.photos.filter(function (p) { return GL.loc === 'all' || p.l.indexOf(GL.loc) >= 0; }); }
+function renderGal() {
+  var el = document.getElementById('gal'); if (!el || !window.GAL) return;
+  var L = galList();
+  el.innerHTML = '<p class="cnt">' + L.length + '枚</p>' + (L.length ? '<div class="ggrid">' + L.map(function (p) {
+    return '<button type="button" class="gph" data-gp="' + esc(p.f) + '"><img src="' + (GAL.dir || 'shindan/photos/') + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508" loading="lazy" decoding="async"></button>';
+  }).join('') + '</div>' : '<p class="empty">この場所の写真はまだありません。</p>');
+}
+function galSheet(f) {
+  var L = galList(), i = 0; L.forEach(function (p, j) { if (p.f === f) i = j; }); var p = L[i]; if (!p) return;
+  openSheet('<div class="gsh"><img src="' + (GAL.dir || 'shindan/photos/') + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
+    '<p class="gtags">' + p.l.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</p>' +
+    '<div class="gnav"><button type="button" data-gp="' + esc((L[i - 1] || L[L.length - 1]).f) + '">‹ 前の写真</button><span>' + (i + 1) + ' / ' + L.length + '</span><button type="button" data-gp="' + esc((L[i + 1] || L[0]).f) + '">次の写真 ›</button></div></div>');
 }
 
 /* --- 披露宴タイプ診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
@@ -170,7 +195,7 @@ function setWed(on) {
 }
 function wedSheet(i, k) {
   var w = WED[i], L = GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }); k = k || 0; var p = L[k]; if (!p) return;
-  openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="shindan/photos/' + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
+  openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="' + (GAL.dir || 'shindan/photos/') + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
     '<div class="gnav"><button type="button" data-wedp="' + i + ':' + ((k - 1 + L.length) % L.length) + '">‹ 前の写真</button><span>' + (k + 1) + ' / ' + L.length + '</span><button type="button" data-wedp="' + i + ':' + ((k + 1) % L.length) + '">次の写真 ›</button></div></div>');
 }
 /* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
@@ -409,6 +434,7 @@ var shbg = document.getElementById('shbg');
 sc.addEventListener('click', function (e) {
   var b = e.target.closest('[data-kcs]'); if (b) { shopSheet(byCode[b.dataset.kcs.toUpperCase()], b.dataset.from || 'kc'); return; }
   if ((b = e.target.closest('[data-wedp]'))) { var q = b.dataset.wedp.split(':'); wedSheet(+q[0], +q[1]); return; }
+  if ((b = e.target.closest('[data-gp]'))) { galSheet(b.dataset.gp); return; }
   if ((b = e.target.closest('[data-goto]'))) { closeSheet(); if (mapInit.focus) mapInit.focus(byCode[b.dataset.goto.toUpperCase()]); return; }
   if ((b = e.target.closest('[data-kcback]'))) { var f = b.dataset.kcback; if (f.indexOf('b:') === 0) boothSheet(f.slice(2)); else if (f.indexOf('g:') === 0) gSheet(f.slice(2)); else kcSheet(); }
 });
@@ -637,6 +663,7 @@ function route() {
     case 'places': html = vPlaces(); break;
     case 'fav': html = vFav(); break;
     case 'shindan': html = vShindan(); break;
+    case 'gallery': html = vGallery(); after = renderGal; break;
     default: html = vHome();
   }
   app.innerHTML = html;
@@ -656,6 +683,8 @@ app.addEventListener('click', function (e) {
   if ((b = e.target.closest('#chips [data-g="wed"]'))) { if (document.getElementById('mapc')) { setWed(!st.wed); } else { location.hash = '#/map/wed'; } return; }
   if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (st.wed) setWed(false); if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
   if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (!document.getElementById('mapc')) window.scrollTo({ top: 0, behavior: 'smooth' }); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
+  if ((b = e.target.closest('[data-gl]'))) { GL.loc = b.dataset.gl; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if ((b = e.target.closest('#gal [data-gp]'))) { galSheet(b.dataset.gp); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('[data-jump]'))) {
     var sl = document.getElementById('sld'), card = sl && sl.children[+b.dataset.jump];
