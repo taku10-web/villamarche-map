@@ -37,11 +37,11 @@ function dayBar() {
     return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (st.day === d[0]) + '">' + d[1] + '</button>';
   }).join('') + '</div>';
 }
-function chipBar() {
+function chipBar(onMap) {
   return '<div class="chips" id="chips"><button type="button" data-g="all" aria-pressed="' + (st.g === 'all') + '">すべて</button>' +
     ['kc', 'food', 'shop', 'ws'].map(function (k) {
       return '<button type="button" style="' + gv(k) + '" data-g="' + k + '" aria-pressed="' + (st.g === k) + '">' + G[k].ja + '</button>';
-    }).join('') + '<button type="button" style="--g:#D2556E" data-g="fav" aria-pressed="' + (st.g === 'fav') + '">♥ お気に入り</button></div>';
+    }).join('') + '<button type="button" style="--g:#D2556E" data-g="fav" aria-pressed="' + (st.g === 'fav') + '">♥ お気に入り</button>' + (onMap ? '<button type="button" style="--g:#1F80A8" data-flea="1">フリマ会場</button>' : '') + '</div>';
 }
 
 /* ---------- 開催までのカウントダウン ---------- */
@@ -140,7 +140,7 @@ function vMap() {
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
-  return header('館内マップ') + '<div class="bar">' + chipBar() + dayBar() + '</div>' +
+  return header('館内マップ') + '<div class="bar">' + chipBar(1) + dayBar() + '</div>' +
     '<div class="mapv" id="mapv"><div class="msch"><input id="mq" type="search" placeholder="お店・販売物でさがす(例: カレー)" enterkeyhint="search" autocomplete="off" aria-label="マップでお店をさがす"><div id="mres" class="mres" hidden></div></div><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
     '<div class="legend">' + ['kc', 'food', 'shop', 'ws'].map(function (k) { return '<div style="' + gv(k) + '"><i></i>' + G[k].ja + '</div>'; }).join('') + '</div>' +
     '<div class="zoom"><button type="button" data-z="1.5" aria-label="拡大">＋</button><button type="button" data-z="0.667" aria-label="縮小">－</button><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div></div>';
@@ -265,6 +265,26 @@ function mapInit(focus) {
   });
   mapFilter();
   mapSearch(function (s) { msFocus(s); });
+  // ジャンルを押したら、そのエリアへ地図を動かす
+  mapInit.area = function (k) {
+    var r = null;
+    function fitBox(x0, y0, x1, y1, smax) {
+      var s = Math.max(fit, Math.min(smax || 0.9, W / (x1 - x0), (H - TOP) / (y1 - y0)));
+      mp.s = s; mp.tx = W / 2 - (x0 + x1) / 2 * s; mp.ty = TOP + (H - TOP) / 2 - (y0 + y1) / 2 * s; apply(true);
+    }
+    if (k === 'kc') { center(KCZ.x, KCZ.y + 20, 0.75); r = c.querySelector('.kcz'); }
+    else if (k === 'flea') {
+      var fi = -1; VM.places.forEach(function (p, i) { if (p.go === 'flea') fi = i; });
+      if (fi >= 0) { var fp = VM.places[fi]; center(fp.x / 100 * MW, fp.y / 100 * MH, 0.75); r = c.querySelector('[data-p="' + fi + '"]'); }
+    } else if (k === 'all') { fitBox(A.x0, A.y0, A.x1, A.y1, 0.8); }
+    else {
+      var P = booths().filter(function (b) { return k === 'fav' ? b.list.some(isFav) : b.list.some(function (s) { return s.g === k; }); });
+      if (!P.length) return;
+      var xs = P.map(function (b) { return b.x / 100 * MW; }), ys = P.map(function (b) { return b.y / 100 * MH; });
+      var m = 110; fitBox(Math.min.apply(0, xs) - m, Math.min.apply(0, ys) - m, Math.max.apply(0, xs) + m, Math.max.apply(0, ys) + m, 1.1);
+    }
+    if (r) { r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); }
+  };
   function msFocus(focus) {
     [].forEach.call(c.querySelectorAll('.pin.hit'), function (e) { e.classList.remove('hit'); });
     var t = focus.place ? focus.place : focus;
@@ -525,7 +545,8 @@ function route() {
 app.addEventListener('click', function (e) {
   var b;
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
-  if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); return; }
+  if ((b = e.target.closest('#chips [data-flea]'))) { if (mapInit.area) mapInit.area('flea'); return; }
+  if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); return; }
   if ((b = e.target.closest('[data-jump]'))) {
     var sl = document.getElementById('sld'), card = sl && sl.children[+b.dataset.jump];
