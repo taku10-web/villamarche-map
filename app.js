@@ -1,0 +1,537 @@
+(function () {
+'use strict';
+var VM = window.VM, G = VM.genres, E = VM.event;
+var app = document.getElementById('app');
+var MW = 2285, MH = 1315; // マップ画像の大きさ(px)
+var GO = { kc: 0, food: 1, shop: 2, ws: 3 };
+var DY = { both: '両日', '30': '30日(土)', '31': '31日(日)', tbd: '日程調整中' };
+var PI = { wc: 'WC', info: 'i', baby: '授', smoke: '煙', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場' };
+var st = { day: 'all', g: 'all', q: '' };
+var shops = VM.shops.slice().sort(function (a, b) { return (GO[a.g] - GO[b.g]) || ((a.no || 99) - (b.no || 99)); });
+var FAV = {};
+try { (JSON.parse(localStorage.getItem('vm-fav') || '[]')).forEach(function (c) { FAV[c] = 1; }); } catch (e) {}
+function isFav(s) { return !!FAV[s.code]; }
+function toggleFav(c) { if (FAV[c]) delete FAV[c]; else FAV[c] = 1; try { localStorage.setItem('vm-fav', JSON.stringify(Object.keys(FAV))); } catch (e) {} }
+function favBtn(s, pill) { return '<button type="button" class="fav' + (pill ? ' favp' : '') + '" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s), pill) + '</button>'; }
+function favTxt(on, pill) { return pill ? (on ? '♥ お気に入り済み' : '♡ お気に入り') : (on ? '♥' : '♡'); }
+function okG(s) { return st.g === 'all' || (st.g === 'fav' ? isFav(s) : s.g === st.g); }
+var byCode = {}; shops.forEach(function (s) { byCode[s.code.toUpperCase()] = s; });
+
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function gv(g) { return '--g:' + G[g].color + ';--gt:' + G[g].tint; }
+function nn(n) { return n ? (n < 10 ? '0' : '') + n : ''; }
+function okDay(s) { return st.day === 'all' || s.day === 'both' || s.day === st.day; }
+function ig(s) { return 'https://www.instagram.com/' + encodeURIComponent(s.ig) + '/'; }
+function img(s) { return s.img ? VM.imgBase + s.img + '/vm2027_' + s.code + '.jpg' : ''; }
+function booth(s) { return s.booth ? s.booth : '調整中'; }
+function norm(t) {
+  return String(t || '').normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+    .replace(/[\s・\-ー〜~、,.。]/g, '');
+}
+function header(title, back) {
+  return '<header class="hd"><button class="bk" type="button" aria-label="戻る" data-back="' + (back || '#/') + '">←</button><h2>' + esc(title) + '</h2></header>';
+}
+function dayBar() {
+  return '<div class="days" id="days">' + [['all', '両日すべて'], ['30', '30日(土)'], ['31', '31日(日)']].map(function (d) {
+    return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (st.day === d[0]) + '">' + d[1] + '</button>';
+  }).join('') + '</div>';
+}
+function chipBar() {
+  return '<div class="chips" id="chips"><button type="button" data-g="all" aria-pressed="' + (st.g === 'all') + '">すべて</button>' +
+    ['kc', 'food', 'shop', 'ws'].map(function (k) {
+      return '<button type="button" style="' + gv(k) + '" data-g="' + k + '" aria-pressed="' + (st.g === k) + '">' + G[k].ja + '</button>';
+    }).join('') + '<button type="button" style="--g:#D2556E" data-g="fav" aria-pressed="' + (st.g === 'fav') + '">♥ お気に入り</button></div>';
+}
+
+/* ---------- 開催までのカウントダウン ---------- */
+function phase(now) {
+  var d = E.days, i;
+  for (i = 0; i < d.length; i++) {
+    var s = new Date(d[i].start), e = new Date(d[i].end);
+    if (now < s) return { k: 'before', to: s, i: i };
+    if (now < e) return { k: 'open', i: i };
+  }
+  return { k: 'after' };
+}
+function cdHtml() {
+  var now = new Date(), p = phase(now);
+  if (p.k === 'open') return '<p class="cd-l" style="font-size:20px;font-weight:700">ただいま開催中!(' + E.days[p.i].label + ')</p>';
+  if (p.k === 'after') return '<p class="cd-l" style="font-size:16px">ご来場ありがとうございました</p>';
+  var ms = p.to - now, D = Math.floor(ms / 864e5), H = Math.floor(ms / 36e5) % 24, M = Math.floor(ms / 6e4) % 60, S = Math.floor(ms / 1e3) % 60;
+  return '<p class="cd-l" style="margin:0 0 4px">' + (p.i === 0 ? '開催まで あと' : '2日目の開場まで あと') + '</p><div class="cd">' +
+    [[D, 'DAYS'], [H, 'HOURS'], [M, 'MIN'], [S, 'SEC']].map(function (x) { return '<div><b>' + (x[1] === 'DAYS' ? x[0] : nn(x[0]) || '00') + '</b><small>' + x[1] + '</small></div>'; }).join('') +
+    '</div><p class="cd-l"></p>';
+}
+function statusText() {
+  var p = phase(new Date());
+  if (p.k === 'open') return 'ただいま開催中';
+  if (p.k === 'after') return 'ご来場ありがとうございました';
+  var D = Math.ceil((p.to - new Date()) / 864e5);
+  return p.i === 0 ? '開催まで あと' + D + '日' : '2日目は あした10:00から';
+}
+
+/* ---------- スプラッシュ ---------- */
+var splash = document.getElementById('splash'), cdT;
+function showSplash() {
+  splash.hidden = false;
+  var cd = document.getElementById('cd');
+  var tick = function () { cd.innerHTML = cdHtml(); };
+  tick(); cdT = setInterval(tick, 1000);
+  var close = function () { splash.classList.add('hide'); clearInterval(cdT); setTimeout(function () { splash.hidden = true; }, 500); };
+  document.getElementById('go').onclick = close;
+  splash.addEventListener('click', function (e) { if (e.target === splash) close(); });
+}
+
+/* ---------- 画面 ---------- */
+function vHome() {
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var tip = standalone || localStorage.getItem('vm-a2hs') ? '' :
+    '<div class="a2hs" id="a2hs"><span>📲</span><span><b>ホーム画面に追加</b>するとアプリのようにすぐ開けます。<br>iPhone：共有ボタン →「ホーム画面に追加」<br>Android：︙メニュー →「ホーム画面に追加」<br><small>※iPhoneはお気に入りの保存がSafariとホーム画面のアプリで別々になります</small></span><button type="button" aria-label="閉じる" data-x="a2hs">×</button></div>';
+  return '<section class="hero"><p class="en">The 5th</p><h1>VILLA Marché<br>&amp; FreeMarket</h1><p>2027.1.30 sat – 31 sun ／ ' + esc(E.hours) + '<br>' + esc(E.venue) + '</p><span class="st">' + statusText() + '</span></section>' +
+    '<nav class="menu">' +
+    '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
+    '<a href="#/search"><span class="ic">⌕</span><b>お店をさがす</b><small>店名・ジャンル・販売物で検索</small></a>' +
+    '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
+    '<a href="#/flea" style="--navy:#1F80A8"><span class="ic">◫</span><b>フリーマーケット</b><small>26区画の配置と出品ジャンル</small></a>' +
+    '<a class="wide" href="#/fav" style="--navy:#D2556E"><span class="ic">♥</span><span><b>お気に入り</b><br><small>' + (Object.keys(FAV).length ? Object.keys(FAV).length + '店を登録中' : '気になるお店を ♡ で保存') + '</small></span></a>' +
+    '<a class="wide" href="#/shindan"><span class="ic">❦</span><span><b>ふたりの披露宴タイプ診断</b><br><small>2分の質問で、ふたりらしい披露宴のかたちがわかる</small></span></a>' +
+    '</nav>' + tip +
+    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
+}
+
+/* --- 披露宴タイプ診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
+function vShindan() {
+  return header('ふたりの披露宴タイプ診断') + '<iframe class="sdf" src="shindan/index.html" title="ふたりの披露宴タイプ診断"></iframe>';
+}
+
+/* --- マップ --- */
+var mp = null; // {s,tx,ty}
+var BOOTHS = null;
+function booths() {
+  if (BOOTHS) return BOOTHS;
+  var m = {};
+  shops.forEach(function (s) {
+    if (s.g === 'kc' || !s.booth) return;
+    var b = m[s.booth] || (m[s.booth] = { no: s.booth, list: [], x: 0, y: 0 });
+    b.list.push(s); b.x += s.x; b.y += s.y;
+  });
+  BOOTHS = Object.keys(m).map(function (k) {
+    var b = m[k]; b.x /= b.list.length; b.y /= b.list.length;
+    b.g = b.no[0] === 'F' ? 'food' : b.list.every(function (s) { return s.g === 'ws'; }) ? 'ws' : 'shop';
+    b.list.sort(function (a, c) { return (a.day === '31') - (c.day === '31'); });
+    return b;
+  });
+  return BOOTHS;
+}
+function boothOf(no) { return booths().filter(function (b) { return b.no === no; })[0]; }
+function boothShown(b) { return b.list.filter(function (s) { return okDay(s) && okG(s); }); }
+function vMap() {
+  // ピンはブースごとに1つ(30日と31日で同じ枠を使う店もまとめる)
+  var pins = booths().map(function (b) {
+    return '<button type="button" class="pin" data-b="' + esc(b.no) + '" style="' + gv(b.g) + ';left:' + (b.x / 100 * MW) + 'px;top:' + (b.y / 100 * MH) + 'px" aria-label="ブース' + esc(b.no) + '">' + esc(b.no) + '<span class="pn"></span></button>';
+  }).join('') + VM.places.map(function (p, i) {
+    return '<button type="button" class="pin pl ' + p.kind + '" data-p="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + '">' + PI[p.kind] + '</button>';
+  }).join('');
+  pins += '<button type="button" class="pin kcz" data-kc="1" style="' + gv('kc') + ';left:' + KCZ.x + 'px;top:' + KCZ.y + 'px" aria-label="キッチンカーエリア"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span class="pn kzl">キッチンカーエリア</span></button>';
+  pins += (VM.labels || []).map(function (l) {
+    return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
+  }).join('');
+  return header('館内マップ') + '<div class="bar">' + chipBar() + dayBar() + '</div>' +
+    '<div class="mapv" id="mapv"><span class="tmp">※どの枠にどのお店が入るかは仮です</span><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
+    '<div class="legend">' + ['kc', 'food', 'shop', 'ws'].map(function (k) { return '<div style="' + gv(k) + '"><i></i>' + G[k].ja + '</div>'; }).join('') + '</div>' +
+    '<div class="zoom"><button type="button" data-z="1.5" aria-label="拡大">＋</button><button type="button" data-z="0.667" aria-label="縮小">－</button><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div></div>';
+}
+/* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
+var KCZ = { x: 1886, y: 653 };
+function kcList() { return shops.filter(function (s) { return s.g === 'kc' && okDay(s) && (st.g !== 'fav' || isFav(s)); }); }
+function boothOpen(no) {
+  var b = boothOf(no), L = boothShown(b);
+  if (b.list.length === 1) shopSheet(b.list[0]);
+  else if (L.length === 1) shopSheet(L[0]);
+  else boothSheet(no);
+}
+function boothSheet(no) {
+  var b = boothOf(no), L = boothShown(b); if (!L.length) L = b.list;
+  openSheet('<div class="kcs" style="' + gv(b.g) + '"><h3>ブース ' + esc(no) + '</h3><p>' + (b.list.some(function (s) { return s.day !== 'both'; }) ? '日によって出店するお店がかわります。' : 'このブースのお店です。') + '</p>' +
+    L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="b:' + esc(no) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></button>'; }).join('') + '</div>');
+}
+function kcSheet() {
+  var L = kcList();
+  openSheet('<div class="kcs" style="' + gv('kc') + '"><h3>キッチンカーエリア</h3><p>キッチンカーは当日の到着順に並ぶので、場所はエリア内のどこかになります。</p>' +
+    (L.length ? L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></button>'; }).join('') : '<p class="empty">この条件のキッチンカーはありません。</p>') + '</div>');
+}
+function mapFilter() {
+  [].forEach.call(document.querySelectorAll('#mapc .pin[data-b]'), function (el) {
+    var b = boothOf(el.dataset.b), L = boothShown(b);
+    el.classList.toggle('dim', !L.length); el.classList.toggle('fv', L.some(isFav));
+    el.querySelector('.pn').innerHTML = L.map(function (s) { return (b.list.length > 1 && s.day !== 'both' ? '<small>' + DY[s.day].replace(/\(.\)/, '') + '</small> ' : '') + esc(s.name); }).join('<br>');
+  });
+  placeLabels();
+  var kz = document.querySelector('#mapc .kcz');
+  if (kz) { var K = shops.filter(function (s) { return s.g === 'kc' && okDay(s); }); kz.classList.toggle('dim', !K.some(okG)); kz.classList.toggle('fv', K.some(isFav)); }
+}
+/* 店名ラベルが重ならないよう、下→右→左→上の順に空いている所へ置く */
+var plT = 0;
+function placeLabels(wait) {
+  clearTimeout(plT);
+  plT = setTimeout(function () {
+    var c = document.getElementById('mapc'); if (!c || !c.classList.contains('zl')) return;
+    var box = []; c.classList.add('meas'); // 目印のアニメーション中でも本来の大きさで測る
+    function r(e, m) { var q = e.getBoundingClientRect(); return { l: q.left - m, t: q.top - m, r: q.right + m, b: q.bottom + m }; }
+    function hit(a, own) { return box.some(function (b) { return b.el !== own && !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t); }); }
+    [].forEach.call(c.querySelectorAll('.pin:not(.dim)'), function (p) { var q = r(p, 1); q.el = p; box.push(q); });
+    [].forEach.call(c.querySelectorAll('.mlab'), function (p) { box.push(r(p, 1)); });
+    var kz = c.querySelector('.kcz .kzl'); if (kz) box.push(r(kz, 1));
+    [].forEach.call(c.querySelectorAll('.pin[data-b]:not(.dim) .pn'), function (n) {
+      var pos = ['b', 'r', 'l', 't', 'br', 'bl'], ok = null;
+      for (var i = 0; i < pos.length; i++) { n.className = 'pn ' + pos[i]; var q = r(n, 2); if (!hit(q, n.parentNode)) { ok = q; break; } }
+      if (!ok) { n.className = 'pn off'; return; } // 置き場がないときは番号だけ(もう少し拡大すると出る)
+      box.push(ok);
+    });
+    c.classList.remove('meas');
+  }, wait || 40);
+}
+function mapInit(focus) {
+  var v = document.getElementById('mapv'), c = document.getElementById('mapc');
+  var W = v.clientWidth, H = v.clientHeight;
+  var fit = Math.min(W / MW, H / MH);
+  var minS = fit * 0.9, maxS = 2.4;
+  var s0 = Math.max(fit, Math.min(0.6, H * 0.8 / MH));
+  if (!mp) mp = { s: s0, tx: W / 2 - MW * 0.5 * s0, ty: (H - MH * s0) / 2 };
+  function clamp() {
+    mp.s = Math.max(minS, Math.min(maxS, mp.s));
+    var w = MW * mp.s, h = MH * mp.s, m = 60;
+    mp.tx = w < W ? (W - w) / 2 : Math.min(m, Math.max(W - w - m, mp.tx));
+    mp.ty = h < H ? (H - h) / 2 : Math.min(m, Math.max(H - h - m, mp.ty));
+  }
+  var lastS = null;
+  function apply(anim) {
+    clamp();
+    c.style.transition = anim ? 'transform .35s ease' : 'none';
+    c.style.transform = 'translate3d(' + mp.tx + 'px,' + mp.ty + 'px,0) scale(' + mp.s + ')';
+    // ピンの大きさの計算は拡大率が変わったときだけ(パンのたびに全ピンを計算し直すと重くなる)
+    if (mp.s !== lastS) { lastS = mp.s; c.style.setProperty('--ps', Math.max(0.42, Math.min(1, mp.s * 1.6)) / mp.s); c.classList.toggle('zl', mp.s >= 0.85); placeLabels(anim ? 420 : 40); }
+  }
+  function zoomAt(f, px, py, anim) {
+    var ns = Math.max(minS, Math.min(maxS, mp.s * f)); f = ns / mp.s;
+    mp.tx = px - (px - mp.tx) * f; mp.ty = py - (py - mp.ty) * f; mp.s = ns; apply(anim);
+  }
+  function center(x, y, s) { mp.s = s; mp.tx = W / 2 - x * s; mp.ty = H / 2 - y * s; apply(true); }
+  apply(false);
+  var P = {}, moved = 0, last = null;
+  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom')) return; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
+  if (mapInit.off) mapInit.off();
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+  mapInit.off = function () { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
+  function onMove(e) {
+    if (!P[e.pointerId] || !document.body.contains(v)) return;
+    var ids = Object.keys(P), p = P[e.pointerId];
+    if (ids.length === 1) {
+      var dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+      mp.tx += dx; mp.ty += dy; apply(false);
+    } else if (ids.length === 2) {
+      var o = P[ids[0] == e.pointerId ? ids[1] : ids[0]];
+      var d0 = Math.hypot(p.x - o.x, p.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y);
+      var r = v.getBoundingClientRect();
+      if (d0 > 0) zoomAt(d1 / d0, (e.clientX + o.x) / 2 - r.left, (e.clientY + o.y) / 2 - r.top, false);
+      moved += 20;
+    }
+    p.x = e.clientX; p.y = e.clientY;
+  }
+  function onUp(e) { delete P[e.pointerId]; }
+  v.addEventListener('wheel', function (e) { e.preventDefault(); var r = v.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
+  v.addEventListener('click', function (e) {
+    var z = e.target.closest('[data-z]');
+    if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
+    if (moved > 8) return;
+    var b = e.target.closest('.pin'); if (!b) { closeSheet(); return; }
+    if (b.dataset.kc) kcSheet();
+    else if (b.dataset.b) boothOpen(b.dataset.b);
+    else { var pl = VM.places[+b.dataset.p]; if (pl.go) location.hash = '#/' + pl.go; else placeSheet(pl); }
+  });
+  mapFilter();
+  if (focus) {
+    var t = focus.place ? focus.place : focus;
+    var isK = !focus.place && focus.g === 'kc';
+    var fb = !focus.place && !isK && focus.booth ? boothOf(focus.booth) : null; if (fb) t = fb;
+    if (isK) center(KCZ.x, KCZ.y, 0.8); else center(t.x / 100 * MW, t.y / 100 * MH, 1.2);
+    var el = focus.place ? c.querySelector('[data-p="' + VM.places.indexOf(focus.place) + '"]') : isK ? c.querySelector('.kcz') : fb ? c.querySelector('[data-b="' + fb.no + '"]') : null;
+    if (el) { el.classList.remove('dim'); el.classList.add('hit'); }
+
+  }
+}
+
+/* --- シート --- */
+var sheet = document.getElementById('sheet'), sc = document.getElementById('sc');
+var shbg = document.getElementById('shbg');
+sc.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-kcs]'); if (b) { shopSheet(byCode[b.dataset.kcs.toUpperCase()], b.dataset.from || 'kc'); return; }
+  if ((b = e.target.closest('[data-kcback]'))) { var f = b.dataset.kcback; if (f.indexOf('b:') === 0) boothSheet(f.slice(2)); else kcSheet(); }
+});
+function openSheet(h) { sc.innerHTML = h; sc.scrollTop = 0; sheet.classList.remove('drag'); sheet.style.transform = ''; sheet.classList.add('on'); shbg.classList.add('on'); }
+function closeSheet() { sheet.classList.remove('on', 'drag'); sheet.style.transform = ''; shbg.classList.remove('on'); }
+document.getElementById('sx').onclick = closeSheet;
+shbg.addEventListener('click', closeSheet);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+// 下へスワイプで閉じる(つまみの所はいつでも、中身は一番上までスクロールしているとき)
+(function () {
+  var d = null;
+  function y(e) { return (e.touches ? e.touches[0] : e).clientY; }
+  function start(e) {
+    if (!sheet.classList.contains('on')) return;
+    var head = !!e.target.closest('#shh');
+    if (!head && sc.scrollTop > 0) return;
+    d = { y0: y(e), t0: Date.now(), dy: 0, head: head, on: head };
+  }
+  function move(e) {
+    if (!d) return;
+    var dy = y(e) - d.y0;
+    if (!d.on) { if (dy < -4) { d = null; return; } if (dy > 6 && sc.scrollTop <= 0) d.on = true; else return; }
+    if (e.cancelable) e.preventDefault();
+    d.dy = Math.max(0, dy);
+    sheet.classList.add('drag'); sheet.style.transform = 'translateY(' + d.dy + 'px)';
+  }
+  function end() {
+    if (!d) return;
+    var v = d.dy / Math.max(1, Date.now() - d.t0), on = d.on, dy = d.dy; d = null;
+    sheet.classList.remove('drag');
+    if (on && (dy > 90 || (dy > 30 && v > 0.5))) closeSheet(); else sheet.style.transform = '';
+  }
+  sheet.addEventListener('touchstart', start, { passive: true });
+  sheet.addEventListener('touchmove', move, { passive: false });
+  sheet.addEventListener('touchend', end); sheet.addEventListener('touchcancel', end);
+  document.getElementById('shh').addEventListener('mousedown', function (e) { start(e); function mm(ev) { move(ev); } function mu() { end(); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); } window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu); });
+})();
+function igHit(s) {
+  if (!s.ig) return '';
+  if (s.ig2) {
+    return '<a class="ighit" href="' + ig(s) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + 'のInstagram(@' + esc(s.ig) + ')を見る" style="top:75.97%;height:2.3%"></a>' +
+      '<a class="ighit" href="https://www.instagram.com/' + encodeURIComponent(s.ig2) + '/" target="_blank" rel="noopener" aria-label="' + esc(s.name) + 'のInstagram(@' + esc(s.ig2) + ')を見る" style="top:78.27%;height:3.96%"></a>';
+  }
+  return '<a class="ighit" href="' + ig(s) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + 'のInstagramを見る"' + (s.igt ? ' style="top:' + s.igt + '%"' : '') + '></a>';
+}
+function shopSheet(s, from) {
+  var bk = from === 'kc' ? '<button type="button" class="shback" data-kcback="kc">← キッチンカー一覧</button>' : from && from.indexOf('b:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← ブース ' + esc(from.slice(2)) + '</button>' : '';
+  if (img(s)) {
+    openSheet(bk + '<div class="spic" style="' + gv(s.g) + '"><div class="pw"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200">' + igHit(s) + '</div><div class="acts">' + favBtn(s, 1) + '</div></div>');
+    return;
+  }
+  openSheet(bk + '<div style="' + gv(s.g) + '"><div style="display:flex;align-items:center;gap:8px;padding-right:40px;margin:0 0 10px"><div style="flex:1;min-width:0"><p class="en" style="color:var(--g);margin:0">' + G[s.g].en + (s.no ? ' No.' + nn(s.no) : '') + '</p>' +
+    '<h3 style="margin:0;font-size:19px;color:var(--navy);line-height:1.35">' + esc(s.name) + '</h3></div>' + favBtn(s) + '</div>' +
+    '<p style="margin:0 0 10px;font-size:13.5px">' + esc(s.item) + '</p><p style="margin:0 0 14px;display:flex;gap:6px"><span class="tag">' + DY[s.day] + '</span><span class="tag">ブース ' + esc(booth(s)) + '</span></p>' +
+    (s.ig ? '<a class="btn sub" href="' + ig(s) + '" target="_blank" rel="noopener">Instagramを見る</a>' : '') + '</div>');
+}
+function placeSheet(p) { openSheet('<h3 style="margin:4px 0 6px;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><p style="margin:0 0 6px;font-size:13px;color:var(--mut)">場所は館内マップの印のところです。</p>'); }
+
+/* --- 検索 --- */
+function vSearch() {
+  return header('お店をさがす') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
+}
+var OPEN = {};
+function renderRes() {
+  var q = norm(st.q), res = document.getElementById('res'); if (!res) return;
+  var L = shops.filter(function (s) {
+    return okDay(s) && okG(s) &&
+      (!q || norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + s.booth).indexOf(q) >= 0);
+  });
+  var openAll = !!q || st.g !== 'all';
+  var h = '<p class="cnt">' + L.length + '店舗' + (openAll ? '' : '(ジャンル名をタップで開く)') + '</p>';
+  L.forEach(function (s, j) {
+    var op = openAll || OPEN[s.g];
+    if (j === 0 || L[j - 1].g !== s.g) h += '<button type="button" class="gh kh" data-kg="' + s.g + '" aria-expanded="' + !!op + '" style="' + gv(s.g) + '">' + G[s.g].ja + '<span>' + L.filter(function (x) { return x.g === s.g; }).length + '店舗</span></button>';
+    h += '<a class="row" href="#/shop/' + esc(s.code) + '" style="' + gv(s.g) + '" data-jump="' + j + '"' + (op ? '' : ' hidden') + '><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></a>';
+  });
+  if (L.length) {
+    h += '<div class="sld-h"><span id="sldn">1 / ' + L.length + '</span><span>← スワイプで次のお店 →</span></div><div class="sld" id="sld">' + L.map(function (s) {
+      return '<div class="sc" style="' + gv(s.g) + '"><div class="pic">' +
+        (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy">' + igHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
+        '</div><div class="acts"><a class="mapb" href="#/map/' + esc(s.code) + '" aria-label="マップで場所を見る"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>マップで見る</a>' + favBtn(s, 1) + '</div></div>';
+    }).join('') + '</div>';
+  } else h += st.g === 'fav' ? '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>' : '<p class="empty">見つかりませんでした。<br>ことばを短くしてみてください。</p>';
+  var keep = document.getElementById('sld'), sx = keep ? keep.scrollLeft : 0;
+  res.innerHTML = h;
+  var sl = document.getElementById('sld');
+  if (sl) {
+    if (keep && st.keepScroll) sl.scrollLeft = sx;
+    sl.addEventListener('scroll', function () {
+      var c = sl.firstElementChild; if (!c) return;
+      var i = Math.round(sl.scrollLeft / (c.offsetWidth + 12));
+      document.getElementById('sldn').textContent = Math.min(L.length, i + 1) + ' / ' + L.length;
+    }, { passive: true });
+    // 軽いスワイプでも1枚進む(指を離したとき、横に24px以上動いていれば隣のカードへ)
+    var tx = null;
+    sl.addEventListener('touchstart', function (e) { var t = e.touches[0]; var c = sl.firstElementChild; tx = { x: t.clientX, y: t.clientY, i: c ? Math.round(sl.scrollLeft / (c.offsetWidth + 12)) : 0, t: Date.now() }; }, { passive: true });
+    sl.addEventListener('touchend', function (e) {
+      if (!tx || e.touches.length) return; var t = e.changedTouches[0], dx = t.clientX - tx.x, dy = t.clientY - tx.y, st0 = tx; tx = null;
+      if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy)) return;
+      var n = Math.max(0, Math.min(sl.children.length - 1, st0.i + (dx < 0 ? 1 : -1))), card = sl.children[n];
+      if (card) sl.scrollTo({ left: card.offsetLeft - sl.offsetLeft - (sl.clientWidth - card.offsetWidth) / 2, behavior: 'smooth' });
+    }, { passive: true });
+  }
+  st.keepScroll = false;
+}
+
+/* --- 店の詳細 --- */
+function vShop(s) {
+  if (!s) return header('お店') + '<p class="empty">お店が見つかりませんでした。</p>';
+  return header(s.name, '#/search') + '<div class="sd" style="' + gv(s.g) + '">' +
+    (img(s) ? '<div class="pic"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy"></div>' : '') +
+    '<div class="bd"><p class="gl">' + G[s.g].en + (s.no ? ' No.' + nn(s.no) : '') + '</p><h3>' + esc(s.name) + '</h3><p class="kn">' + esc(s.kana) + '</p>' +
+    '<dl class="kv"><dt>販売物</dt><dd>' + esc(s.item) + '</dd><dt>出店日</dt><dd><b>' + DY[s.day] + '</b></dd><dt>出店場所</dt><dd><b>' + esc(booth(s)) + '</b></dd></dl>' +
+    '<button type="button" class="btn sub favb" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '">' + (isFav(s) ? '♥ お気に入りに追加済み' : '♡ お気に入りに追加') + '</button>' +
+    '<a class="btn g" href="#/map/' + esc(s.code) + '">マップで場所を見る</a>' + (s.ig ? '<a class="btn sub" href="' + ig(s) + '" target="_blank" rel="noopener">Instagramを見る</a>' : '') + '</div></div>';
+}
+
+/* --- フリマ --- */
+function fleaSvg() {
+  // ホール: 横10m × 縦16m。上=スクリーン(奥)、下=窓側。1単位=0.1m
+  var X = { LW: 0, CL: 33, CR: 50, RW: 83 }, w = 17, h = 20, y0 = 14;
+  // 区画は data.js の flea.layout([番号, x0, y0, x1, y1]、単位0.1m)。編集はフリマ区画の配置エディタで
+  var s = '<svg viewBox="-4 -4 108 196" role="img" aria-label="フリーマーケット会場の区画図">' +
+    '<rect x="0" y="0" width="100" height="' + (y0 + 8 * h + 4) + '" fill="#F2F8FB" stroke="#1F2E3A" stroke-width="1"/>' +
+    '<rect x="25" y="1.5" width="50" height="4" fill="#1F2E3A"/><text x="50" y="11" font-size="4" text-anchor="middle" fill="#1F2E3A">スクリーン(奥)</text>' +
+    '<text x="91.5" y="' + (y0 + 14) + '" font-size="3.4" text-anchor="middle" fill="#5c6b76">出入口</text><text x="91.5" y="' + (y0 + 19) + '" font-size="3.4" text-anchor="middle" fill="#5c6b76">階段</text>';
+  [2, 4, 6].forEach(function (r) { var y = y0 + r * h; s += '<line x1="0" y1="' + y + '" x2="100" y2="' + y + '" stroke="#5E9FC2" stroke-width=".8" stroke-dasharray="2 1.5"/><text x="25" y="' + (y - 1) + '" font-size="2.8" text-anchor="middle" fill="#5E9FC2">段差</text>'; });
+  s += '<text x="50" y="' + (y0 + 6 * h + 21) + '" font-size="3" text-anchor="middle" fill="#5E9FC2">小上がり</text>';
+  var by = y0 + 8 * h;
+  s += '<text x="50" y="' + (by + 9) + '" font-size="4" text-anchor="middle" fill="#1F2E3A">窓</text>';
+  s += '<path d="M88 ' + (by + 2) + ' l4 6 l4 -6" fill="none" stroke="#C8643B" stroke-width="1.4"/><text x="92" y="' + (by + 13) + '" font-size="3.6" text-anchor="middle" fill="#C8643B" font-weight="700">メイン入口</text>';
+  VM.flea.layout.forEach(function (q) {
+    var n = q[0], w2 = q[3] - q[1], h2 = q[4] - q[2];
+    s += '<g class="sl" data-n="' + n + '"><rect x="' + q[1] + '" y="' + q[2] + '" width="' + w2 + '" height="' + h2 + '" rx="1.5"/><text x="' + (q[1] + w2 / 2) + '" y="' + (q[2] + h2 / 2 + 2) + '" font-size="6" font-weight="700" text-anchor="middle" fill="#1F80A8">' + n + '</text></g>';
+  });
+  return s + '</svg>';
+}
+function vFlea() {
+  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">ホールの区画(全' + VM.flea.layout.length + '区画)</p>' + fleaSvg() +
+    '<div class="fleainfo" id="fi">区画の番号をタップすると、出品ジャンルが見られます。</div><p class="note">' + esc(VM.flea.note) + '<br>出品ジャンルは出店が決まりしだい掲載します。</p></div>';
+}
+
+/* --- 体験・イベント --- */
+function vWs() {
+  return header('館内イベント') + '<div class="cards">' + (VM.events.length ? VM.events.map(function (e) {
+    return '<div class="card"><div class="t"><h4>' + esc(e.title) + '</h4></div><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p></div>';
+  }).join('') : '<p class="empty">内容が決まりしだい掲載します。</p>') + '</div>';
+}
+
+/* --- お気に入り --- */
+function vFav() {
+  var L = shops.filter(isFav);
+  var code = L.map(function (s) { return s.code; }).join('.');
+  return header('お気に入り') + '<div class="list">' + (L.length ? L.map(function (s) {
+    return '<a class="row" href="#/shop/' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + DY[s.day] + '</span></a>';
+  }).join('') + '<div style="padding:14px 16px 0"><a class="btn g" style="--g:#D2556E" href="#/map" data-favmap="1">マップでお気に入りだけ見る</a></div>' : '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>') +
+    '<div class="card" style="margin:18px 14px 0"><div class="t"><h4>お気に入りの引き継ぎ</h4></div>' +
+    '<p class="meta">iPhoneでは、Safariとホーム画面に追加したアプリでお気に入りが別々に保存されます。ホーム画面のアプリで使うのがおすすめです。</p>' +
+    '<p style="font-size:13px;margin-top:10px">① 移したい側でコードをコピー</p>' +
+    '<div style="display:flex;gap:8px;margin-top:6px"><input id="fcode" readonly value="' + esc(code) + '" placeholder="お気に入りがありません" style="flex:1;height:44px;border-radius:10px;border:1.5px solid var(--line);padding:0 10px;font-size:14px;background:var(--bg)"><button type="button" class="btn sub" id="fcopy" style="width:auto;margin:0;padding:0 14px">コピー</button></div>' +
+    '<p style="font-size:13px;margin-top:12px">② もう一方で開いて、ここに貼り付け</p>' +
+    '<div style="display:flex;gap:8px;margin-top:6px"><input id="fin" placeholder="コードを貼り付け" autocomplete="off" style="flex:1;height:44px;border-radius:10px;border:1.5px solid var(--line);padding:0 10px;font-size:16px"><button type="button" class="btn g" id="fimp" style="--g:#D2556E;width:auto;margin:0;padding:0 14px">追加</button></div>' +
+    '<p class="meta" id="fmsg" style="margin-top:8px"></p></div><div style="height:30px"></div></div>';
+}
+
+/* --- 読みもの --- */
+
+/* --- 施設 --- */
+function vPlaces() {
+  return header('トイレ・施設') + '<div class="list">' + VM.places.map(function (p, i) {
+    return '<a class="row" href="#/map/@' + i + '" style="--g:var(--navy)"><i style="border-radius:3px"></i><span><b>' + esc(p.name) + '</b></span><span></span></a>';
+  }).join('') + '</div>';
+}
+
+/* ---------- ルーター ---------- */
+var SAVED = {}, curHash = null;
+function saveView() {
+  if (curHash == null) return;
+  var sl = document.getElementById('sld');
+  SAVED[curHash] = { y: window.scrollY, sl: sl ? sl.scrollLeft : 0, open: JSON.stringify(OPEN) };
+}
+function route() {
+  closeSheet();
+  saveView();
+  var h = location.hash.replace(/^#/, '');
+  curHash = location.hash;
+  var back = SAVED[curHash];
+  if (back && curHash.indexOf('#/search') === 0) { try { OPEN = JSON.parse(back.open); } catch (e) {} }
+  if (/^[A-Za-z]+\d+$/.test(h)) { location.replace('#/shop/' + h.toUpperCase()); return; }
+  var p = h.replace(/^\//, '').split('/'), html, after;
+  switch (p[0]) {
+    case 'map':
+      var f = null;
+      if (p[1] && p[1][0] === '@') f = { place: VM.places[+p[1].slice(1)] };
+      else if (p[1]) f = byCode[decodeURIComponent(p[1]).toUpperCase()] || null;
+      if (f && !f.place) { st.g = 'all'; st.day = 'all'; }
+      mp = null; html = vMap(); after = function () { mapInit(f); }; break;
+    case 'search': html = vSearch(); after = renderRes; break;
+    case 'shop': html = vShop(byCode[decodeURIComponent(p[1] || '').toUpperCase()]); break;
+    case 'flea': html = vFlea(); break;
+    case 'ws': html = vWs(); break;
+    case 'read': html = vShindan(); break; // 旧「ヴィラ・エステリオのこと」は診断に置き換え
+    case 'places': html = vPlaces(); break;
+    case 'fav': html = vFav(); break;
+    case 'shindan': html = vShindan(); break;
+    default: html = vHome();
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+  document.title = (p[0] ? (app.querySelector('h2') || {}).textContent + ' | ' : '') + 'VILLA Marché 2027 館内マップ';
+  if (after) after();
+  if (back && p[0] !== 'map') {
+    var sl = document.getElementById('sld');
+    if (sl) { sl.style.scrollSnapType = 'none'; sl.scrollLeft = back.sl; requestAnimationFrame(function () { sl.style.scrollSnapType = ''; sl.dispatchEvent(new Event('scroll')); }); }
+    window.scrollTo(0, back.y);
+    requestAnimationFrame(function () { window.scrollTo(0, back.y); });
+  }
+}
+app.addEventListener('click', function (e) {
+  var b;
+  if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
+  if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); return; }
+  if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); return; }
+  if ((b = e.target.closest('[data-jump]'))) {
+    var sl = document.getElementById('sld'), card = sl && sl.children[+b.dataset.jump];
+    if (card) { e.preventDefault(); sl.scrollTo({ left: card.offsetLeft - sl.offsetLeft - 16, behavior: 'smooth' }); var y = sl.getBoundingClientRect().top + window.scrollY - 190; window.scrollTo({ top: y, behavior: 'smooth' }); return; }
+  }
+  if ((b = e.target.closest('[data-kg]'))) { var k = b.dataset.kg, on = !OPEN[k]; OPEN = {}; OPEN[k] = on; st.keepScroll = true; renderRes(); return; }
+  if ((b = e.target.closest('[data-favmap]'))) { st.g = 'fav'; return; }
+  if ((b = e.target.closest('#fcopy'))) {
+    var inp = document.getElementById('fcode'); if (!inp.value) return;
+    var done = function () { b.textContent = 'コピーしました'; setTimeout(function () { b.textContent = 'コピー'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); });
+    else { inp.select(); document.execCommand('copy'); done(); }
+    return;
+  }
+  if ((b = e.target.closest('#fimp'))) {
+    var n = 0; (document.getElementById('fin').value || '').toUpperCase().split(/[^A-Z0-9]+/).forEach(function (c) { if (byCode[c] && !FAV[byCode[c].code]) { toggleFav(byCode[c].code); n++; } });
+    if (n) route(); var m = document.getElementById('fmsg'); if (m) m.textContent = n ? n + '店を追加しました' : '追加できるお店が見つかりませんでした';
+    return;
+  }
+  if ((b = e.target.closest('[data-x]'))) { localStorage.setItem('vm-a2hs', '1'); document.getElementById(b.dataset.x).remove(); return; }
+  if ((b = e.target.closest('.sl'))) {
+    [].forEach.call(document.querySelectorAll('.sl'), function (x) { x.classList.toggle('on', x === b); });
+    var n = b.dataset.n, cat = VM.flea.slots[n];
+    document.getElementById('fi').innerHTML = '<b>' + n + '番</b>　' + (cat ? esc(cat) : '出品ジャンルは決まりしだい掲載します');
+  }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-fav]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var c = b.dataset.fav; toggleFav(c); var on = !!FAV[c];
+  [].forEach.call(document.querySelectorAll('[data-fav="' + c + '"]'), function (x) {
+    x.setAttribute('aria-pressed', on);
+    x.textContent = x.classList.contains('favb') ? (on ? '♥ お気に入りに追加済み' : '♡ お気に入りに追加') : favTxt(on, x.classList.contains('favp'));
+  });
+  st.keepScroll = true; mapFilter2(); renderRes();
+}, true);
+function mapFilter2() { if (document.getElementById('mapc')) mapFilter(); }
+app.addEventListener('input', function (e) { if (e.target.id === 'q') { st.q = e.target.value; renderRes(); } });
+window.addEventListener('hashchange', function () { sessionStorage.setItem('vm-nav', '1'); route(); });
+
+var first = location.hash.replace(/^#\/?/, '');
+if (!first && !sessionStorage.getItem('vm-splash')) { sessionStorage.setItem('vm-splash', '1'); showSplash(); }
+route();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
