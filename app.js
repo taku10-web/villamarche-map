@@ -228,10 +228,9 @@ function mapInit(focus) {
   if (!mp) mp = { s: fit, tx: (W - MW * fit) / 2, ty: TOP + (H - TOP - MH * fit) / 2 }; // 最初は全体を表示(本人 12/23)
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
-    // 地図が画面より小さくても動かせるように、画面の半分までは端を越えてよい
-    var w = MW * mp.s, h = MH * mp.s, mx = W * 0.5, my = H * 0.5;
-    mp.tx = Math.min(mx, Math.max(W - w - mx, mp.tx));
-    mp.ty = Math.min(my, Math.max(H - h - my, mp.ty));
+    var w = MW * mp.s, h = MH * mp.s, m = 60;
+    mp.tx = w < W ? (W - w) / 2 : Math.min(m, Math.max(W - w - m, mp.tx));
+    mp.ty = h < H ? (H - h) / 2 : Math.min(m, Math.max(H - h - m, mp.ty));
   }
   var lastS = null;
   function apply(anim) {
@@ -257,7 +256,7 @@ function mapInit(focus) {
     if (!P[e.pointerId] || !document.body.contains(v)) return;
     var ids = Object.keys(P), p = P[e.pointerId];
     if (ids.length === 1) {
-      var dx = (e.clientX - p.x) * 1.3, dy = (e.clientY - p.y) * 1.3; moved += Math.abs(dx) + Math.abs(dy);
+      var dx = (e.clientX - p.x) * 1.1, dy = (e.clientY - p.y) * 1.1; moved += Math.abs(dx) + Math.abs(dy);
       mp.tx += dx; mp.ty += dy; apply(false);
       var now = performance.now(), dt = Math.max(8, now - (vel.t || now - 16));
       vel = { x: dx / dt, y: dy / dt, t: now };
@@ -280,7 +279,7 @@ function mapInit(focus) {
     (function step() {
       var now = performance.now(), dt = now - lt; lt = now;
       mp.tx += vx * dt; mp.ty += vy * dt; apply(false);
-      var k = Math.pow(0.94, dt / 16); vx *= k; vy *= k;
+      var k = Math.pow(0.88, dt / 16); vx *= k; vy *= k;
       if (Math.abs(vx) + Math.abs(vy) > 0.02 && !Object.keys(P).length) glide = requestAnimationFrame(step);
     })();
   }
