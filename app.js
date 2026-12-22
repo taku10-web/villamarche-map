@@ -14,7 +14,7 @@ function isFav(s) { return !!FAV[s.code]; }
 function toggleFav(c) { if (FAV[c]) delete FAV[c]; else FAV[c] = 1; try { localStorage.setItem('vm-fav', JSON.stringify(Object.keys(FAV))); } catch (e) {} }
 function favBtn(s, pill) { return '<button type="button" class="fav' + (pill ? ' favp' : '') + '" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s), pill) + '</button>'; }
 function favTxt(on, pill) { return pill ? (on ? '♥ お気に入り済み' : '♡ お気に入り') : (on ? '♥' : '♡'); }
-function okG(s) { return st.g === 'all' || (st.g === 'fav' ? isFav(s) : s.g === st.g); }
+function okG(s) { return st.g !== 'flea' && (st.g === 'all' || (st.g === 'fav' ? isFav(s) : s.g === st.g)); }
 var byCode = {}; shops.forEach(function (s) { byCode[s.code.toUpperCase()] = s; });
 
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -38,11 +38,13 @@ function dayBar() {
   }).join('') + '</div>';
 }
 function chipBar(onMap) {
+  // ジャンルボタンは2段にそろえて並べる(一覧: 4列×2段、マップ: 3列×2段。マップには「すべて」なし)
   var pr = function (k) { return onMap ? 'false' : String(st.g === k); };
-  return '<div class="chips" id="chips">' + (onMap ? '' : '<button type="button" data-g="all" aria-pressed="' + (st.g === 'all') + '">すべて</button>') +
-    ['kc', 'food', 'shop', 'ws'].map(function (k) {
-      return '<button type="button" style="' + gv(k) + '" data-g="' + k + '" aria-pressed="' + pr(k) + '">' + G[k].ja + '</button>';
-    }).join('') + '<button type="button" style="--g:#D2556E" data-g="fav" aria-pressed="' + pr('fav') + '">♥ お気に入り</button>' + (onMap ? '<button type="button" style="--g:#1F80A8" data-flea="1">フリマ会場</button>' : '') + '</div>';
+  var B = (onMap ? [] : [['all', 'すべて', '']]).concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k)]; }))
+    .concat([['flea', 'フリマ', '--g:#1F80A8'], ['fav', '♥ お気に入り', '--g:#D2556E']]);
+  return '<div class="chips g2' + (onMap ? ' c3' : '') + '" id="chips">' + B.map(function (x) {
+    return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + '</button>';
+  }).join('') + '</div>';
 }
 
 /* ---------- 開催までのカウントダウン ---------- */
@@ -92,9 +94,8 @@ function vHome() {
   return '<section class="hero"><p class="en">The 5th</p><h1>VILLA Marché<br>&amp; FreeMarket</h1><p>2027.1.30 sat – 31 sun ／ ' + esc(E.hours) + '<br>' + esc(E.venue) + '</p><span class="st">' + statusText() + '</span></section>' +
     '<nav class="menu">' +
     '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
-    '<a href="#/search"><span class="ic">⌕</span><b>お店をさがす</b><small>店名・ジャンル・販売物で検索</small></a>' +
-    '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
-    '<a href="#/flea" style="--navy:#1F80A8"><span class="ic">◫</span><b>フリーマーケット</b><small>26区画の配置と出品ジャンル</small></a>' +
+    '<a href="#/search"><span class="ic">⌕</span><b>出展者一覧</b><small>ジャンル・店名・販売物で探せる</small></a>' +
+    '<a class="wide" href="#/ws"><span class="ic">✿</span><span><b>館内イベント</b><br><small>当日のイベント・催し</small></span></a>' +
     '<a class="wide" href="#/fav" style="--navy:#D2556E"><span class="ic">♥</span><span><b>お気に入り</b><br><small>' + (Object.keys(FAV).length ? Object.keys(FAV).length + '店を登録中' : '気になるお店を ♡ で保存') + '</small></span></a>' +
     '<a class="wide" href="#/shindan"><span class="ic">❦</span><span><b>ふたりの披露宴タイプ診断</b><br><small>2分の質問で、ふたりらしい披露宴のかたちがわかる</small></span></a>' +
     '<a class="wide" href="#/gallery" style="--navy:#5E9FC2"><span class="ic">▦</span><span><b>フォトギャラリー</b><br><small>ヴィラ・エステリオで実際にあった披露宴の写真</small></span></a>' +
@@ -197,6 +198,7 @@ function kcSheet() { gSheet('kc'); }
 /* ジャンルの一覧(縦並び)。名前を押すとお店、右のピンを押すとマップのその場所へ */
 var PINI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 function gSheet(k) {
+  if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1F80A8"><h3>フリーマーケット</h3><p>会場はマップの「フリマ会場」の建物の中です。</p>' + fleaRows() + '</div>'); return; }
   var L = shops.filter(function (s) { return okDay(s) && (k === 'fav' ? isFav(s) : s.g === k); });
   var t = k === 'kc' ? 'キッチンカー' : k === 'fav' ? '♥ お気に入り' : G[k].ja;
   var note = k === 'kc' ? 'キッチンカーは当日の到着順に並ぶので、場所は右の道路沿いのキッチンカーエリア内になります。' : 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
@@ -463,11 +465,22 @@ function placeSheet(p) {
 
 /* --- 検索 --- */
 function vSearch() {
-  return header('お店をさがす') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
+  return header('出展者一覧') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
 }
 var OPEN = {};
+/* フリマの出店者(番号・出店名・販売物)。VM.flea.list に {day:'30', no:1, name:'出店名', item:'販売物'} を入れると出る */
+function fleaList() { return (VM.flea.list || []).filter(function (f) { return st.day === 'all' || f.day === st.day; }).sort(function (a, b) { return (a.day - b.day) || (a.no - b.no); }); }
+function fleaRows() {
+  var L = fleaList(), q = norm(st.q || '');
+  if (q) L = L.filter(function (f) { return norm(f.name + f.item).indexOf(q) >= 0; });
+  var h = L.length ? L.map(function (f) {
+    return '<a class="row fl" href="#/flea" style="--g:#1F80A8"><span class="fno">' + f.no + '</span><span><b>' + esc(f.name) + '</b><small>' + esc(f.item || '') + '</small></span><span class="tag">' + (f.day === '30' ? '30日(土)' : '31日(日)') + '</span></a>';
+  }).join('') : '<p class="empty">フリーマーケットの出店者は、<br>決まりしだいここに載せます(各日26区画)。</p>';
+  return h + '<div style="padding:12px 16px 0"><a class="btn g" style="--g:#1F80A8" href="#/flea">フリマ会場の区画図を見る</a></div>';
+}
 function renderRes() {
   var q = norm(st.q), res = document.getElementById('res'); if (!res) return;
+  if (st.g === 'flea') { res.innerHTML = '<p class="cnt">フリーマーケット' + (fleaList().length ? ' ' + fleaList().length + '区画' : '') + '</p>' + fleaRows(); return; }
   var L = shops.filter(function (s) {
     return okDay(s) && okG(s) &&
       (!q || norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + s.booth).indexOf(q) >= 0);
@@ -625,7 +638,6 @@ function route() {
 app.addEventListener('click', function (e) {
   var b;
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
-  if ((b = e.target.closest('#chips [data-flea]'))) { if (mapInit.area) mapInit.area('flea'); return; }
   if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
   if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
   if ((b = e.target.closest('[data-gl]'))) { GL.loc = b.dataset.gl; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); return; }
