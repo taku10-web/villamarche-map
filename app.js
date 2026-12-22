@@ -384,6 +384,8 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
   document.getElementById('shh').addEventListener('mousedown', function (e) { start(e); function mm(ev) { move(ev); } function mu() { end(); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); } window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu); });
 })();
 /* 紹介画像の「ブース」欄の上に重ねる、マップへ飛ぶボタン(画像は直さずアプリ側で表示) */
+/* 紹介画像の店名の横(右上の空き)に重ねるお気に入りボタン */
+function favHit(s) { return '<button type="button" class="fav favi" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s)) + '</button>'; }
 function mapHit(s) {
   var t = (s.ig2 ? 75.97 : (s.igt || 76.4)) - 14.9;
   return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span>マップへ ›</span></a>';
@@ -399,7 +401,7 @@ function igHit(s) {
 function shopSheet(s, from) {
   var bk = from && from.indexOf('g:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← 一覧にもどる</button>' : from === 'kc' ? '<button type="button" class="shback" data-kcback="kc">← キッチンカー一覧</button>' : from && from.indexOf('b:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← ブース ' + esc(from.slice(2)) + '</button>' : '';
   if (img(s)) {
-    openSheet(bk + '<div class="spic" style="' + gv(s.g) + '"><div class="sht"><b>' + esc(s.name) + '</b>' + favBtn(s) + '</div><div class="pw"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440">' + igHit(s) + mapHit(s) + '</div></div>');
+    openSheet(bk + '<div class="spic" style="' + gv(s.g) + '"><div class="pw"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440">' + igHit(s) + mapHit(s) + favHit(s) + '</div></div>');
     return;
   }
   openSheet(bk + '<div style="' + gv(s.g) + '"><div style="display:flex;align-items:center;gap:8px;padding-right:40px;margin:0 0 10px"><div style="flex:1;min-width:0"><p class="en" style="color:var(--g);margin:0">' + G[s.g].en + (s.no ? ' No.' + nn(s.no) : '') + '</p>' +
@@ -434,8 +436,8 @@ function renderRes() {
   if (L.length) {
     h += '<div class="sld-h"><span id="sldn">1 / ' + L.length + '</span><span>← スワイプで次のお店 →</span></div><div class="sld" id="sld">' + L.map(function (s) {
       return '<div class="sc" style="' + gv(s.g) + '"><div class="pic">' +
-        (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy">' + igHit(s) + mapHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
-        '</div><div class="acts">' + favBtn(s, 1) + '</div></div>';
+        (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy">' + igHit(s) + mapHit(s) + favHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
+        '</div>' + (img(s) ? '' : '<div class="acts">' + favBtn(s, 1) + '</div>') + '</div>';
     }).join('') + '</div>';
   } else h += st.g === 'fav' ? '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>' : '<p class="empty">見つかりませんでした。<br>ことばを短くしてみてください。</p>';
   var keep = document.getElementById('sld'), sx = keep ? keep.scrollLeft : 0;
@@ -464,8 +466,8 @@ function renderRes() {
 /* --- 店の詳細 --- */
 function vShop(s) {
   if (!s) return header('お店') + '<p class="empty">お店が見つかりませんでした。</p>';
-  var hd = '<header class="hd sh"><button class="bk" type="button" aria-label="戻る" data-back="#/search">←</button><h2>' + esc(s.name) + '</h2>' + favBtn(s) + '</header>';
-  if (img(s)) return hd + '<div class="sd full" style="' + gv(s.g) + '"><div class="pic"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440">' + igHit(s) + mapHit(s) + '</div></div>';
+  var hd = '<header class="hd sh"><button class="bk" type="button" aria-label="戻る" data-back="#/search">←</button><h2>' + esc(s.name) + '</h2></header>';
+  if (img(s)) return hd + '<div class="sd full" style="' + gv(s.g) + '"><div class="pic"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440">' + igHit(s) + mapHit(s) + favHit(s) + '</div></div>';
   return hd + '<div class="sd" style="' + gv(s.g) + '">' +
     '<div class="bd"><p class="gl">' + G[s.g].en + (s.no ? ' No.' + nn(s.no) : '') + '</p><h3>' + esc(s.name) + '</h3><p class="kn">' + esc(s.kana) + '</p>' +
     '<dl class="kv"><dt>販売物</dt><dd>' + esc(s.item) + '</dd><dt>出店日</dt><dd><b>' + DY[s.day] + '</b></dd><dt>出店場所</dt><dd><b>' + esc(booth(s)) + '</b></dd></dl>' +
