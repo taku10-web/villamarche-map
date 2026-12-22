@@ -240,6 +240,9 @@ function placeLabels(wait) {
     [].forEach.call(c.querySelectorAll('.pin:not(.dim)'), function (p) { var q = r(p, 1); q.el = p; box.push(q); });
     [].forEach.call(c.querySelectorAll('.mlab'), function (p) { box.push(r(p, 1)); });
     var kz = c.querySelector('#kcol'); if (kz) box.push(r(kz, 1));
+    // 店名はブースの枠の真ん中に必ず出す(はみ出してよい=本人 12/23)
+    [].forEach.call(c.querySelectorAll('.pin[data-b] .pn'), function (n) { n.className = 'pn c'; });
+    if (1) { c.classList.remove('meas'); return; }
     [].forEach.call(c.querySelectorAll('.pin[data-b]:not(.dim) .pn'), function (n) {
       var pos = ['b', 'r', 'l', 't', 'br', 'bl', 'tr', 'tl'], ok = null;
       for (var i = 0; i < pos.length; i++) { n.className = 'pn ' + pos[i]; var q = r(n, 2); if (!hit(q, n.parentNode)) { ok = q; break; } }
@@ -445,10 +448,10 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 })();
 /* 紹介画像の「ブース」欄の上に重ねる、マップへ飛ぶボタン(画像は直さずアプリ側で表示) */
 /* 紹介画像の店名の横(右上の空き)に重ねるお気に入りボタン */
-function favHit(s) { return '<button type="button" class="fav favi" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s)) + '</button>'; }
+function favHit(s) { return '<div class="favw"><span>お気に入り</span><button type="button" class="fav favi" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s)) + '</button></div>'; }
 function mapHit(s) {
-  var t = (s.ig2 ? 75.97 : (s.igt || 76.4)) - 14.9;
-  return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span>マップへ ›</span></a>';
+  var t = (s.ig2 ? 75.97 : (s.igt || 76.4)) - 14.5;
+  return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>タップしてマップへ ›</span></a>';
 }
 function igHit(s) {
   if (!s.ig) return '';
