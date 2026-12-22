@@ -1,6 +1,6 @@
 /* オフラインでも開けるようにするしくみ。中身を更新したら VER の数字を上げる */
-var VER = 'vm2027-v93';
-var CORE = ['./', 'index.html', 'app.js', 'data.js', 'manifest.webmanifest', 'img/floor.svg', 'img/hero.jpg', 'img/icon-192.png', 'shindan/index.html', 'shindan/hero.jpg'];
+var VER = 'vm2027-v94';
+var CORE = ['./', 'index.html', 'app.js', 'data.js', 'gallery.js', 'manifest.webmanifest', 'img/floor.svg', 'img/hero.jpg', 'img/icon-192.png', 'shindan/index.html', 'shindan/hero.jpg'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(CORE); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VER; }).map(function (k) { return caches.delete(k); })); }));

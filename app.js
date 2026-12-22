@@ -39,9 +39,9 @@ function dayBar() {
 }
 function chipBar(onMap) {
   // ジャンルボタンは2段にそろえて並べる(一覧: 4列×2段、マップ: 3列×2段。マップには「すべて」なし)
-  var pr = function (k) { return onMap ? 'false' : String(st.g === k); };
+  var pr = function (k) { return k === 'wed' ? String(!!(onMap && st.wed)) : onMap ? 'false' : String(st.g === k); };
   var B = (onMap ? [] : [['all', 'すべて', '']]).concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k)]; }))
-    .concat([['flea', 'フリマ', '--g:#1F80A8'], ['fav', '♥ お気に入り', '--g:#D2556E']]);
+    .concat([['flea', 'フリマ', '--g:#1F80A8'], ['wed', '結婚式モード', '--g:#9A7B4F']]);
   return '<div class="chips g2' + (onMap ? ' c3' : '') + '" id="chips">' + B.map(function (x) {
     return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + '</button>';
   }).join('') + '</div>';
@@ -141,15 +141,37 @@ function vMap() {
   }).join('');
   // キッチンカーはアイコンではなく、エリアの帯にそって店名を縦一列に並べる(中身は mapFilter で日ごとに入れる)
   pins += '<div class="kcol" id="kcol" style="left:' + KCZ.x + 'px;top:' + KCZ.top + 'px"></div>';
+  // 結婚式モード: 場所ごとの写真アイコン(ふだんは隠す)
+  pins += WED.map(function (w, i) {
+    var n = window.GAL ? GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }).length : 0;
+    return '<button type="button" class="wpin" data-wed="' + i + '" style="left:' + w.x + 'px;top:' + w.y + 'px" aria-label="' + esc(w.loc) + 'の結婚式の写真"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>' + esc(w.loc) + '</b><small>' + n + '枚</small></button>';
+  }).join('');
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
   return header('館内マップ') + '<div class="bar">' + chipBar(1) + dayBar() + '</div>' +
-    '<div class="mapv" id="mapv"><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
+    '<div class="mapv" id="mapv"><div class="mapc' + (st.wed ? ' wed' : '') + '" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
     '<div class="zoom"><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div>' +
     '<button type="button" class="mnav r" data-side="r" hidden>キッチンカー・フリマ側 ›</button><button type="button" class="mnav l" data-side="l" hidden>‹ ガーデン側</button></div>';
 }
 var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
+/* 結婚式モード(本人 12/23): ブースを薄くして、場所ごとに実際の結婚式の写真を見られる。位置は map px */
+var WED = [
+  { loc: 'ガーデン', x: 700, y: 520 },
+  { loc: '披露宴会場', x: 243, y: 600 },
+  { loc: 'チャペル', x: 1540, y: 520 },
+  { loc: 'エントランス', x: 330, y: 300 }
+];
+function setWed(on) {
+  st.wed = on; var c = document.getElementById('mapc'); if (c) c.classList.toggle('wed', on);
+  var b = document.querySelector('#chips [data-g="wed"]'); if (b) b.setAttribute('aria-pressed', on);
+  closeSheet(); if (on && mapInit.full) mapInit.full();
+}
+function wedSheet(i, k) {
+  var w = WED[i], L = GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }); k = k || 0; var p = L[k]; if (!p) return;
+  openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="shindan/photos/' + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
+    '<div class="gnav"><button type="button" data-wedp="' + i + ':' + ((k - 1 + L.length) % L.length) + '">‹ 前の写真</button><span>' + (k + 1) + ' / ' + L.length + '</span><button type="button" data-wedp="' + i + ':' + ((k + 1) % L.length) + '">次の写真 ›</button></div></div>');
+}
 /* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
 var KCZ = { x: 1886, y: 653, top: 236, bot: 1070 };
 function kcList() { return shops.filter(function (s) { return s.g === 'kc' && okDay(s) && (st.g !== 'fav' || isFav(s)); }); }
@@ -306,6 +328,7 @@ function mapInit(focus) {
     var z = e.target.closest('[data-z]');
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; mp.tx = (W - MW * fit) / 2; mp.ty = TOP + (H - TOP - MH * fit) / 2; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
+    var wb = e.target.closest('.wpin'); if (wb) { wedSheet(+wb.dataset.wed); return; }
     var kb = e.target.closest('.kcc'); if (kb) { shopSheet(byCode[kb.dataset.kcc.toUpperCase()]); return; }
     if (e.target.closest('.kch0')) { kcSheet(); return; }
     var b = e.target.closest('.pin'); if (!b) { closeSheet(); return; }
@@ -318,6 +341,7 @@ function mapInit(focus) {
   mapSearch(function (s) { msFocus(s); });
   // ジャンルを押したら、そのエリアへ地図を動かす
   mapInit.focus = msFocus;
+  mapInit.full = function () { mp.s = fit; mp.tx = (W - MW * fit) / 2; mp.ty = TOP + (H - TOP - MH * fit) / 2; apply(true); };
   mapInit.area = function (k) {
     var r = null;
     function fitBox(x0, y0, x1, y1, smax) {
@@ -383,6 +407,7 @@ var sheet = document.getElementById('sheet'), sc = document.getElementById('sc')
 var shbg = document.getElementById('shbg');
 sc.addEventListener('click', function (e) {
   var b = e.target.closest('[data-kcs]'); if (b) { shopSheet(byCode[b.dataset.kcs.toUpperCase()], b.dataset.from || 'kc'); return; }
+  if ((b = e.target.closest('[data-wedp]'))) { var q = b.dataset.wedp.split(':'); wedSheet(+q[0], +q[1]); return; }
   if ((b = e.target.closest('[data-goto]'))) { closeSheet(); if (mapInit.focus) mapInit.focus(byCode[b.dataset.goto.toUpperCase()]); return; }
   if ((b = e.target.closest('[data-kcback]'))) { var f = b.dataset.kcback; if (f.indexOf('b:') === 0) boothSheet(f.slice(2)); else if (f.indexOf('g:') === 0) gSheet(f.slice(2)); else kcSheet(); }
 });
@@ -626,7 +651,8 @@ function route() {
 app.addEventListener('click', function (e) {
   var b;
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
-  if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
+  if ((b = e.target.closest('#chips [data-g="wed"]'))) { if (document.getElementById('mapc')) { setWed(!st.wed); } else { st.wed = true; location.hash = '#/map'; } return; }
+  if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (st.wed) setWed(false); if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
   if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (!document.getElementById('mapc')) window.scrollTo({ top: 0, behavior: 'smooth' }); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('[data-jump]'))) {
