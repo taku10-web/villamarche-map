@@ -468,14 +468,14 @@ function vSearch() {
   return header('出展者一覧') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
 }
 var OPEN = {};
-/* フリマの出店者(番号・出店名・販売物)。VM.flea.list に {day:'30', no:1, name:'出店名', item:'販売物'} を入れると出る */
+/* フリマの出店(番号・販売物だけ。名前は載せない=本人 12/23)。VM.flea.list に {day:'30', no:1, item:'販売物'} を入れると出る */
 function fleaList() { return (VM.flea.list || []).filter(function (f) { return st.day === 'all' || f.day === st.day; }).sort(function (a, b) { return (a.day - b.day) || (a.no - b.no); }); }
 function fleaRows() {
   var L = fleaList(), q = norm(st.q || '');
-  if (q) L = L.filter(function (f) { return norm(f.name + f.item).indexOf(q) >= 0; });
+  if (q) L = L.filter(function (f) { return norm(f.item || '').indexOf(q) >= 0; });
   var h = L.length ? L.map(function (f) {
-    return '<a class="row fl" href="#/flea" style="--g:#1F80A8"><span class="fno">' + f.no + '</span><span><b>' + esc(f.name) + '</b><small>' + esc(f.item || '') + '</small></span><span class="tag">' + (f.day === '30' ? '30日(土)' : '31日(日)') + '</span></a>';
-  }).join('') : '<p class="empty">フリーマーケットの出店者は、<br>決まりしだいここに載せます(各日26区画)。</p>';
+    return '<a class="row fl" href="#/flea" style="--g:#1F80A8"><span class="fno">' + f.no + '</span><span><b>' + esc(f.item || '販売物は確認中') + '</b></span><span class="tag">' + (f.day === '30' ? '30日(土)' : '31日(日)') + '</span></a>';
+  }).join('') : '<p class="empty">フリーマーケットの区画ごとの販売物は、<br>決まりしだいここに載せます(各日26区画)。</p>';
   return h + '<div style="padding:12px 16px 0"><a class="btn g" style="--g:#1F80A8" href="#/flea">フリマ会場の区画図を見る</a></div>';
 }
 function renderRes() {
