@@ -226,7 +226,7 @@ function mapInit(focus) {
   var A = { x0: 320, x1: 1010, y0: 70, y1: 870 };
   var TOP = 8;
   var s0 = Math.max(fit, Math.min(0.8, W / (A.x1 - A.x0), (H - TOP) / (A.y1 - A.y0)));
-  if (!mp) mp = { s: s0, tx: W / 2 - (A.x0 + A.x1) / 2 * s0, ty: TOP + (H - TOP) / 2 - (A.y0 + A.y1) / 2 * s0 };
+  if (!mp) mp = { s: fit, tx: (W - MW * fit) / 2, ty: TOP + (H - TOP - MH * fit) / 2 }; // 最初は全体を表示(本人 12/23)
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
     var w = MW * mp.s, h = MH * mp.s, m = 60;
