@@ -68,6 +68,15 @@ window.VM = {
 {"code":"WS05","g":"ws","no":5,"name":"orchidée","kana":"おるきで おーきっど orchidee らんこ","item":"ヘアアレンジ","day":"30","ig":"flr0n_","igt":86.18,"booth":"S11","img":"73149e8b-298e-4299-9ee9-4ff9eca704ae","x":34.57,"y":14.6},
 {"code":"WS06","g":"ws","no":6,"name":"名取ありさ","kana":"なとりありさ れがーれ にがおえ","item":"似顔絵（iPadで制作）","day":"30","ig":"arisa.art13","igt":84.93,"booth":"F2","img":"33855560-02c8-49cf-89a8-a7a631c09de0","x":32.1,"y":62.7}],
   /* 施設(マップ上のアイコン)。kind: wc / info / baby / smoke / gate / tour / flea / hq */
+  // 景観写真(本人が場所を指定 12/23)。押すと写真が出る。photo:true はフォトスポット
+  spots: [
+    { name: 'テント', x: 35, y: 58, img: 'bbq-tent' },
+    { name: 'テラス', x: 31, y: 33, img: 'garden-terrace' },
+    { name: 'コンクリートテラス', x: 22, y: 42, img: 'glass-hall' },
+    { name: '教会前', x: 58, y: 76, img: 'chapel-gate' },
+    { name: 'フリーマーケット会場の入口', x: 69, y: 75, img: 'main-entrance' },
+    { name: '披露宴会場(フードコート)', x: 10, y: 43, img: 'banquet-hall' }
+  ],
   places: [
     {"kind":"wc","name":"トイレ(ホワイエ横)","x":4,"y":24},
     {"kind":"wc","name":"トイレ","x":33,"y":10},

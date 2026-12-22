@@ -133,6 +133,9 @@ function vMap() {
   }).join('') + VM.places.map(function (p, i) {
     return '<button type="button" class="pin pl ' + p.kind + '" data-p="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + '">' + PI[p.kind] + '</button>';
   }).join('');
+  pins += (VM.spots || []).map(function (p, i) {
+    return '<button type="button" class="pin spot" data-sp="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + 'の写真"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>';
+  }).join('');
   pins += '<button type="button" class="pin kcz" data-kc="1" style="' + gv('kc') + ';left:' + KCZ.x + 'px;top:' + KCZ.y + 'px" aria-label="キッチンカーエリア"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span class="pn kzl">キッチンカーエリア</span></button>';
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
@@ -252,7 +255,8 @@ function mapInit(focus) {
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
     var b = e.target.closest('.pin'); if (!b) { closeSheet(); return; }
-    if (b.dataset.kc) kcSheet();
+    if (b.dataset.sp) spotSheet(VM.spots[+b.dataset.sp]);
+    else if (b.dataset.kc) kcSheet();
     else if (b.dataset.b) boothOpen(b.dataset.b);
     else { var pl = VM.places[+b.dataset.p]; if (pl.go) location.hash = '#/' + pl.go; else placeSheet(pl); }
   });
@@ -352,6 +356,7 @@ function shopSheet(s, from) {
     '<p style="margin:0 0 10px;font-size:13.5px">' + esc(s.item) + '</p><p style="margin:0 0 14px;display:flex;gap:6px"><span class="tag">' + DY[s.day] + '</span><span class="tag">ブース ' + esc(booth(s)) + '</span></p>' +
     (s.ig ? '<a class="btn sub" href="' + ig(s) + '" target="_blank" rel="noopener">Instagramを見る</a>' : '') + '</div>');
 }
+function spotSheet(p) { openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200"><p style="margin:8px 0 0;font-size:12.5px;color:var(--mut)">マップのカメラの印のあたりから見た景色です。</p>'); }
 function placeSheet(p) { openSheet('<h3 style="margin:4px 0 6px;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><p style="margin:0 0 6px;font-size:13px;color:var(--mut)">場所は館内マップの印のところです。</p>'); }
 
 /* --- 検索 --- */
