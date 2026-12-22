@@ -131,7 +131,7 @@ function vMap() {
   st.g = 'all'; // マップではジャンルで絞り込まない(ボタンは一覧とエリア移動)
   // ピンはブースごとに1つ(30日と31日で同じ枠を使う店もまとめる)
   var pins = booths().map(function (b) {
-    return '<button type="button" class="pin" data-b="' + esc(b.no) + '" style="' + gv(b.g) + ';left:' + (b.x / 100 * MW) + 'px;top:' + (b.y / 100 * MH) + 'px" aria-label="ブース' + esc(b.no) + '">' + esc(b.no) + '<span class="pn"></span></button>';
+    return '<button type="button" class="pin" data-b="' + esc(b.no) + '" style="' + gv(b.g) + ';left:' + (b.x / 100 * MW) + 'px;top:' + (b.y / 100 * MH) + 'px" aria-label="' + esc(b.list.map(function (x) { return x.name; }).join('・')) + '"><span class="pn"></span></button>';
   }).join('') + VM.places.map(function (p, i) {
     return '<button type="button" class="pin pl ' + p.kind + '" data-p="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + '">' + (p.kind === 'fc' ? FCI + '<b>' + esc(p.label || p.name) + '</b>' : PI[p.kind]) + '</button>';
   }).join('');
@@ -160,7 +160,7 @@ function boothOpen(no) {
 }
 function boothSheet(no) {
   var b = boothOf(no), L = boothShown(b); if (!L.length) L = b.list;
-  openSheet('<div class="kcs" style="' + gv(b.g) + '"><h3>ブース ' + esc(no) + '</h3><p>' + (b.list.some(function (s) { return s.day !== 'both'; }) ? '日によって出店するお店がかわります。' : 'このブースのお店です。') + '</p>' +
+  openSheet('<div class="kcs" style="' + gv(b.g) + '"><h3>この場所のお店</h3><p>' + (b.list.some(function (s) { return s.day !== 'both'; }) ? '日によって出店するお店がかわります。' : 'この場所のお店です。') + '</p>' +
     L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="b:' + esc(no) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></button>'; }).join('') + '</div>');
 }
 function kcSheet() { gSheet('kc'); }
@@ -174,7 +174,7 @@ function gSheet(k) {
     (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ']].map(function (d) {
       var M = L.filter(function (s) { return s.day === d[0]; }); if (!M.length) return '';
       return '<p class="kch">' + d[1] + '</p>' + M.map(function (s) {
-        return '<div class="grw" style="' + gv(s.g) + '"><button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="g:' + k + '"><i></i><span><b>' + (isFav(s) && k !== 'fav' ? '♥ ' : '') + esc(s.name) + '</b><small>' + esc(s.item) + (s.g !== 'kc' && s.booth ? ' ・ ブース' + esc(s.booth) : '') + '</small></span><span></span></button>' +
+        return '<div class="grw" style="' + gv(s.g) + '"><button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="g:' + k + '"><i></i><span><b>' + (isFav(s) && k !== 'fav' ? '♥ ' : '') + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span></span></button>' +
           '<button type="button" class="gpin" data-goto="' + esc(s.code) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る">' + PINI + '</button></div>';
       }).join('');
     }).join('') : '<p class="empty">' + (k === 'fav' ? 'お気に入りはまだありません。' : 'この日の出店はありません。') + '</p>') + '</div>');
@@ -399,14 +399,14 @@ function igHit(s) {
   return '<a class="ighit" href="' + ig(s) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + 'のInstagramを見る"' + (s.igt ? ' style="top:' + s.igt + '%"' : '') + '></a>';
 }
 function shopSheet(s, from) {
-  var bk = from && from.indexOf('g:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← 一覧にもどる</button>' : from === 'kc' ? '<button type="button" class="shback" data-kcback="kc">← キッチンカー一覧</button>' : from && from.indexOf('b:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← ブース ' + esc(from.slice(2)) + '</button>' : '';
+  var bk = from && from.indexOf('g:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← 一覧にもどる</button>' : from === 'kc' ? '<button type="button" class="shback" data-kcback="kc">← キッチンカー一覧</button>' : from && from.indexOf('b:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← この場所のお店</button>' : '';
   if (img(s)) {
     openSheet(bk + '<div class="spic" style="' + gv(s.g) + '"><div class="pw"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440">' + igHit(s) + mapHit(s) + favHit(s) + '</div></div>');
     return;
   }
   openSheet(bk + '<div style="' + gv(s.g) + '"><div style="display:flex;align-items:center;gap:8px;padding-right:40px;margin:0 0 10px"><div style="flex:1;min-width:0"><p class="en" style="color:var(--g);margin:0">' + G[s.g].en + (s.no ? ' No.' + nn(s.no) : '') + '</p>' +
     '<h3 style="margin:0;font-size:19px;color:var(--navy);line-height:1.35">' + esc(s.name) + '</h3></div>' + favBtn(s) + '</div>' +
-    '<p style="margin:0 0 10px;font-size:13.5px">' + esc(s.item) + '</p><p style="margin:0 0 14px;display:flex;gap:6px"><span class="tag">' + DY[s.day] + '</span><span class="tag">ブース ' + esc(booth(s)) + '</span></p>' +
+    '<p style="margin:0 0 10px;font-size:13.5px">' + esc(s.item) + '</p><p style="margin:0 0 14px;display:flex;gap:6px"><span class="tag">' + DY[s.day] + '</span></p>' +
     (s.ig ? '<a class="btn sub" href="' + ig(s) + '" target="_blank" rel="noopener">Instagramを見る</a>' : '') + '</div>');
 }
 function spotSheet(p) { openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200"><p style="margin:8px 0 0;font-size:12.5px;color:var(--mut)">マップのカメラの印のあたりから見た景色です。</p>'); }
