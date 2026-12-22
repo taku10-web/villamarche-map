@@ -138,7 +138,7 @@ function vMap() {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
   return header('館内マップ') + '<div class="bar">' + chipBar() + dayBar() + '</div>' +
-    '<div class="mapv" id="mapv"><span class="tmp">※どの枠にどのお店が入るかは仮です</span><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
+    '<div class="mapv" id="mapv"><div class="msch"><input id="mq" type="search" placeholder="お店・販売物でさがす(例: カレー)" enterkeyhint="search" autocomplete="off" aria-label="マップでお店をさがす"><div id="mres" class="mres" hidden></div></div><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
     '<div class="legend">' + ['kc', 'food', 'shop', 'ws'].map(function (k) { return '<div style="' + gv(k) + '"><i></i>' + G[k].ja + '</div>'; }).join('') + '</div>' +
     '<div class="zoom"><button type="button" data-z="1.5" aria-label="拡大">＋</button><button type="button" data-z="0.667" aria-label="縮小">－</button><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div></div>';
 }
@@ -184,7 +184,7 @@ function placeLabels(wait) {
     [].forEach.call(c.querySelectorAll('.mlab'), function (p) { box.push(r(p, 1)); });
     var kz = c.querySelector('.kcz .kzl'); if (kz) box.push(r(kz, 1));
     [].forEach.call(c.querySelectorAll('.pin[data-b]:not(.dim) .pn'), function (n) {
-      var pos = ['b', 'r', 'l', 't', 'br', 'bl'], ok = null;
+      var pos = ['b', 'r', 'l', 't', 'br', 'bl', 'tr', 'tl'], ok = null;
       for (var i = 0; i < pos.length; i++) { n.className = 'pn ' + pos[i]; var q = r(n, 2); if (!hit(q, n.parentNode)) { ok = q; break; } }
       if (!ok) { n.className = 'pn off'; return; } // 置き場がないときは番号だけ(もう少し拡大すると出る)
       box.push(ok);
@@ -192,13 +192,17 @@ function placeLabels(wait) {
     c.classList.remove('meas');
   }, wait || 40);
 }
+var LBL = 0.4; // この拡大率から店名を出す(重なる所は自動で隠す)
 function mapInit(focus) {
   var v = document.getElementById('mapv'), c = document.getElementById('mapc');
   var W = v.clientWidth, H = v.clientHeight;
   var fit = Math.min(W / MW, H / MH);
   var minS = fit * 0.9, maxS = 2.4;
-  var s0 = Math.max(fit, Math.min(0.6, H * 0.8 / MH));
-  if (!mp) mp = { s: s0, tx: W / 2 - MW * 0.5 * s0, ty: (H - MH * s0) / 2 };
+  // 最初は会場全体ではなく出店ブースのあたりを大きめに映す(店名が読める大きさ)
+  var A = { x0: 320, x1: 1010, y0: 70, y1: 870 };
+  var TOP = 52; // 上の検索欄のぶん
+  var s0 = Math.max(fit, Math.min(0.8, W / (A.x1 - A.x0), (H - TOP) / (A.y1 - A.y0)));
+  if (!mp) mp = { s: s0, tx: W / 2 - (A.x0 + A.x1) / 2 * s0, ty: TOP + (H - TOP) / 2 - (A.y0 + A.y1) / 2 * s0 };
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
     var w = MW * mp.s, h = MH * mp.s, m = 60;
@@ -211,7 +215,7 @@ function mapInit(focus) {
     c.style.transition = anim ? 'transform .35s ease' : 'none';
     c.style.transform = 'translate3d(' + mp.tx + 'px,' + mp.ty + 'px,0) scale(' + mp.s + ')';
     // ピンの大きさの計算は拡大率が変わったときだけ(パンのたびに全ピンを計算し直すと重くなる)
-    if (mp.s !== lastS) { lastS = mp.s; c.style.setProperty('--ps', Math.max(0.42, Math.min(1, mp.s * 1.6)) / mp.s); c.classList.toggle('zl', mp.s >= 0.85); placeLabels(anim ? 420 : 40); }
+    if (mp.s !== lastS) { lastS = mp.s; c.style.setProperty('--ps', Math.max(0.42, Math.min(1, mp.s * 1.3)) / mp.s); c.classList.toggle('zl', mp.s >= LBL); placeLabels(anim ? 420 : 40); }
   }
   function zoomAt(f, px, py, anim) {
     var ns = Math.max(minS, Math.min(maxS, mp.s * f)); f = ns / mp.s;
@@ -220,7 +224,7 @@ function mapInit(focus) {
   function center(x, y, s) { mp.s = s; mp.tx = W / 2 - x * s; mp.ty = H / 2 - y * s; apply(true); }
   apply(false);
   var P = {}, moved = 0, last = null;
-  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom')) return; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
+  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch')) return; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
   if (mapInit.off) mapInit.off();
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
@@ -241,8 +245,9 @@ function mapInit(focus) {
     p.x = e.clientX; p.y = e.clientY;
   }
   function onUp(e) { delete P[e.pointerId]; }
-  v.addEventListener('wheel', function (e) { e.preventDefault(); var r = v.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
+  v.addEventListener('wheel', function (e) { if (e.target.closest('.msch')) return; e.preventDefault(); var r = v.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
   v.addEventListener('click', function (e) {
+    if (e.target.closest('.msch')) return;
     var z = e.target.closest('[data-z]');
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
@@ -252,15 +257,39 @@ function mapInit(focus) {
     else { var pl = VM.places[+b.dataset.p]; if (pl.go) location.hash = '#/' + pl.go; else placeSheet(pl); }
   });
   mapFilter();
-  if (focus) {
+  mapSearch(function (s) { msFocus(s); });
+  function msFocus(focus) {
+    [].forEach.call(c.querySelectorAll('.pin.hit'), function (e) { e.classList.remove('hit'); });
     var t = focus.place ? focus.place : focus;
     var isK = !focus.place && focus.g === 'kc';
     var fb = !focus.place && !isK && focus.booth ? boothOf(focus.booth) : null; if (fb) t = fb;
     if (isK) center(KCZ.x, KCZ.y, 0.8); else center(t.x / 100 * MW, t.y / 100 * MH, 1.2);
     var el = focus.place ? c.querySelector('[data-p="' + VM.places.indexOf(focus.place) + '"]') : isK ? c.querySelector('.kcz') : fb ? c.querySelector('[data-b="' + fb.no + '"]') : null;
-    if (el) { el.classList.remove('dim'); el.classList.add('hit'); }
-
+    if (el) { el.classList.remove('dim'); void el.offsetWidth; el.classList.add('hit'); }
   }
+  if (focus) msFocus(focus);
+}
+/* マップの上の検索欄: 店名・読み・販売物・ジャンル・ブース番号で探して、押すとその場所へ移動 */
+function mapSearch(go) {
+  var q = document.getElementById('mq'), R = document.getElementById('mres'); if (!q) return;
+  function find(t) {
+    t = norm(t); if (!t) return [];
+    return shops.filter(function (s) { return norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + (s.booth || '')).indexOf(t) >= 0; }).slice(0, 8);
+  }
+  function show() {
+    var L = find(q.value);
+    if (!q.value.trim()) { R.hidden = true; R.innerHTML = ''; return; }
+    R.innerHTML = L.length ? L.map(function (s) {
+      return '<button type="button" class="row" data-ms="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + esc(s.g === 'kc' ? 'キッチンカー' : booth(s)) + '<br>' + DY[s.day] + '</span></button>';
+    }).join('') : '<p class="empty">見つかりませんでした</p>';
+    R.hidden = false;
+  }
+  q.addEventListener('input', show);
+  q.addEventListener('focus', show);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var L = find(q.value); if (L[0]) pick(L[0]); } });
+  function pick(s) { R.hidden = true; q.blur(); closeSheet(); go(s); }
+  R.addEventListener('click', function (e) { var b = e.target.closest('[data-ms]'); if (b) pick(byCode[b.dataset.ms]); });
+  document.getElementById('mapv').addEventListener('pointerdown', function (e) { if (!e.target.closest('.msch')) R.hidden = true; });
 }
 
 /* --- シート --- */
