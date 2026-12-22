@@ -229,8 +229,8 @@ function mapInit(focus) {
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
     var w = MW * mp.s, h = MH * mp.s, m = 60;
-    mp.tx = w < W ? (W - w) / 2 : Math.min(m, Math.max(W - w - m, mp.tx));
-    mp.ty = h < H ? (H - h) / 2 : Math.min(m, Math.max(H - h - m, mp.ty));
+    mp.tx = w <= W + 1 ? (W - w) / 2 : Math.min(m, Math.max(W - w - m, mp.tx));
+    mp.ty = h <= H + 1 ? (H - h) / 2 : Math.min(m, Math.max(H - h - m, mp.ty));
   }
   var lastS = null;
   function apply(anim) {
