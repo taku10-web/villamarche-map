@@ -94,12 +94,13 @@ function vHome() {
   return '<section class="hero"><p class="en">The 5th</p><h1>VILLA Marché<br>&amp; FreeMarket</h1><p>2027.1.30 sat – 31 sun ／ ' + esc(E.hours) + '<br>' + esc(E.venue) + '</p><span class="st">' + statusText() + '</span></section>' +
     '<nav class="menu">' +
     '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
-    '<a href="#/search"><span class="ic">⌕</span><b>出展者一覧</b><small>ジャンル・店名・販売物で探せる</small></a>' +
-    '<a class="wide" href="#/ws"><span class="ic">✿</span><span><b>館内イベント</b><br><small>当日のイベント・催し</small></span></a>' +
-    '<a class="wide" href="#/fav" style="--navy:#D2556E"><span class="ic">♥</span><span><b>お気に入り</b><br><small>' + (Object.keys(FAV).length ? Object.keys(FAV).length + '店を登録中' : '気になるお店を ♡ で保存') + '</small></span></a>' +
-    '<a class="wide" href="#/shindan"><span class="ic">❦</span><span><b>ふたりの披露宴タイプ診断</b><br><small>2分の質問で、ふたりらしい披露宴のかたちがわかる</small></span></a>' +
+    '<a href="#/search"><span class="ic">⌕</span><b>出展者一覧</b><small>ジャンル・販売物で探す</small></a>' +
+    '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
+    '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
+    '<a href="#/map/wed" style="--navy:#9A7B4F"><span class="ic">✧</span><b>結婚式モード</b><small>式場の写真をマップで</small></a>' +
+    '<a href="' + esc(E.instagram) + '" target="_blank" rel="noopener" style="--navy:#C8643B"><span class="ic">◎</span><b>公式Instagram</b><small>最新情報をお知らせ</small></a>' +
     '</nav>' + tip +
-    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
+    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a></p>';
 }
 
 /* --- 披露宴タイプ診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
@@ -623,6 +624,7 @@ function route() {
   switch (p[0]) {
     case 'map':
       var f = null;
+      st.wed = p[1] === 'wed'; if (st.wed) p[1] = '';
       if (p[1] && p[1][0] === '@') f = { place: VM.places[+p[1].slice(1)] };
       else if (p[1]) f = byCode[decodeURIComponent(p[1]).toUpperCase()] || null;
       if (f && !f.place) { st.g = 'all'; st.day = 'all'; }
@@ -651,7 +653,7 @@ function route() {
 app.addEventListener('click', function (e) {
   var b;
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
-  if ((b = e.target.closest('#chips [data-g="wed"]'))) { if (document.getElementById('mapc')) { setWed(!st.wed); } else { st.wed = true; location.hash = '#/map'; } return; }
+  if ((b = e.target.closest('#chips [data-g="wed"]'))) { if (document.getElementById('mapc')) { setWed(!st.wed); } else { location.hash = '#/map/wed'; } return; }
   if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (st.wed) setWed(false); if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
   if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (!document.getElementById('mapc')) window.scrollTo({ top: 0, behavior: 'smooth' }); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
