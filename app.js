@@ -105,11 +105,11 @@ function vHome() {
 
 /* --- フォトギャラリー(結婚式モードと同じ写真 GAL.photos。場所で絞り込み) --- */
 var GL = { loc: 'all' };
-var GLOC = ['ガーデン', 'チャペル', '披露宴会場', '受付'];
+var GLOC = (window.GAL && GAL.places) ? GAL.places.map(function (q) { return q.n; }) : ['ガーデン', 'チャペル', '披露宴会場', '受付'];
 function vGallery() {
   if (!window.GAL) return header('フォトギャラリー') + '<p class="empty">写真を読み込めませんでした。</p>';
   return header('フォトギャラリー') + '<div class="bar"><p class="glead">ヴィラ・エステリオで実際にあった結婚式の写真です。</p>' +
-    '<div class="chips g2" id="gloc" style="grid-template-columns:repeat(5,1fr)">' + [['all', 'すべて']].concat(GLOC.map(function (l) { return [l, l]; })).map(function (x) {
+    '<div class="chips g2" id="gloc" style="grid-template-columns:repeat(3,1fr)">' + [['all', 'すべて']].concat(GLOC.map(function (l) { return [l, l]; })).map(function (x) {
       return '<button type="button" data-gl="' + esc(x[0]) + '" aria-pressed="' + (GL.loc === x[0]) + '">' + esc(x[1]) + '</button>';
     }).join('') + '</div></div><div id="gal"></div>';
 }
@@ -118,12 +118,12 @@ function renderGal() {
   var el = document.getElementById('gal'); if (!el || !window.GAL) return;
   var L = galList();
   el.innerHTML = '<p class="cnt">' + L.length + '枚</p>' + (L.length ? '<div class="ggrid">' + L.map(function (p) {
-    return '<button type="button" class="gph" data-gp="' + esc(p.f) + '"><img src="' + (GAL.dir || 'shindan/photos/') + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508" loading="lazy" decoding="async"></button>';
+    return '<button type="button" class="gph" data-gp="' + esc(p.f) + '"><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508" loading="lazy" decoding="async"></button>';
   }).join('') + '</div>' : '<p class="empty">この場所の写真はまだありません。</p>');
 }
 function galSheet(f) {
   var L = galList(), i = 0; L.forEach(function (p, j) { if (p.f === f) i = j; }); var p = L[i]; if (!p) return;
-  openSheet('<div class="gsh"><img src="' + (GAL.dir || 'shindan/photos/') + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
+  openSheet('<div class="gsh"><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
     '<p class="gtags">' + p.l.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</p>' +
     '<div class="gnav"><button type="button" data-gp="' + esc((L[i - 1] || L[L.length - 1]).f) + '">‹ 前の写真</button><span>' + (i + 1) + ' / ' + L.length + '</span><button type="button" data-gp="' + esc((L[i + 1] || L[0]).f) + '">次の写真 ›</button></div></div>');
 }
@@ -182,7 +182,7 @@ function vMap() {
 }
 var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
 /* 結婚式モード(本人 12/23): ブースを薄くして、場所ごとに実際の結婚式の写真を見られる。位置は map px */
-var WED = [
+var WED = (window.GAL && GAL.places) ? GAL.places.map(function (q) { return { loc: q.n, x: q.x, y: q.y }; }) : [
   { loc: 'ガーデン', x: 700, y: 520 },
   { loc: '披露宴会場', x: 243, y: 600 },
   { loc: 'チャペル', x: 1540, y: 520 },
@@ -195,7 +195,7 @@ function setWed(on) {
 }
 function wedSheet(i, k) {
   var w = WED[i], L = GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }); k = k || 0; var p = L[k]; if (!p) return;
-  openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="' + (GAL.dir || 'shindan/photos/') + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
+  openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
     '<div class="gnav"><button type="button" data-wedp="' + i + ':' + ((k - 1 + L.length) % L.length) + '">‹ 前の写真</button><span>' + (k + 1) + ' / ' + L.length + '</span><button type="button" data-wedp="' + i + ':' + ((k + 1) % L.length) + '">次の写真 ›</button></div></div>');
 }
 /* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
