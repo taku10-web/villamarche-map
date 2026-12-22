@@ -89,7 +89,10 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .mapc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .mapc img{display:block;width:2285px;height:1315px;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .pin{position:absolute;transform:translate(-50%,-50%) scale(var(--ps,1));width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);letter-spacing:0}
-.pin[data-b]{width:22px;height:22px;border-width:2.5px}
+.pin[data-b]{width:40px;height:40px;background:transparent;border:0;box-shadow:none;color:transparent} /* 色丸は出さない(枠の色でわかる)。押せる範囲だけ残す */
+.mnav{position:absolute;bottom:calc(14px + var(--safe-b));z-index:6;height:40px;padding:0 14px;border-radius:999px;background:#1F2E3A;color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.mnav.r{right:12px}.mnav.l{left:12px}
+.mnav[hidden]{display:none}
 .pin.spot{background:#fff;color:#2F6F92;border:2px solid #2F6F92}
 .spimg{display:block;width:100%;height:auto;border-radius:12px}
 .pin.pl{background:#fff;color:var(--navy);border:2px solid var(--navy);font-size:15px}
@@ -137,7 +140,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .kcs .row{border:0;border-bottom:1px solid var(--line);font:inherit}
 .pin.hit{z-index:5;animation:pop 1s ease 3;box-shadow:0 0 0 6px rgba(255,255,255,.9),0 0 0 9px var(--g)}
 @keyframes pop{50%{transform:translate(-50%,-50%) scale(calc(var(--ps,1)*1.35))}}
-.zoom{position:absolute;right:12px;bottom:calc(14px + var(--safe-b));display:flex;flex-direction:column;gap:8px;z-index:6}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:6}
 .zoom button{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:20px;color:var(--navy);font-weight:700}
 .msch{position:absolute;left:10px;right:10px;top:8px;z-index:8}
 .msch input{width:100%;height:40px;border-radius:999px;border:1.5px solid var(--line);padding:0 14px 0 38px;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%235c6b76' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12.5 12.5L17 17'/%3E%3C/svg%3E") 13px center no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.12);outline:none;color:var(--ink)}

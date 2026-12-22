@@ -177,7 +177,8 @@ function vMap() {
   }).join('');
   return header('館内マップ') + '<div class="bar">' + chipBar(1) + dayBar() + '</div>' +
     '<div class="mapv" id="mapv"><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
-    '<div class="zoom"><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div></div>';
+    '<div class="zoom"><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div>' +
+    '<button type="button" class="mnav r" data-side="r" hidden>キッチンカー・フリマ側 ›</button><button type="button" class="mnav l" data-side="l" hidden>‹ ガーデン側</button></div>';
 }
 var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
 /* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
@@ -251,6 +252,8 @@ function placeLabels(wait) {
 var LBL = 0.4; // この拡大率から店名を出す(重なる所は自動で隠す)
 function mapInit(focus) {
   var v = document.getElementById('mapv'), c = document.getElementById('mapc');
+  // 上のボタンが2段になったので、地図の高さは画面の残りぴったりに合わせる
+  v.style.height = Math.max(240, window.innerHeight - v.getBoundingClientRect().top - window.scrollY) + 'px';
   var W = v.clientWidth, H = v.clientHeight;
   var fit = Math.min(W / MW, H / MH);
   var minS = fit * 0.9, maxS = 2.4;
@@ -258,7 +261,10 @@ function mapInit(focus) {
   var A = { x0: 320, x1: 1010, y0: 70, y1: 870 };
   var TOP = 8;
   var s0 = Math.max(fit, Math.min(0.8, W / (A.x1 - A.x0), (H - TOP) / (A.y1 - A.y0)));
-  if (!mp) mp = { s: fit, tx: (W - MW * fit) / 2, ty: TOP + (H - TOP - MH * fit) / 2 }; // 最初は全体を表示(本人 12/23)
+  // 最初はガーデン側を、店名がぎりぎり出る大きさ(LBL)で映す(本人 12/23)
+  var SIDE = { l: (A.x0 + A.x1) / 2, r: 1790 }, CY = (A.y0 + A.y1) / 2;
+  var sL = Math.max(fit, LBL);
+  if (!mp) mp = { s: sL, tx: W / 2 - SIDE.l * sL, ty: TOP + (H - TOP) / 2 - CY * sL };
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
     var w = MW * mp.s, h = MH * mp.s, m = 60;
@@ -270,6 +276,10 @@ function mapInit(focus) {
     clamp();
     c.style.transition = anim ? 'transform .35s ease' : 'none';
     c.style.transform = 'translate3d(' + mp.tx + 'px,' + mp.ty + 'px,0) scale(' + mp.s + ')';
+    // 右側(キッチンカー・フリマ)と左側(ガーデン)を行き来するボタン。見ていない側へのボタンだけ出す
+    var fits = MW * mp.s <= W + 1, cx = (W / 2 - mp.tx) / mp.s;
+    var nr = v.querySelector('.mnav.r'), nl = v.querySelector('.mnav.l');
+    if (nr) { nr.hidden = fits || cx >= MW / 2; nl.hidden = fits || cx < MW / 2; }
     // ピンの大きさの計算は拡大率が変わったときだけ(パンのたびに全ピンを計算し直すと重くなる)
     if (mp.s !== lastS) { lastS = mp.s; c.style.setProperty('--ps', Math.max(0.42, Math.min(1, mp.s * 1.3)) / mp.s); c.classList.toggle('zl', mp.s >= LBL); placeLabels(anim ? 420 : 40); }
   }
@@ -280,7 +290,7 @@ function mapInit(focus) {
   function center(x, y, s) { mp.s = s; mp.tx = W / 2 - x * s; mp.ty = H / 2 - y * s; apply(true); }
   apply(false);
   var P = {}, moved = 0, last = null;
-  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch')) return; cancelAnimationFrame(glide); vel = {}; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
+  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch, .mnav')) return; cancelAnimationFrame(glide); vel = {}; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
   if (mapInit.off) mapInit.off();
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
@@ -319,6 +329,8 @@ function mapInit(focus) {
   v.addEventListener('wheel', function (e) { if (e.target.closest('.msch')) return; e.preventDefault(); var r = v.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
   v.addEventListener('click', function (e) {
     if (e.target.closest('.msch')) return;
+    var sd = e.target.closest('[data-side]');
+    if (sd) { var ss = Math.max(mp.s, sL); mp.s = ss; mp.tx = W / 2 - SIDE[sd.dataset.side] * ss; mp.ty = TOP + (H - TOP) / 2 - CY * ss; apply(true); return; }
     var z = e.target.closest('[data-z]');
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; mp.tx = (W - MW * fit) / 2; mp.ty = TOP + (H - TOP - MH * fit) / 2; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
