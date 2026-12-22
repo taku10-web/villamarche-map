@@ -138,7 +138,8 @@ function vMap() {
   pins += (VM.spots || []).map(function (p, i) {
     return '<button type="button" class="pin spot" data-sp="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + 'の写真"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>';
   }).join('');
-  pins += '<button type="button" class="pin kcz" data-kc="1" style="' + gv('kc') + ';left:' + KCZ.x + 'px;top:' + KCZ.y + 'px" aria-label="キッチンカーエリア"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span class="pn kzl">キッチンカーエリア</span></button>';
+  // キッチンカーはアイコンではなく、エリアの帯にそって店名を縦一列に並べる(中身は mapFilter で日ごとに入れる)
+  pins += '<div class="kcol" id="kcol" style="left:' + KCZ.x + 'px;top:' + KCZ.top + 'px"></div>';
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
@@ -149,7 +150,7 @@ function vMap() {
 }
 var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
 /* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
-var KCZ = { x: 1886, y: 653 };
+var KCZ = { x: 1886, y: 653, top: 236, bot: 1070 };
 function kcList() { return shops.filter(function (s) { return s.g === 'kc' && okDay(s) && (st.g !== 'fav' || isFav(s)); }); }
 function boothOpen(no) {
   var b = boothOf(no), L = boothShown(b);
@@ -185,8 +186,14 @@ function mapFilter() {
     el.querySelector('.pn').innerHTML = L.map(function (s) { return (b.list.length > 1 && s.day !== 'both' ? '<small>' + DY[s.day].replace(/\(.\)/, '') + '</small> ' : '') + esc(s.name); }).join('<br>');
   });
   placeLabels();
-  var kz = document.querySelector('#mapc .kcz');
-  if (kz) { var K = shops.filter(function (s) { return s.g === 'kc' && okDay(s); }); kz.classList.toggle('dim', !K.some(okG)); kz.classList.toggle('fv', K.some(isFav)); }
+  var kc = document.getElementById('kcol');
+  if (kc) {
+    var K = shops.filter(function (s) { return s.g === 'kc' && okDay(s); });
+    K.sort(function (a, b) { return ({ both: 0, '30': 1, '31': 2 }[a.day]) - ({ both: 0, '30': 1, '31': 2 }[b.day]); });
+    kc.innerHTML = '<span class="kch0">キッチンカー<small>当日の到着順</small></span>' + K.map(function (s) {
+      return '<button type="button" class="kcc' + (isFav(s) ? ' fv' : '') + '" data-kcc="' + esc(s.code) + '">' + (s.day !== 'both' && st.day === 'all' ? '<small>' + s.day + '日</small>' : '') + (isFav(s) ? '♥ ' : '') + esc(s.name) + '</button>';
+    }).join('');
+  }
 }
 /* 店名ラベルが重ならないよう、下→右→左→上の順に空いている所へ置く */
 var plT = 0;
@@ -199,7 +206,7 @@ function placeLabels(wait) {
     function hit(a, own) { return box.some(function (b) { return b.el !== own && !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t); }); }
     [].forEach.call(c.querySelectorAll('.pin:not(.dim)'), function (p) { var q = r(p, 1); q.el = p; box.push(q); });
     [].forEach.call(c.querySelectorAll('.mlab'), function (p) { box.push(r(p, 1)); });
-    var kz = c.querySelector('.kcz .kzl'); if (kz) box.push(r(kz, 1));
+    var kz = c.querySelector('#kcol'); if (kz) box.push(r(kz, 1));
     [].forEach.call(c.querySelectorAll('.pin[data-b]:not(.dim) .pn'), function (n) {
       var pos = ['b', 'r', 'l', 't', 'br', 'bl', 'tr', 'tl'], ok = null;
       for (var i = 0; i < pos.length; i++) { n.className = 'pn ' + pos[i]; var q = r(n, 2); if (!hit(q, n.parentNode)) { ok = q; break; } }
@@ -268,6 +275,8 @@ function mapInit(focus) {
     var z = e.target.closest('[data-z]');
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; mp.tx = (W - MW * fit) / 2; mp.ty = TOP + (H - TOP - MH * fit) / 2; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
+    var kb = e.target.closest('.kcc'); if (kb) { shopSheet(byCode[kb.dataset.kcc.toUpperCase()]); return; }
+    if (e.target.closest('.kch0')) { kcSheet(); return; }
     var b = e.target.closest('.pin'); if (!b) { closeSheet(); return; }
     if (b.dataset.sp) spotSheet(VM.spots[+b.dataset.sp]);
     else if (b.dataset.kc) kcSheet();
@@ -284,7 +293,7 @@ function mapInit(focus) {
       var s = Math.max(fit, Math.min(smax || 0.9, W / (x1 - x0), (H - TOP) / (y1 - y0)));
       mp.s = s; mp.tx = W / 2 - (x0 + x1) / 2 * s; mp.ty = TOP + (H - TOP) / 2 - (y0 + y1) / 2 * s; apply(true);
     }
-    if (k === 'kc') { center(KCZ.x, KCZ.y + 20, 0.75); r = c.querySelector('.kcz'); }
+    if (k === 'kc') { r = c.querySelector('#kcol'); fitBox(KCZ.x - 260, KCZ.top - 20, KCZ.x + 260, KCZ.top + (r ? r.offsetHeight : 800) + 60, 0.62); }
     else if (k === 'flea') {
       var fi = -1; VM.places.forEach(function (p, i) { if (p.go === 'flea') fi = i; });
       if (fi >= 0) { var fp = VM.places[fi]; center(fp.x / 100 * MW, fp.y / 100 * MH, 0.75); r = c.querySelector('[data-p="' + fi + '"]'); }
@@ -302,8 +311,9 @@ function mapInit(focus) {
     var t = focus.place ? focus.place : focus;
     var isK = !focus.place && focus.g === 'kc';
     var fb = !focus.place && !isK && focus.booth ? boothOf(focus.booth) : null; if (fb) t = fb;
-    if (isK) center(KCZ.x, KCZ.y, 0.8); else center(t.x / 100 * MW, t.y / 100 * MH, 1.2);
-    var el = focus.place ? c.querySelector('[data-p="' + VM.places.indexOf(focus.place) + '"]') : isK ? c.querySelector('.kcz') : fb ? c.querySelector('[data-b="' + fb.no + '"]') : null;
+    var kcc = isK ? c.querySelector('[data-kcc="' + focus.code + '"]') : null;
+    if (kcc) center(KCZ.x, KCZ.top + kcc.offsetTop + kcc.offsetHeight / 2, 0.6); else if (isK) center(KCZ.x, KCZ.y, 0.8); else center(t.x / 100 * MW, t.y / 100 * MH, 1.2);
+    var el = focus.place ? c.querySelector('[data-p="' + VM.places.indexOf(focus.place) + '"]') : isK ? kcc : fb ? c.querySelector('[data-b="' + fb.no + '"]') : null;
     if (el) { el.classList.remove('dim'); void el.offsetWidth; el.classList.add('hit'); }
   }
   if (focus) msFocus(focus);
