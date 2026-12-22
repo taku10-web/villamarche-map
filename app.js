@@ -262,7 +262,7 @@ function mapInit(focus) {
   function center(x, y, s) { mp.s = s; mp.tx = W / 2 - x * s; mp.ty = H / 2 - y * s; apply(true); }
   apply(false);
   var P = {}, moved = 0, last = null;
-  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch, .mnav')) return; cancelAnimationFrame(glide); vel = {}; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
+  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch, .mnav')) return; cancelAnimationFrame(glide); vel = {}; touched = true; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
   if (mapInit.off) mapInit.off();
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
@@ -337,13 +337,19 @@ function mapInit(focus) {
     }
     if (r) { r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); }
   };
+  var backT = 0, touched = false;
   function msFocus(focus) {
     [].forEach.call(c.querySelectorAll('.pin.hit'), function (e) { e.classList.remove('hit'); });
     var t = focus.place ? focus.place : focus;
     var isK = !focus.place && focus.g === 'kc';
     var fb = !focus.place && !isK && focus.booth ? boothOf(focus.booth) : null; if (fb) t = fb;
     var kcc = isK ? c.querySelector('[data-kcc="' + focus.code + '"]') : null;
-    if (kcc) center(KCZ.x, KCZ.top + kcc.offsetTop + kcc.offsetHeight / 2, 0.6); else if (isK) center(KCZ.x, KCZ.y, 0.8); else center(t.x / 100 * MW, t.y / 100 * MH, 1.2);
+    var fx, fy, fs;
+    if (kcc) { fx = KCZ.x; fy = KCZ.top + kcc.offsetTop + kcc.offsetHeight / 2; fs = 0.6; } else if (isK) { fx = KCZ.x; fy = KCZ.y; fs = 0.8; } else { fx = t.x / 100 * MW; fy = t.y / 100 * MH; fs = 1.2; }
+    center(fx, fy, fs);
+    // 少し大きく見せたあと、最初の表示くらいの大きさに自動で戻す(その場所は真ん中のまま。途中で触ったらやめる)
+    clearTimeout(backT); touched = false;
+    backT = setTimeout(function () { if (!touched && document.body.contains(v)) center(fx, fy, sL); }, 1800);
     var el = focus.place ? c.querySelector('[data-p="' + VM.places.indexOf(focus.place) + '"]') : isK ? kcc : fb ? c.querySelector('[data-b="' + fb.no + '"]') : null;
     if (el) { el.classList.remove('dim'); void el.offsetWidth; el.classList.add('hit'); }
   }
