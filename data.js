@@ -76,7 +76,7 @@ window.VM = {
     {"kind":"wc","name":"トイレ","x":33,"y":10},
     {"kind":"wc","name":"トイレ","x":69,"y":41},
     {"kind":"fc","name":"フードコート(披露宴会場)","label":"フードコート","x":10.6,"y":38.9,"img":"banquet-hall"},
-    {"kind":"flea","name":"フリーマーケット会場","x":73.5,"y":65,"go":"flea"},
+    {"kind":"flea","name":"フリーマーケット会場","x":72,"y":65,"go":"flea"},
     {"kind":"baby","name":"授乳室(場所は確認中)","x":41.4,"y":23.2},
     {"kind":"smoke","name":"喫煙所","x":46,"y":4}
   ],

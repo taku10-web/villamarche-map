@@ -191,7 +191,7 @@ function mapFilter() {
     var K = shops.filter(function (s) { return s.g === 'kc' && okDay(s); });
     K.sort(function (a, b) { return ({ both: 0, '30': 1, '31': 2 }[a.day]) - ({ both: 0, '30': 1, '31': 2 }[b.day]); });
     kc.innerHTML = '<span class="kch0">キッチンカー<small>当日の到着順</small></span>' + K.map(function (s) {
-      return '<button type="button" class="kcc' + (isFav(s) ? ' fv' : '') + '" data-kcc="' + esc(s.code) + '">' + (s.day !== 'both' && st.day === 'all' ? '<small>' + s.day + '日</small>' : '') + (isFav(s) ? '♥ ' : '') + esc(s.name) + '</button>';
+      return '<button type="button" class="kcc' + (isFav(s) ? ' fv' : '') + '" data-kcc="' + esc(s.code) + '">' + (isFav(s) ? '♥ ' : '') + esc(s.name) + (s.day !== 'both' && st.day === 'all' ? '<small>（' + s.day + '日）</small>' : '') + '</button>';
     }).join('');
   }
 }
@@ -229,9 +229,10 @@ function mapInit(focus) {
   if (!mp) mp = { s: fit, tx: (W - MW * fit) / 2, ty: TOP + (H - TOP - MH * fit) / 2 }; // 最初は全体を表示(本人 12/23)
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
-    var w = MW * mp.s, h = MH * mp.s, m = 60;
-    mp.tx = w < W ? (W - w) / 2 : Math.min(m, Math.max(W - w - m, mp.tx));
-    mp.ty = h < H ? (H - h) / 2 : Math.min(m, Math.max(H - h - m, mp.ty));
+    // 地図が画面より小さくても動かせるように、画面の半分までは端を越えてよい
+    var w = MW * mp.s, h = MH * mp.s, mx = W * 0.5, my = H * 0.5;
+    mp.tx = Math.min(mx, Math.max(W - w - mx, mp.tx));
+    mp.ty = Math.min(my, Math.max(H - h - my, mp.ty));
   }
   var lastS = null;
   function apply(anim) {
@@ -248,7 +249,7 @@ function mapInit(focus) {
   function center(x, y, s) { mp.s = s; mp.tx = W / 2 - x * s; mp.ty = H / 2 - y * s; apply(true); }
   apply(false);
   var P = {}, moved = 0, last = null;
-  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch')) return; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
+  v.addEventListener('pointerdown', function (e) { if (e.target.closest('.zoom, .msch')) return; cancelAnimationFrame(glide); vel = {}; P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; last = null; });
   if (mapInit.off) mapInit.off();
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
@@ -257,8 +258,10 @@ function mapInit(focus) {
     if (!P[e.pointerId] || !document.body.contains(v)) return;
     var ids = Object.keys(P), p = P[e.pointerId];
     if (ids.length === 1) {
-      var dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+      var dx = (e.clientX - p.x) * 1.3, dy = (e.clientY - p.y) * 1.3; moved += Math.abs(dx) + Math.abs(dy);
       mp.tx += dx; mp.ty += dy; apply(false);
+      var now = performance.now(), dt = Math.max(8, now - (vel.t || now - 16));
+      vel = { x: dx / dt, y: dy / dt, t: now };
     } else if (ids.length === 2) {
       var o = P[ids[0] == e.pointerId ? ids[1] : ids[0]];
       var d0 = Math.hypot(p.x - o.x, p.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y);
@@ -268,7 +271,20 @@ function mapInit(focus) {
     }
     p.x = e.clientX; p.y = e.clientY;
   }
-  function onUp(e) { delete P[e.pointerId]; }
+  // 指を離したあとも少し滑る(慣性)
+  var vel = {}, glide = 0;
+  function onUp(e) {
+    var one = Object.keys(P).length === 1 && P[e.pointerId]; delete P[e.pointerId];
+    if (!one || !vel.t || performance.now() - vel.t > 80) { vel = {}; return; }
+    var vx = vel.x, vy = vel.y, lt = performance.now(); vel = {};
+    cancelAnimationFrame(glide);
+    (function step() {
+      var now = performance.now(), dt = now - lt; lt = now;
+      mp.tx += vx * dt; mp.ty += vy * dt; apply(false);
+      var k = Math.pow(0.94, dt / 16); vx *= k; vy *= k;
+      if (Math.abs(vx) + Math.abs(vy) > 0.02 && !Object.keys(P).length) glide = requestAnimationFrame(step);
+    })();
+  }
   v.addEventListener('wheel', function (e) { if (e.target.closest('.msch')) return; e.preventDefault(); var r = v.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
   v.addEventListener('click', function (e) {
     if (e.target.closest('.msch')) return;
