@@ -38,10 +38,11 @@ function dayBar() {
   }).join('') + '</div>';
 }
 function chipBar(onMap) {
-  return '<div class="chips" id="chips"><button type="button" data-g="all" aria-pressed="' + (st.g === 'all') + '">すべて</button>' +
+  var pr = function (k) { return onMap ? 'false' : String(st.g === k); };
+  return '<div class="chips" id="chips">' + (onMap ? '' : '<button type="button" data-g="all" aria-pressed="' + (st.g === 'all') + '">すべて</button>') +
     ['kc', 'food', 'shop', 'ws'].map(function (k) {
-      return '<button type="button" style="' + gv(k) + '" data-g="' + k + '" aria-pressed="' + (st.g === k) + '">' + G[k].ja + '</button>';
-    }).join('') + '<button type="button" style="--g:#D2556E" data-g="fav" aria-pressed="' + (st.g === 'fav') + '">♥ お気に入り</button>' + (onMap ? '<button type="button" style="--g:#1F80A8" data-flea="1">フリマ会場</button>' : '') + '</div>';
+      return '<button type="button" style="' + gv(k) + '" data-g="' + k + '" aria-pressed="' + pr(k) + '">' + G[k].ja + '</button>';
+    }).join('') + '<button type="button" style="--g:#D2556E" data-g="fav" aria-pressed="' + pr('fav') + '">♥ お気に入り</button>' + (onMap ? '<button type="button" style="--g:#1F80A8" data-flea="1">フリマ会場</button>' : '') + '</div>';
 }
 
 /* ---------- 開催までのカウントダウン ---------- */
@@ -127,11 +128,12 @@ function booths() {
 function boothOf(no) { return booths().filter(function (b) { return b.no === no; })[0]; }
 function boothShown(b) { return b.list.filter(function (s) { return okDay(s) && okG(s); }); }
 function vMap() {
+  st.g = 'all'; // マップではジャンルで絞り込まない(ボタンは一覧とエリア移動)
   // ピンはブースごとに1つ(30日と31日で同じ枠を使う店もまとめる)
   var pins = booths().map(function (b) {
     return '<button type="button" class="pin" data-b="' + esc(b.no) + '" style="' + gv(b.g) + ';left:' + (b.x / 100 * MW) + 'px;top:' + (b.y / 100 * MH) + 'px" aria-label="ブース' + esc(b.no) + '">' + esc(b.no) + '<span class="pn"></span></button>';
   }).join('') + VM.places.map(function (p, i) {
-    return '<button type="button" class="pin pl ' + p.kind + '" data-p="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + '">' + PI[p.kind] + '</button>';
+    return '<button type="button" class="pin pl ' + p.kind + '" data-p="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + '">' + (p.kind === 'fc' ? FCI + '<b>' + esc(p.label || p.name) + '</b>' : PI[p.kind]) + '</button>';
   }).join('');
   pins += (VM.spots || []).map(function (p, i) {
     return '<button type="button" class="pin spot" data-sp="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + 'の写真"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>';
@@ -141,10 +143,11 @@ function vMap() {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
   return header('館内マップ') + '<div class="bar">' + chipBar(1) + dayBar() + '</div>' +
-    '<div class="mapv" id="mapv"><div class="msch"><input id="mq" type="search" placeholder="お店・販売物でさがす(例: カレー)" enterkeyhint="search" autocomplete="off" aria-label="マップでお店をさがす"><div id="mres" class="mres" hidden></div></div><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
+    '<div class="mapv" id="mapv"><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
     '<div class="legend">' + ['kc', 'food', 'shop', 'ws'].map(function (k) { return '<div style="' + gv(k) + '"><i></i>' + G[k].ja + '</div>'; }).join('') + '</div>' +
     '<div class="zoom"><button type="button" data-z="1.5" aria-label="拡大">＋</button><button type="button" data-z="0.667" aria-label="縮小">－</button><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div></div>';
 }
+var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
 /* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアにピン1つ */
 var KCZ = { x: 1886, y: 653 };
 function kcList() { return shops.filter(function (s) { return s.g === 'kc' && okDay(s) && (st.g !== 'fav' || isFav(s)); }); }
@@ -159,13 +162,21 @@ function boothSheet(no) {
   openSheet('<div class="kcs" style="' + gv(b.g) + '"><h3>ブース ' + esc(no) + '</h3><p>' + (b.list.some(function (s) { return s.day !== 'both'; }) ? '日によって出店するお店がかわります。' : 'このブースのお店です。') + '</p>' +
     L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="b:' + esc(no) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></button>'; }).join('') + '</div>');
 }
-function kcSheet() {
-  var L = kcList();
-  openSheet('<div class="kcs" style="' + gv('kc') + '"><h3>キッチンカーエリア</h3><p>キッチンカーは当日の到着順に並ぶので、場所はエリア内のどこかになります。</p>' +
+function kcSheet() { gSheet('kc'); }
+/* ジャンルの一覧(縦並び)。名前を押すとお店、右のピンを押すとマップのその場所へ */
+var PINI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function gSheet(k) {
+  var L = shops.filter(function (s) { return okDay(s) && (k === 'fav' ? isFav(s) : s.g === k); });
+  var t = k === 'kc' ? 'キッチンカー' : k === 'fav' ? '♥ お気に入り' : G[k].ja;
+  var note = k === 'kc' ? 'キッチンカーは当日の到着順に並ぶので、場所は右の道路沿いのキッチンカーエリア内になります。' : 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
+  openSheet('<div class="kcs" style="' + (k === 'fav' ? '--g:#D2556E' : gv(k)) + '"><h3>' + t + '<small> ' + L.length + '店</small></h3><p>' + note + '</p>' +
     (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ']].map(function (d) {
       var M = L.filter(function (s) { return s.day === d[0]; }); if (!M.length) return '';
-      return '<p class="kch">' + d[1] + '</p>' + M.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>' + (isFav(s) ? '<span class="tag">♥</span>' : '<span></span>') + '</button>'; }).join('');
-    }).join('') : '<p class="empty">この条件のキッチンカーはありません。</p>') + '</div>');
+      return '<p class="kch">' + d[1] + '</p>' + M.map(function (s) {
+        return '<div class="grw" style="' + gv(s.g) + '"><button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="g:' + k + '"><i></i><span><b>' + (isFav(s) && k !== 'fav' ? '♥ ' : '') + esc(s.name) + '</b><small>' + esc(s.item) + (s.g !== 'kc' && s.booth ? ' ・ ブース' + esc(s.booth) : '') + '</small></span><span></span></button>' +
+          '<button type="button" class="gpin" data-goto="' + esc(s.code) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る">' + PINI + '</button></div>';
+      }).join('');
+    }).join('') : '<p class="empty">' + (k === 'fav' ? 'お気に入りはまだありません。' : 'この日の出店はありません。') + '</p>') + '</div>');
 }
 function mapFilter() {
   [].forEach.call(document.querySelectorAll('#mapc .pin[data-b]'), function (el) {
@@ -206,7 +217,7 @@ function mapInit(focus) {
   var minS = fit * 0.9, maxS = 2.4;
   // 最初は会場全体ではなく出店ブースのあたりを大きめに映す(店名が読める大きさ)
   var A = { x0: 320, x1: 1010, y0: 70, y1: 870 };
-  var TOP = 52; // 上の検索欄のぶん
+  var TOP = 8;
   var s0 = Math.max(fit, Math.min(0.8, W / (A.x1 - A.x0), (H - TOP) / (A.y1 - A.y0)));
   if (!mp) mp = { s: s0, tx: W / 2 - (A.x0 + A.x1) / 2 * s0, ty: TOP + (H - TOP) / 2 - (A.y0 + A.y1) / 2 * s0 };
   function clamp() {
@@ -255,7 +266,7 @@ function mapInit(focus) {
   v.addEventListener('click', function (e) {
     if (e.target.closest('.msch')) return;
     var z = e.target.closest('[data-z]');
-    if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
+    if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; mp.tx = (W - MW * fit) / 2; mp.ty = TOP + (H - TOP - MH * fit) / 2; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
     var b = e.target.closest('.pin'); if (!b) { closeSheet(); return; }
     if (b.dataset.sp) spotSheet(VM.spots[+b.dataset.sp]);
@@ -266,6 +277,7 @@ function mapInit(focus) {
   mapFilter();
   mapSearch(function (s) { msFocus(s); });
   // ジャンルを押したら、そのエリアへ地図を動かす
+  mapInit.focus = msFocus;
   mapInit.area = function (k) {
     var r = null;
     function fitBox(x0, y0, x1, y1, smax) {
@@ -324,7 +336,8 @@ var sheet = document.getElementById('sheet'), sc = document.getElementById('sc')
 var shbg = document.getElementById('shbg');
 sc.addEventListener('click', function (e) {
   var b = e.target.closest('[data-kcs]'); if (b) { shopSheet(byCode[b.dataset.kcs.toUpperCase()], b.dataset.from || 'kc'); return; }
-  if ((b = e.target.closest('[data-kcback]'))) { var f = b.dataset.kcback; if (f.indexOf('b:') === 0) boothSheet(f.slice(2)); else kcSheet(); }
+  if ((b = e.target.closest('[data-goto]'))) { closeSheet(); if (mapInit.focus) mapInit.focus(byCode[b.dataset.goto.toUpperCase()]); return; }
+  if ((b = e.target.closest('[data-kcback]'))) { var f = b.dataset.kcback; if (f.indexOf('b:') === 0) boothSheet(f.slice(2)); else if (f.indexOf('g:') === 0) gSheet(f.slice(2)); else kcSheet(); }
 });
 function openSheet(h) { sc.innerHTML = h; sc.scrollTop = 0; sheet.classList.remove('drag'); sheet.style.transform = ''; sheet.classList.add('on'); shbg.classList.add('on'); }
 function closeSheet() { sheet.classList.remove('on', 'drag'); sheet.style.transform = ''; shbg.classList.remove('on'); }
@@ -369,7 +382,7 @@ function igHit(s) {
   return '<a class="ighit" href="' + ig(s) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + 'のInstagramを見る"' + (s.igt ? ' style="top:' + s.igt + '%"' : '') + '></a>';
 }
 function shopSheet(s, from) {
-  var bk = from === 'kc' ? '<button type="button" class="shback" data-kcback="kc">← キッチンカー一覧</button>' : from && from.indexOf('b:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← ブース ' + esc(from.slice(2)) + '</button>' : '';
+  var bk = from && from.indexOf('g:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← 一覧にもどる</button>' : from === 'kc' ? '<button type="button" class="shback" data-kcback="kc">← キッチンカー一覧</button>' : from && from.indexOf('b:') === 0 ? '<button type="button" class="shback" data-kcback="' + esc(from) + '">← ブース ' + esc(from.slice(2)) + '</button>' : '';
   if (img(s)) {
     openSheet(bk + '<div class="spic" style="' + gv(s.g) + '"><div class="pw"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200">' + igHit(s) + '</div><div class="acts">' + favBtn(s, 1) + '</div></div>');
     return;
@@ -380,7 +393,10 @@ function shopSheet(s, from) {
     (s.ig ? '<a class="btn sub" href="' + ig(s) + '" target="_blank" rel="noopener">Instagramを見る</a>' : '') + '</div>');
 }
 function spotSheet(p) { openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200"><p style="margin:8px 0 0;font-size:12.5px;color:var(--mut)">マップのカメラの印のあたりから見た景色です。</p>'); }
-function placeSheet(p) { openSheet('<h3 style="margin:4px 0 6px;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><p style="margin:0 0 6px;font-size:13px;color:var(--mut)">場所は館内マップの印のところです。</p>'); }
+function placeSheet(p) {
+  var ph = p.img ? '<img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200">' : p.kind === 'wc' ? '<p style="margin:0 0 6px;font-size:13px;color:var(--mut)">目印になる写真を準備中です。</p>' : '';
+  openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3>' + ph + (p.note ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mut)">' + esc(p.note) + '</p>' : ''));
+}
 
 /* --- 検索 --- */
 function vSearch() {
@@ -546,6 +562,7 @@ app.addEventListener('click', function (e) {
   var b;
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
   if ((b = e.target.closest('#chips [data-flea]'))) { if (mapInit.area) mapInit.area('flea'); return; }
+  if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
   if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); return; }
   if ((b = e.target.closest('[data-jump]'))) {
