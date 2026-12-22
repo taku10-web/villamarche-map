@@ -162,7 +162,10 @@ function boothSheet(no) {
 function kcSheet() {
   var L = kcList();
   openSheet('<div class="kcs" style="' + gv('kc') + '"><h3>キッチンカーエリア</h3><p>キッチンカーは当日の到着順に並ぶので、場所はエリア内のどこかになります。</p>' +
-    (L.length ? L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></button>'; }).join('') : '<p class="empty">この条件のキッチンカーはありません。</p>') + '</div>');
+    (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ']].map(function (d) {
+      var M = L.filter(function (s) { return s.day === d[0]; }); if (!M.length) return '';
+      return '<p class="kch">' + d[1] + '</p>' + M.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>' + (isFav(s) ? '<span class="tag">♥</span>' : '<span></span>') + '</button>'; }).join('');
+    }).join('') : '<p class="empty">この条件のキッチンカーはありません。</p>') + '</div>');
 }
 function mapFilter() {
   [].forEach.call(document.querySelectorAll('#mapc .pin[data-b]'), function (el) {
