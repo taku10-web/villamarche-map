@@ -105,7 +105,7 @@ function vHome() {
 
 /* --- フォトギャラリー(結婚式モードと同じ写真 GAL.photos。場所で絞り込み) --- */
 var GL = { loc: 'all' };
-var GLOC = ['ガーデン', 'チャペル', '披露宴会場', 'エントランス'];
+var GLOC = ['ガーデン', 'チャペル', '披露宴会場', '受付'];
 function vGallery() {
   if (!window.GAL) return header('フォトギャラリー') + '<p class="empty">写真を読み込めませんでした。</p>';
   return header('フォトギャラリー') + '<div class="bar"><p class="glead">ヴィラ・エステリオで実際にあった結婚式の写真です。</p>' +
@@ -186,7 +186,7 @@ var WED = [
   { loc: 'ガーデン', x: 700, y: 520 },
   { loc: '披露宴会場', x: 243, y: 600 },
   { loc: 'チャペル', x: 1540, y: 520 },
-  { loc: 'エントランス', x: 330, y: 300 }
+  { loc: '受付', x: 330, y: 300 }
 ];
 function setWed(on) {
   st.wed = on; var c = document.getElementById('mapc'); if (c) c.classList.toggle('wed', on);
