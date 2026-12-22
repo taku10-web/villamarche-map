@@ -655,10 +655,10 @@ app.addEventListener('click', function (e) {
   if ((b = e.target.closest('[data-back]'))) { if (sessionStorage.getItem('vm-nav')) history.back(); else location.hash = b.dataset.back; return; }
   if ((b = e.target.closest('#chips button')) && document.getElementById('mapc')) { if (mapInit.area) mapInit.area(b.dataset.g); gSheet(b.dataset.g); return; }
   if ((b = e.target.closest('#chips button'))) { st.g = b.dataset.g; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); if (document.getElementById('mapc') && mapInit.area) mapInit.area(st.g); return; }
-  if ((b = e.target.closest('[data-gl]'))) { GL.loc = b.dataset.gl; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); return; }
-  if ((b = e.target.closest('[data-gt]'))) { GL.t = b.dataset.gt; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); return; }
+  if ((b = e.target.closest('[data-gl]'))) { GL.loc = b.dataset.gl; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if ((b = e.target.closest('[data-gt]'))) { GL.t = b.dataset.gt; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('#gal [data-gp]'))) { galSheet(b.dataset.gp); return; }
-  if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); return; }
+  if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('[data-jump]'))) {
     var sl = document.getElementById('sld'), card = sl && sl.children[+b.dataset.jump];
     if (card) { e.preventDefault(); sl.scrollTo({ left: card.offsetLeft - sl.offsetLeft - 16, behavior: 'smooth' }); var y = sl.getBoundingClientRect().top + window.scrollY - 190; window.scrollTo({ top: y, behavior: 'smooth' }); return; }
