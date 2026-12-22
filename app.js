@@ -172,6 +172,14 @@ function vMap() {
     var n = window.GAL ? GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }).length : 0;
     return '<button type="button" class="wpin" data-wed="' + i + '" style="left:' + w.x + 'px;top:' + w.y + 'px" aria-label="' + esc(w.loc) + 'の結婚式の写真"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>' + esc(w.loc) + '</b><small>' + n + '枚</small></button>';
   }).join('');
+  // 結婚式モード: 写真1枚ずつを撮った場所にピンで出す(本人 12/23)
+  if (window.GAL) pins += GAL.photos.map(function (p) {
+    if (p.x == null) return '';
+    var i = -1, k = 0;
+    WED.forEach(function (w, j) { if (i < 0 && p.l.indexOf(w.loc) >= 0) { i = j; k = GAL.photos.filter(function (q) { return q.l.indexOf(w.loc) >= 0; }).indexOf(p); } });
+    if (i < 0) return '';
+    return '<button type="button" class="wph" data-wedp="' + i + ':' + k + '" style="left:' + p.x + 'px;top:' + p.y + 'px" aria-label="' + esc(p.c) + '"><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="" loading="lazy"></button>';
+  }).join('');
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
@@ -354,6 +362,7 @@ function mapInit(focus) {
     var z = e.target.closest('[data-z]');
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; mp.tx = (W - MW * fit) / 2; mp.ty = TOP + (H - TOP - MH * fit) / 2; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
     if (moved > 8) return;
+    var wp = e.target.closest('.wph'); if (wp) { var q = wp.dataset.wedp.split(':'); wedSheet(+q[0], +q[1]); return; }
     var wb = e.target.closest('.wpin'); if (wb) { wedSheet(+wb.dataset.wed); return; }
     var kb = e.target.closest('.kcc'); if (kb) { shopSheet(byCode[kb.dataset.kcc.toUpperCase()]); return; }
     if (e.target.closest('.kch0')) { kcSheet(); return; }
