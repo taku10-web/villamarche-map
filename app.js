@@ -97,8 +97,8 @@ function vHome() {
     '<a href="#/search"><span class="ic">⌕</span><b>出展者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
-    '<a href="#/map/wed" style="--navy:#9A7B4F"><span class="ic">✧</span><b>結婚式モード</b><small>式場の写真をマップで</small></a>' +
-    '<a href="#/gallery" style="--navy:#5E9FC2"><span class="ic">▦</span><b>フォトギャラリー</b><small>実際の結婚式の写真</small></a>' +
+    '<a href="#/gallery" style="--navy:#9A7B4F"><span class="ic">▦</span><b>フォトギャラリー</b><small>実際の結婚式の写真</small></a>' +
+    '<a href="https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>新規見学</b><small>式場見学・フェアを予約</small></a>' +
     '</nav>' + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
