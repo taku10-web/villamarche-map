@@ -145,7 +145,6 @@ function vMap() {
   }).join('');
   return header('館内マップ') + '<div class="bar">' + chipBar(1) + dayBar() + '</div>' +
     '<div class="mapv" id="mapv"><div class="mapc" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
-    '<div class="legend">' + ['kc', 'food', 'shop', 'ws'].map(function (k) { return '<div style="' + gv(k) + '"><i></i>' + G[k].ja + '</div>'; }).join('') + '</div>' +
     '<div class="zoom"><button type="button" data-z="1.5" aria-label="拡大">＋</button><button type="button" data-z="0.667" aria-label="縮小">－</button><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div></div>';
 }
 var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
