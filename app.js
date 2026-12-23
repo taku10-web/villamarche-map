@@ -109,8 +109,8 @@ function statusText() {
   var p = phase(nowD());
   if (p.k === 'open') return 'ただいま開催中';
   if (p.k === 'after') return 'ご来場ありがとうございました';
-  var D = Math.ceil((p.to - nowD()) / 864e5);
-  return p.i === 0 ? '開催まで あと' + D + '日' : '2日目は あした10:00から';
+  var D = Math.floor((p.to - nowD()) / 864e5); // カウントダウンの DAYS と同じ数え方
+  return p.i === 0 ? (D > 0 ? '開催まで あと' + D + '日' : 'まもなく開催')  : '2日目は あした10:00から';
 }
 
 /* ---------- スプラッシュ ---------- */
@@ -133,7 +133,7 @@ function vMitsu() {
   return header('見積もり体験') +
     '<div style="padding:18px 16px 6px"><p style="font-size:13px;font-weight:700;color:#A84A24;margin:0">甲府花嫁フェス in ヴィラマルシェ</p>' +
     '<h2 style="font-size:21px;line-height:1.5;margin:4px 0 8px;color:var(--navy)">「結婚式って、いくらかかるの？」<br>を、その場で。</h2>' +
-    '<p style="font-size:14px;line-height:1.8;margin:0">結婚式・フォトウエディングの見積シミュレーション。見積アプリで、ご希望に合わせた費用をその場でお出しします。カップルも、入籍したご夫婦も歓迎です。</p>' +
+    '<p style="font-size:14px;line-height:1.8;margin:0">結婚式・フォトウエディングの費用を、ご希望に合わせてその場で見積もります。カップルも、入籍したご夫婦も歓迎です。</p>' +
     '<p class="meta" style="margin-top:10px">参加無料・予約不要 ／ 1/30(土)・31(日) 10:00〜16:00 ／ チャペル特設カウンター</p></div>' +
     '<h3 style="font-size:15px;margin:16px 16px 10px;color:var(--navy)">見積もり体験をしたおふたりへ</h3><div style="padding:0 14px">' +
     perk(1, 'お楽しみ抽選会', '特賞はディズニーペアチケット。マルシェのお買い物ついでに運試しを。') +
@@ -145,10 +145,10 @@ function vHome() {
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var tip = standalone || localStorage.getItem('vm-a2hs') ? '' :
     '<div class="a2hs" id="a2hs"><span>📲</span><span><b>ホーム画面に追加</b>するとアプリのようにすぐ開けます。<br>iPhone：共有ボタン →「ホーム画面に追加」<br>Android：︙メニュー →「ホーム画面に追加」<br><small>※iPhoneはお気に入りの保存がSafariとホーム画面のアプリで別々になります</small></span><button type="button" aria-label="閉じる" data-x="a2hs">×</button></div>';
-  return '<section class="hero"><p class="en">The 5th</p><h1>VILLA Marché<br>&amp; FreeMarket</h1><p>2027.1.30 sat – 31 sun ／ ' + esc(E.hours) + '<br>' + esc(E.venue) + '</p><span class="st">' + statusText() + '</span></section>' +
+  return '<section class="hero"><p class="en">The 5th</p><h1>VILLA Marché<br>&amp; Flea Market</h1><p>2027.1.30 sat – 31 sun ／ ' + esc(E.hours) + '<br>' + esc(E.venue) + '</p><span class="st">' + statusText() + '</span></section>' +
     '<nav class="menu">' +
     '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
-    '<a href="#/search"><span class="ic">⌕</span><b>出展者一覧</b><small>ジャンル・販売物で探す</small></a>' +
+    '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
     '<a href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
@@ -229,7 +229,7 @@ function vMap() {
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
-  return header('館内マップ') + '<div class="bar">' + chipBar(1) + dayBar() + '</div>' +
+  return header('館内マップ') + '<div class="bar">' + chipBar(1) + (st.wed ? dayBar().replace('id="days"', 'id="days" style="display:none"') : dayBar()) + '</div>' +
     '<div class="mapv" id="mapv"><div class="mapc' + (st.wed ? ' wed' : '') + '" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2285" height="1315">' + pins + '</div>' +
     '<div class="zoom"><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button></div>' +
     '<button type="button" class="mnav r" data-side="r" hidden>キッチンカー・フリマ側 ›</button><button type="button" class="mnav l" data-side="l" hidden>‹ ガーデン側</button></div>';
@@ -244,6 +244,7 @@ var WED = (window.GAL && GAL.places) ? GAL.places.map(function (q) { return { lo
 ];
 function setWed(on) {
   st.wed = on; var c = document.getElementById('mapc'); if (c) c.classList.toggle('wed', on);
+  var dd = document.getElementById('days'); if (dd && c) dd.style.display = on ? 'none' : ''; // 結婚式モードでは日付の切り替えを出さない
   var b = document.querySelector('#chips [data-g="wed"]'); if (b) b.setAttribute('aria-pressed', on);
   closeSheet(); if (on && mapInit.full) mapInit.full();
 }
@@ -274,7 +275,7 @@ function gSheet(k) {
   if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1A6A8E"><h3>フリーマーケット</h3><p>会場はマップの「フリマ会場」の建物の中です。</p>' + fleaRows() + '</div>'); return; }
   var L = shops.filter(function (s) { return (okDay(s) || isNext(s)) && (k === 'fav' ? isFav(s) : s.g === k); }), N = L.filter(isNext).length;
   var t = k === 'kc' ? 'キッチンカー' : k === 'fav' ? '♥ お気に入り' : G[k].ja;
-  var note = k === 'kc' ? 'キッチンカーは当日の到着順に並ぶので、場所は右の道路沿いのキッチンカーエリア内になります。' : 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
+  var note = k === 'kc' ? 'キッチンカーは当日の到着順に並ぶので、場所はマップ右側の道路沿い、キッチンカーエリアの中です。' : 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
   openSheet('<div class="kcs" style="' + (k === 'fav' ? '--g:#D2556E' : gv(k)) + '"><h3>' + t + '<small> ' + (N ? 'きょう' + (L.length - N) + '店・あすだけ' + N : L.length) + '店</small></h3><p>' + note + '</p>' +
     (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ'], ['tbd', '日程調整中']].map(function (d) {
       var M = L.filter(function (s) { return s.day === d[0]; }); if (!M.length) return '';
@@ -548,7 +549,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 function favHit(s) { return '<div class="favw"><span>お気に入り</span><button type="button" class="fav favi" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s)) + '</button></div>'; }
 function mapHit(s) {
   var t = (s.ig2 ? 75.97 : (s.igt || 76.4)) - 14.5;
-  return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>タップしてマップへ ›</span></a>';
+  return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>マップで見る ›</span></a>';
 }
 function igHit(s) {
   if (!s.ig) return '';
@@ -577,7 +578,7 @@ function placeSheet(p) {
 
 /* --- 検索 --- */
 function vSearch() {
-  return header('出展者一覧') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
+  return header('出店者一覧') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
 }
 var OPEN = {};
 /* フリマの出店(番号・販売物だけ。名前は載せない=本人 12/23)。VM.flea.list に {day:'30', no:1, item:'販売物'} を入れると出る */
@@ -660,7 +661,7 @@ function fleaSvg() {
     '<rect x="25" y="1.5" width="50" height="4" fill="#1F2E3A"/><text x="50" y="11" font-size="4" text-anchor="middle" fill="#1F2E3A">スクリーン(奥)</text>' +
     '<text x="91.5" y="' + (y0 + 14) + '" font-size="3.4" text-anchor="middle" fill="#5c6b76">出入口</text><text x="91.5" y="' + (y0 + 19) + '" font-size="3.4" text-anchor="middle" fill="#5c6b76">階段</text>';
   [2, 4, 6].forEach(function (r) { var y = y0 + r * h; s += '<line x1="0" y1="' + y + '" x2="100" y2="' + y + '" stroke="#5E9FC2" stroke-width=".8" stroke-dasharray="2 1.5"/><text x="25" y="' + (y - 1) + '" font-size="2.8" text-anchor="middle" fill="#5E9FC2">段差</text>'; });
-  s += '<text x="50" y="' + (y0 + 6 * h + 21) + '" font-size="3" text-anchor="middle" fill="#5E9FC2">小上がり</text>';
+  s += '<text x="25" y="' + (y0 + 7 * h + 6) + '" font-size="3" text-anchor="middle" fill="#5E9FC2">小上がり</text>'; // 区画に隠れない通路に置く
   var by = y0 + 8 * h;
   s += '<text x="50" y="' + (by + 9) + '" font-size="4" text-anchor="middle" fill="#1F2E3A">窓</text>';
   s += '<path d="M88 ' + (by + 2) + ' l4 6 l4 -6" fill="none" stroke="#A84A24" stroke-width="1.4"/><text x="92" y="' + (by + 13) + '" font-size="3.6" text-anchor="middle" fill="#A84A24" font-weight="700">メイン入口</text>';
@@ -672,7 +673,7 @@ function fleaSvg() {
 }
 function vFlea() {
   return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">ホールの区画(全' + VM.flea.layout.length + '区画)</p>' + fleaSvg() +
-    '<div class="fleainfo" id="fi">区画の番号をタップすると、出品ジャンルが見られます。</div><p class="note">' + esc(VM.flea.note) + '<br>出品ジャンルは出店が決まりしだい掲載します。</p></div>';
+    '<div class="fleainfo" id="fi">出品ジャンルは決まりしだい掲載します。</div></div>';
 }
 
 /* --- 体験・イベント --- */

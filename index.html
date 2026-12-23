@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VILLA Marché 2027 館内マップ</title>
 <meta name="claude:search" content="スマホ向けのマルシェ館内マップアプリの試作。会場図の上に出店者のピンが並び、ジャンルや出店日で絞り込み、店名や販売物で検索、フリーマーケットの区画図、体験・イベント案内、開催までのカウントダウンを見られます。水色と紺の落ち着いた配色のイベント案内アプリ。">
-<meta name="description" content="ヴィラ・エステリオ「VILLA Marché &amp; FreeMarket」2027年1月30・31日の館内マップと出店者検索">
+<meta name="description" content="ヴィラ・エステリオ「VILLA Marché &amp; Flea Market」2027年1月30・31日の館内マップと出店者検索">
 <meta name="theme-color" content="#1F2E3A">
 <meta property="og:type" content="website">
-<meta property="og:title" content="VILLA Marché &amp; FreeMarket 館内マップ">
+<meta property="og:title" content="VILLA Marché &amp; Flea Market 館内マップ">
 <meta property="og:description" content="2027年1月30日(土)・31日(日) 10:00〜16:00 ヴィラ・エステリオ(甲府市)。出店者と場所をスマホで探せます。">
 <meta property="og:url" content="https://taku10-web.github.io/villamarche-map/">
 <meta property="og:image" content="https://taku10-web.github.io/villamarche-map/img/og.jpg">
@@ -127,7 +127,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .mapc.meas .pin{animation:none!important}
 .pin[data-b] .pn{max-width:none;white-space:nowrap} /* 店名は途中で折り返さない。2店のブースは日付つきで上下2行 */
 .pin .pn small{font-size:11px;opacity:.85;font-weight:700}
-.pin .pn.c{top:50%;left:50%;transform:translate(-50%,-50%);white-space:normal;max-width:104px;font-size:13px;line-height:1.2;padding:2px 5px;z-index:1;pointer-events:auto}
+.pin .pn.c{top:50%;left:50%;transform:translate(-50%,-50%);white-space:normal;word-break:keep-all;overflow-wrap:normal;max-width:150px;font-size:13px;line-height:1.2;padding:2px 5px;z-index:1;pointer-events:auto}
 .pin .pn.t{top:auto;bottom:calc(100% + 3px)}
 .pin .pn.r{top:50%;left:calc(100% + 4px);transform:translateY(-50%);text-align:left}
 .pin .pn.l{top:50%;left:auto;right:calc(100% + 4px);transform:translateY(-50%);text-align:right}
@@ -294,8 +294,8 @@ position:absolute;left:58.5%;top:76.4%;width:35.5%;height:5.3%;border-radius:8px
 <div id="app"></div>
 <div id="splash" hidden>
   <p class="en">The 5th</p>
-  <h1>VILLA Marché<br>&amp; FreeMarket</h1>
-  <p class="jp">ヴィラ・エステリオ ／ 2027.1.30 sat – 31 sun</p>
+  <h1>VILLA Marché<br>&amp; Flea Market</h1>
+  <p class="jp">ヴィラ・エステリオ<br>2027.1.30 sat – 31 sun</p>
   <div id="cd"></div>
   <button class="go" type="button" id="go">マップをひらく</button>
 </div>
