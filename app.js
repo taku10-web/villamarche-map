@@ -818,5 +818,15 @@ function newBar() {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'vm-new') newBar(); });
   navigator.serviceWorker.register('sw.js').catch(function () {});
+  // 紹介画像をオフラインでも出せるよう、開いて少したったら手がすいたときに全店分を先に保存する(一度見た店だけでなく)。
+  // データ節約モードのときはしない。data.js から消えた古い画像は消す
+  var pre = function () {
+    var c = navigator.serviceWorker.controller, cn = navigator.connection;
+    if (!c || (cn && cn.saveData)) return;
+    var L = shops.map(img).filter(Boolean).map(function (u) { return new URL(u, location.href).href; });
+    c.postMessage({ t: 'vm-pre', urls: L, base: VM.imgBase });
+  };
+  var later = function () { setTimeout(function () { (window.requestIdleCallback || setTimeout)(pre); }, 4000); };
+  if (navigator.serviceWorker.controller) later(); else navigator.serviceWorker.addEventListener('controllerchange', later);
 }
 })();
