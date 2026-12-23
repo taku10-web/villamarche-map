@@ -2,7 +2,7 @@
    - ページ本体とデータ: 保存ずみをすぐ出し、裏で新しいものを取りに行く。変わっていたらページに知らせる
    - 自分の写真: 保存ずみがあればそれを使う(同じ名前で差し替えたら VER を上げる)
    - お店の紹介画像とフォント: 一度見たら保存。画像はアドレスに固有の番号が入るので VER を上げても消さない */
-var VER = 'vm2027-v117', EXT = 'vm2027-ext';
+var VER = 'vm2027-v118', EXT = 'vm2027-ext';
 var CORE = ['./', 'app.js', 'data.js', 'gallery.js', 'manifest.webmanifest', 'img/floor.svg', 'img/hero.jpg', 'img/icon-192.png', 'shindan/', 'shindan/hero.jpg'];
 var EXT_HOSTS = ['s3-ap-northeast-1.amazonaws.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
