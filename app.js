@@ -20,28 +20,67 @@ var byCode = {}; shops.forEach(function (s) { byCode[s.code.toUpperCase()] = s; 
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function gv(g) { return '--g:' + G[g].color + ';--gt:' + G[g].tint; }
 function nn(n) { return n ? (n < 10 ? '0' : '') + n : ''; }
-function okDay(s) { return st.day === 'all' || s.day === 'both' || s.day === st.day; }
+function okDay(s) { return st.day === 'all' || s.day === 'both' || s.day === 'tbd' || s.day === st.day; }
+/* 開催日のしくみ(本人 12/24): 当日はその日のお店を選んだ状態で開き、翌日だけのお店も「あす」として候補に出す。
+   ?now=2027-01-30T11:00 をアドレスに付けると、その日時のつもりで表示を確かめられる */
+var NOWP = (/[?&]now=([\d\-T:]+)/.exec(location.search) || [])[1], NOWD = NOWP ? new Date(NOWP.length > 10 ? (NOWP.length < 17 ? NOWP + ':00' : NOWP) + '+09:00' : NOWP + 'T09:00:00+09:00') - Date.now() : 0;
+if (isNaN(NOWD)) NOWD = 0;
+function nowD() { return new Date(Date.now() + NOWD); }
+function jstDay(d) { return new Date(+d + 324e5).toISOString().slice(0, 10); }
+/* きょうが開催日ならその日のキー('30' / '31')、ちがえば '' */
+function todayKey() { var n = jstDay(nowD()), d = E.days.filter(function (x) { return x.start.slice(0, 10) === n; })[0]; return d ? d.key : ''; }
+/* きょうの次の開催日のキー。なければ '' */
+function nextKey() { var k = todayKey(), i = E.days.map(function (x) { return x.key; }).indexOf(k); return k && E.days[i + 1] ? E.days[i + 1].key : ''; }
+/* 最初に選んでおく日。1日目の終了後は翌日、開催日以外は両日 */
+function autoDay() { var k = todayKey(), d = E.days.filter(function (x) { return x.key === k; })[0]; return !k ? 'all' : nowD() < new Date(d.end) ? k : nextKey() || k; }
+/* きょうを表示しているときだけ、あすだけ出るお店を候補として返す */
+function isNext(s) { var n = nextKey(); return !!n && st.day === todayKey() && s.day === n; }
+var AUTO = st.day = autoDay();
 function ig(s) { return 'https://www.instagram.com/' + encodeURIComponent(s.ig) + '/'; }
 function img(s) { return s.img ? VM.imgBase + s.img + '/vm2027_' + s.code + '.jpg' : ''; }
+function dayTag(s) { return (isNext(s) ? 'あす ' : '') + DY[s.day]; }
 function booth(s) { return s.booth ? s.booth : '調整中'; }
 function norm(t) {
   return String(t || '').normalize('NFKC').toLowerCase()
     .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
     .replace(/[\s・\-ー〜~、,.。]/g, '');
 }
+/* 言いかえ検索: 左のことばで探すと、右のことばを含むお店も出る */
+var SYN = [
+  ['珈琲 カフェ 喫茶 coffee', 'コーヒー 喫茶 café'],
+  ['ランチ お昼 昼ごはん ごはん ご飯 食事', '天丼 ホットドッグ サンド バーガー チキン南蛮 ラム料理 たこ焼き カレー おむすび おにぎり 韓国料理 お弁当'],
+  ['おにぎり おむすび', 'おにぎり おむすび'],
+  ['スイーツ デザート おやつ お菓子 甘いもの', 'スイーツ 団子 チュロス わたがし わたあめ クレープ シフォン 和菓子 クッキー 焼き菓子 ドーナツ チョコレート 揚げパン'],
+  ['わたあめ わたがし 綿あめ 綿菓子', 'わたあめ わたがし'],
+  ['飲み物 飲みもの ドリンク', 'ドリンク レモネード ジュース ワイン コーヒー ホットチョコレート'],
+  ['お酒 アルコール', 'ワイン'],
+  ['パン', 'パン サンド ベーグル バーガー'],
+  ['芋 いも さつまいも', '焼き芋 サツマイモ'],
+  ['服 洋服 古着', '洋服 古着 Tシャツ'],
+  ['子供 子ども こども キッズ', '似顔絵 キーホルダー バルーン わたがし わたあめ'],
+  ['植物 花', '多肉植物 押し花 フラワー 一輪挿し']
+].map(function (x) { return x.map(function (w) { return w.split(' ').map(norm); }); });
+function hitText(s, q) {
+  if (!q) return true;
+  var t = norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + (s.booth || ''));
+  if (t.indexOf(q) >= 0) return true;
+  var u = norm(s.name + s.item);
+  return SYN.some(function (x) { return x[0].indexOf(q) >= 0 && x[1].some(function (w) { return u.indexOf(w) >= 0; }); });
+}
 function header(title, back) {
   return '<header class="hd"><button class="bk" type="button" aria-label="戻る" data-back="' + (back || '#/') + '">←</button><h2>' + esc(title) + '</h2></header>';
 }
 function dayBar() {
   return '<div class="days" id="days">' + [['all', '両日すべて'], ['30', '30日(土)'], ['31', '31日(日)']].map(function (d) {
-    return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (st.day === d[0]) + '">' + d[1] + '</button>';
+    var w = d[0] === todayKey() ? 'きょう' : d[0] === nextKey() ? 'あす' : '';
+    return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (st.day === d[0]) + '">' + (w ? '<em>' + w + '</em>' : '') + d[1] + '</button>';
   }).join('') + '</div>';
 }
 function chipBar(onMap) {
   // ジャンルボタンは2段にそろえて並べる(一覧: 4列×2段、マップ: 3列×2段。マップには「すべて」なし)
   var pr = function (k) { return k === 'wed' ? String(!!(onMap && st.wed)) : onMap ? 'false' : String(st.g === k); };
   var B = (onMap ? [] : [['all', 'すべて', '']]).concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k)]; }))
-    .concat([['flea', 'フリマ', '--g:#1F80A8'], ['wed', '結婚式モード', '--g:#9A7B4F']]);
+    .concat([['flea', 'フリマ', '--g:#1A6A8E'], ['wed', '結婚式モード', '--g:#7D6036']]);
   return '<div class="chips g2' + (onMap ? ' c3' : '') + '" id="chips">' + B.map(function (x) {
     return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + '</button>';
   }).join('') + '</div>';
@@ -58,7 +97,7 @@ function phase(now) {
   return { k: 'after' };
 }
 function cdHtml() {
-  var now = new Date(), p = phase(now);
+  var now = nowD(), p = phase(now);
   if (p.k === 'open') return '<p class="cd-l" style="font-size:20px;font-weight:700">ただいま開催中!(' + E.days[p.i].label + ')</p>';
   if (p.k === 'after') return '<p class="cd-l" style="font-size:16px">ご来場ありがとうございました</p>';
   var ms = p.to - now, D = Math.floor(ms / 864e5), H = Math.floor(ms / 36e5) % 24, M = Math.floor(ms / 6e4) % 60, S = Math.floor(ms / 1e3) % 60;
@@ -67,10 +106,10 @@ function cdHtml() {
     '</div><p class="cd-l"></p>';
 }
 function statusText() {
-  var p = phase(new Date());
+  var p = phase(nowD());
   if (p.k === 'open') return 'ただいま開催中';
   if (p.k === 'after') return 'ご来場ありがとうございました';
-  var D = Math.ceil((p.to - new Date()) / 864e5);
+  var D = Math.ceil((p.to - nowD()) / 864e5);
   return p.i === 0 ? '開催まで あと' + D + '日' : '2日目は あした10:00から';
 }
 
@@ -90,9 +129,9 @@ function showSplash() {
 var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
 /* 見積もり体験(花嫁フェス。抽選会・カラー診断・試着/フォトチケットは見積もり体験の特典として見せる。文言は仮) */
 function vMitsu() {
-  var perk = function (n, t, d) { return '<div class="card" style="margin:0 0 10px"><div class="t"><h4><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:12px;background:#C8643B;color:#fff;font-size:13px;margin-right:8px">' + n + '</span>' + t + '</h4></div><p>' + d + '</p></div>'; };
+  var perk = function (n, t, d) { return '<div class="card" style="margin:0 0 10px"><div class="t"><h4><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:12px;background:#A84A24;color:#fff;font-size:13px;margin-right:8px">' + n + '</span>' + t + '</h4></div><p>' + d + '</p></div>'; };
   return header('見積もり体験') +
-    '<div style="padding:18px 16px 6px"><p style="font-size:13px;font-weight:700;color:#C8643B;margin:0">甲府花嫁フェス in ヴィラマルシェ</p>' +
+    '<div style="padding:18px 16px 6px"><p style="font-size:13px;font-weight:700;color:#A84A24;margin:0">甲府花嫁フェス in ヴィラマルシェ</p>' +
     '<h2 style="font-size:21px;line-height:1.5;margin:4px 0 8px;color:var(--navy)">「結婚式って、いくらかかるの？」<br>を、その場で。</h2>' +
     '<p style="font-size:14px;line-height:1.8;margin:0">結婚式・フォトウエディングの見積シミュレーション。見積アプリで、ご希望に合わせた費用をその場でお出しします。カップルも、入籍したご夫婦も歓迎です。</p>' +
     '<p class="meta" style="margin-top:10px">参加無料・予約不要 ／ 1/30(土)・31(日) 10:00〜16:00 ／ チャペル特設カウンター</p></div>' +
@@ -113,7 +152,7 @@ function vHome() {
     '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
     '<a href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
-    '<a href="#/mitsumori" style="--navy:#C8643B"><span class="ic">¥</span><b>見積もり体験</b><small>費用を知りたい</small></a>' +
+    '<a href="#/mitsumori" style="--navy:#A84A24"><span class="ic">¥</span><b>見積もり体験</b><small>費用を知りたい</small></a>' +
     '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　婚礼をご成約のおふたりに、ドレス2着目をプレゼント。くわしくは当日エステリオブースでご案内します。</p>' + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
@@ -219,26 +258,27 @@ function kcList() { return shops.filter(function (s) { return s.g === 'kc' && ok
 function boothOpen(no) {
   var b = boothOf(no), L = boothShown(b);
   if (b.list.length === 1) shopSheet(b.list[0]);
+  else if (L.length && b.list.some(isNext)) boothSheet(no); // きょうとあすでお店がかわる場所は両方見せる
   else if (L.length === 1) shopSheet(L[0]);
   else boothSheet(no);
 }
 function boothSheet(no) {
-  var b = boothOf(no), L = boothShown(b); if (!L.length) L = b.list;
+  var b = boothOf(no), L = boothShown(b); if (!L.length) L = b.list; else L = L.concat(b.list.filter(isNext));
   openSheet('<div class="kcs" style="' + gv(b.g) + '"><h3>この場所のお店</h3><p>' + (b.list.some(function (s) { return s.day !== 'both'; }) ? '日によって出店するお店がかわります。' : 'この場所のお店です。') + '</p>' +
-    L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="b:' + esc(no) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></button>'; }).join('') + '</div>');
+    L.map(function (s) { return '<button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="b:' + esc(no) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + dayTag(s) + '</span></button>'; }).join('') + '</div>');
 }
 function kcSheet() { gSheet('kc'); }
 /* ジャンルの一覧(縦並び)。名前を押すとお店、右のピンを押すとマップのその場所へ */
 var PINI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 function gSheet(k) {
-  if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1F80A8"><h3>フリーマーケット</h3><p>会場はマップの「フリマ会場」の建物の中です。</p>' + fleaRows() + '</div>'); return; }
-  var L = shops.filter(function (s) { return okDay(s) && (k === 'fav' ? isFav(s) : s.g === k); });
+  if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1A6A8E"><h3>フリーマーケット</h3><p>会場はマップの「フリマ会場」の建物の中です。</p>' + fleaRows() + '</div>'); return; }
+  var L = shops.filter(function (s) { return (okDay(s) || isNext(s)) && (k === 'fav' ? isFav(s) : s.g === k); }), N = L.filter(isNext).length;
   var t = k === 'kc' ? 'キッチンカー' : k === 'fav' ? '♥ お気に入り' : G[k].ja;
   var note = k === 'kc' ? 'キッチンカーは当日の到着順に並ぶので、場所は右の道路沿いのキッチンカーエリア内になります。' : 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
-  openSheet('<div class="kcs" style="' + (k === 'fav' ? '--g:#D2556E' : gv(k)) + '"><h3>' + t + '<small> ' + L.length + '店</small></h3><p>' + note + '</p>' +
-    (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ']].map(function (d) {
+  openSheet('<div class="kcs" style="' + (k === 'fav' ? '--g:#D2556E' : gv(k)) + '"><h3>' + t + '<small> ' + (N ? 'きょう' + (L.length - N) + '店・あすだけ' + N : L.length) + '店</small></h3><p>' + note + '</p>' +
+    (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ'], ['tbd', '日程調整中']].map(function (d) {
       var M = L.filter(function (s) { return s.day === d[0]; }); if (!M.length) return '';
-      return '<p class="kch">' + d[1] + '</p>' + M.map(function (s) {
+      return '<p class="kch' + (M.some(isNext) ? ' nx' : '') + '">' + (M.some(isNext) ? 'あす ' : '') + d[1] + '</p>' + M.map(function (s) {
         return '<div class="grw" style="' + gv(s.g) + '"><button type="button" class="row" data-kcs="' + esc(s.code) + '" data-from="g:' + k + '"><i></i><span><b>' + (isFav(s) && k !== 'fav' ? '♥ ' : '') + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span></span></button>' +
           '<button type="button" class="gpin" data-goto="' + esc(s.code) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る">' + PINI + '</button></div>';
       }).join('');
@@ -260,7 +300,7 @@ function mapFilter() {
     }).join('');
   }
 }
-/* 店名ラベルが重ならないよう、下→右→左→上の順に空いている所へ置く */
+/* 店名ラベルの配置 */
 var plT = 0;
 function placeLabels(wait) {
   clearTimeout(plT);
@@ -268,19 +308,35 @@ function placeLabels(wait) {
     var c = document.getElementById('mapc'); if (!c || !c.classList.contains('zl')) return;
     var box = []; c.classList.add('meas'); // 目印のアニメーション中でも本来の大きさで測る
     function r(e, m) { var q = e.getBoundingClientRect(); return { l: q.left - m, t: q.top - m, r: q.right + m, b: q.bottom + m }; }
-    function hit(a, own) { return box.some(function (b) { return b.el !== own && !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t); }); }
     [].forEach.call(c.querySelectorAll('.pin:not(.dim)'), function (p) { var q = r(p, 1); q.el = p; box.push(q); });
     [].forEach.call(c.querySelectorAll('.mlab'), function (p) { box.push(r(p, 1)); });
     var kz = c.querySelector('#kcol'); if (kz) box.push(r(kz, 1));
-    // 店名はブースの枠の真ん中に必ず出す(はみ出してよい=本人 12/23)
-    [].forEach.call(c.querySelectorAll('.pin[data-b] .pn'), function (n) { n.className = 'pn c'; });
-    if (1) { c.classList.remove('meas'); return; }
+    // 店名は必ず全部出す。基本は枠の真ん中、重なるときだけ自分の枠にかかる範囲でずらす(本人 12/24)
+    var fix = box.filter(function (q) { return !(q.el && q.el.dataset.b); }), N = [];
     [].forEach.call(c.querySelectorAll('.pin[data-b]:not(.dim) .pn'), function (n) {
-      var pos = ['b', 'r', 'l', 't', 'br', 'bl', 'tr', 'tl'], ok = null;
-      for (var i = 0; i < pos.length; i++) { n.className = 'pn ' + pos[i]; var q = r(n, 2); if (!hit(q, n.parentNode)) { ok = q; break; } }
-      if (!ok) { n.className = 'pn off'; return; } // 置き場がないときは番号だけ(もう少し拡大すると出る)
-      box.push(ok);
+      n.className = 'pn c'; n.style.marginLeft = n.style.marginTop = '0px';
+      var q = n.getBoundingClientRect(), k = q.width / (n.offsetWidth || 1);
+      if (q.width) N.push({ n: n, k: k, w: q.width, h: q.height, x: q.left + q.width / 2, y: q.top + q.height / 2, dx: 0, dy: 0 });
     });
+    function ov(ax, ay, aw, ah, bx, by, bw, bh) { var w = (aw + bw) / 2 + 1 - Math.abs(ax - bx), h = (ah + bh) / 2 + 1 - Math.abs(ay - by); return w > 0 && h > 0 ? w * h : 0; }
+    function cost(a, dx, dy) {
+      var s = Math.abs(dx) * .3 + Math.abs(dy) * .5, x = a.x + dx, y = a.y + dy;
+      N.forEach(function (o) { if (o !== a) s += 10 * ov(x, y, a.w, a.h, o.x + o.dx, o.y + o.dy, o.w, o.h); });
+      fix.forEach(function (o) { s += 10 * ov(x, y, a.w, a.h, (o.l + o.r) / 2, (o.t + o.b) / 2, o.r - o.l, o.b - o.t); });
+      return s;
+    }
+    for (var pass = 0, mv = 1; pass < 8 && mv; pass++) {
+      mv = 0;
+      N.forEach(function (a) {
+        var best = cost(a, a.dx, a.dy), bx = a.dx, by = a.dy;
+        for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) {
+          var dx = i / 4 * (a.w / 2 + 4), dy = j / 4 * (a.h / 2 + 8), v = cost(a, dx, dy);
+          if (v < best - .01) { best = v; bx = dx; by = dy; mv = 1; }
+        }
+        a.dx = bx; a.dy = by;
+      });
+    }
+    N.forEach(function (a) { a.n.style.marginLeft = a.dx / a.k + 'px'; a.n.style.marginTop = a.dy / a.k + 'px'; });
     c.classList.remove('meas');
   }, wait || 40);
 }
@@ -425,7 +481,7 @@ function mapSearch(go) {
   var q = document.getElementById('mq'), R = document.getElementById('mres'); if (!q) return;
   function find(t) {
     t = norm(t); if (!t) return [];
-    return shops.filter(function (s) { return norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + (s.booth || '')).indexOf(t) >= 0; }).slice(0, 8);
+    return shops.filter(function (s) { return hitText(s, t); }).slice(0, 8);
   }
   function show() {
     var L = find(q.value);
@@ -530,17 +586,16 @@ function fleaRows() {
   var L = fleaList(), q = norm(st.q || '');
   if (q) L = L.filter(function (f) { return norm(f.item || '').indexOf(q) >= 0; });
   var h = L.length ? L.map(function (f) {
-    return '<a class="row fl" href="#/flea" style="--g:#1F80A8"><span class="fno">' + f.no + '</span><span><b>' + esc(f.item || '販売物は確認中') + '</b></span><span class="tag">' + (f.day === '30' ? '30日(土)' : '31日(日)') + '</span></a>';
+    return '<a class="row fl" href="#/flea" style="--g:#1A6A8E"><span class="fno">' + f.no + '</span><span><b>' + esc(f.item || '販売物は確認中') + '</b></span><span class="tag">' + (f.day === '30' ? '30日(土)' : '31日(日)') + '</span></a>';
   }).join('') : '<p class="empty">フリーマーケットの区画ごとの販売物は、<br>決まりしだいここに載せます(各日26区画)。</p>';
-  return h + '<div style="padding:12px 16px 0"><a class="btn g" style="--g:#1F80A8" href="#/flea">フリマ会場の区画図を見る</a></div>';
+  return h + '<div style="padding:12px 16px 0"><a class="btn g" style="--g:#1A6A8E" href="#/flea">フリマ会場の区画図を見る</a></div>';
 }
 function renderRes() {
   var q = norm(st.q), res = document.getElementById('res'); if (!res) return;
   if (st.g === 'flea') { res.innerHTML = '<p class="cnt">フリーマーケット' + (fleaList().length ? ' ' + fleaList().length + '区画' : '') + '</p>' + fleaRows(); return; }
-  var L = shops.filter(function (s) {
-    return okDay(s) && okG(s) &&
-      (!q || norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + s.booth).indexOf(q) >= 0);
-  });
+  var hitQ = function (s) { return okG(s) && hitText(s, q); };
+  var L = shops.filter(function (s) { return okDay(s) && hitQ(s); });
+  var N = shops.filter(function (s) { return isNext(s) && hitQ(s); });
   var openAll = !!q || st.g !== 'all';
   var h = '<p class="cnt">' + L.length + '店舗' + (openAll ? '' : '(ジャンル名をタップで開く)') + '</p>';
   L.forEach(function (s, j) {
@@ -548,13 +603,19 @@ function renderRes() {
     if (j === 0 || L[j - 1].g !== s.g) h += '<button type="button" class="gh kh" data-kg="' + s.g + '" aria-expanded="' + !!op + '" style="' + gv(s.g) + '">' + G[s.g].ja + '<span>' + L.filter(function (x) { return x.g === s.g; }).length + '店舗</span></button>';
     h += '<a class="row" href="#/shop/' + esc(s.code) + '" style="' + gv(s.g) + '" data-jump="' + j + '"' + (op ? '' : ' hidden') + '><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + DY[s.day] + '</span></a>';
   });
+  if (N.length) {
+    var nop = openAll || OPEN.next;
+    h += '<button type="button" class="gh kh nx" data-kg="next" aria-expanded="' + !!nop + '">あすだけのお店<span>' + N.length + '店舗</span></button>' + N.map(function (s) {
+      return '<a class="row" href="#/shop/' + esc(s.code) + '" style="' + gv(s.g) + '"' + (nop ? '' : ' hidden') + '><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + dayTag(s) + '</span></a>';
+    }).join('');
+  }
   if (L.length) {
     h += '<div class="sld-h"><span id="sldn">1 / ' + L.length + '</span><span>← スワイプで次のお店 →</span></div><div class="sld" id="sld">' + L.map(function (s) {
       return '<div class="sc" style="' + gv(s.g) + '"><div class="pic">' +
         (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy">' + igHit(s) + mapHit(s) + favHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
         '</div>' + (img(s) ? '' : '<div class="acts">' + favBtn(s, 1) + '</div>') + '</div>';
     }).join('') + '</div>';
-  } else h += st.g === 'fav' ? '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>' : '<p class="empty">見つかりませんでした。<br>ことばを短くしてみてください。</p>';
+  } else if (N.length) h = '<p class="cnt">きょうのお店には見つかりませんでした。あすのお店にあります。</p>' + h.replace(/^<p.*?<\/p>/, ''); else h += st.g === 'fav' ? '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>' : '<p class="empty">見つかりませんでした。<br>ことばを短くしてみてください。</p>';
   var keep = document.getElementById('sld'), sx = keep ? keep.scrollLeft : 0;
   res.innerHTML = h;
   var sl = document.getElementById('sld');
@@ -602,10 +663,10 @@ function fleaSvg() {
   s += '<text x="50" y="' + (y0 + 6 * h + 21) + '" font-size="3" text-anchor="middle" fill="#5E9FC2">小上がり</text>';
   var by = y0 + 8 * h;
   s += '<text x="50" y="' + (by + 9) + '" font-size="4" text-anchor="middle" fill="#1F2E3A">窓</text>';
-  s += '<path d="M88 ' + (by + 2) + ' l4 6 l4 -6" fill="none" stroke="#C8643B" stroke-width="1.4"/><text x="92" y="' + (by + 13) + '" font-size="3.6" text-anchor="middle" fill="#C8643B" font-weight="700">メイン入口</text>';
+  s += '<path d="M88 ' + (by + 2) + ' l4 6 l4 -6" fill="none" stroke="#A84A24" stroke-width="1.4"/><text x="92" y="' + (by + 13) + '" font-size="3.6" text-anchor="middle" fill="#A84A24" font-weight="700">メイン入口</text>';
   VM.flea.layout.forEach(function (q) {
     var n = q[0], w2 = q[3] - q[1], h2 = q[4] - q[2];
-    s += '<g class="sl" data-n="' + n + '"><rect x="' + q[1] + '" y="' + q[2] + '" width="' + w2 + '" height="' + h2 + '" rx="1.5"/><text x="' + (q[1] + w2 / 2) + '" y="' + (q[2] + h2 / 2 + 2) + '" font-size="6" font-weight="700" text-anchor="middle" fill="#1F80A8">' + n + '</text></g>';
+    s += '<g class="sl" data-n="' + n + '"><rect x="' + q[1] + '" y="' + q[2] + '" width="' + w2 + '" height="' + h2 + '" rx="1.5"/><text x="' + (q[1] + w2 / 2) + '" y="' + (q[2] + h2 / 2 + 2) + '" font-size="6" font-weight="700" text-anchor="middle" fill="#1A6A8E">' + n + '</text></g>';
   });
   return s + '</svg>';
 }
@@ -668,7 +729,7 @@ function route() {
       st.wed = p[1] === 'wed'; if (st.wed) p[1] = '';
       if (p[1] && p[1][0] === '@') f = { place: VM.places[+p[1].slice(1)] };
       else if (p[1]) f = byCode[decodeURIComponent(p[1]).toUpperCase()] || null;
-      if (f && !f.place) { st.g = 'all'; st.day = 'all'; }
+      if (f && !f.place) { st.g = 'all'; if (!todayKey()) st.day = 'all'; else if (!okDay(f)) st.day = f.day; }
       mp = null; html = vMap(); after = function () { mapInit(f); }; break;
     case 'search': html = vSearch(); after = renderRes; break;
     case 'shop': html = vShop(byCode[decodeURIComponent(p[1] || '').toUpperCase()]); break;
@@ -739,11 +800,22 @@ document.addEventListener('click', function (e) {
 }, true);
 function mapFilter2() { if (document.getElementById('mapc')) mapFilter(); }
 app.addEventListener('input', function (e) { if (e.target.id === 'q') { st.q = e.target.value; renderRes(); } });
+/* 開いたまま日をまたいだら、選ぶ日を新しい当日に切りかえる(自分で日を選びなおしていても、日が変われば当日に戻す) */
+document.addEventListener('visibilitychange', function () { var a = autoDay(); if (document.hidden || a === AUTO) return; AUTO = st.day = a; route(); });
 window.addEventListener('hashchange', function () { sessionStorage.setItem('vm-nav', '1'); route(); });
 
 var first = location.hash.replace(/^#\/?/, '');
 if (!first && !sessionStorage.getItem('vm-splash')) { sessionStorage.setItem('vm-splash', '1'); showSplash(); }
 route();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+/* 保存ずみの内容ですぐ開き、裏で新しい内容が見つかったら知らせる */
+function newBar() {
+  if (document.getElementById('newb')) return;
+  var b = document.createElement('button'); b.id = 'newb'; b.type = 'button'; b.className = 'newb'; b.textContent = '新しい情報があります。押すと更新';
+  b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'vm-new') newBar(); });
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
 })();

@@ -18,11 +18,11 @@ window.VM = {
   },
   imgBase: 'https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/',
   genres: {
-    kc:   { ja: 'キッチンカー', en: 'KITCHEN CAR',  color: '#C8643B', tint: '#F6E3D8' },
-    food: { ja: '飲食',         en: 'FOOD & DRINK', color: '#C9962E', tint: '#F7EDD3' },
-    shop: { ja: '物販',         en: 'SHOP',         color: '#B9707E', tint: '#F5E4E7' },
-    ws:   { ja: '体験',         en: 'WORKSHOP',     color: '#5E9A7A', tint: '#E2EFE7' },
-    flea: { ja: 'フリマ',       en: 'FREE MARKET',  color: '#1F80A8', tint: '#DCEBF3' }
+    kc:   { ja: 'キッチンカー', en: 'KITCHEN CAR',  color: '#A84A24', tint: '#F6E3D8' },
+    food: { ja: '飲食',         en: 'FOOD & DRINK', color: '#855E0C', tint: '#F7EDD3' },
+    shop: { ja: '物販',         en: 'SHOP',         color: '#98495A', tint: '#F5E4E7' },
+    ws:   { ja: '体験',         en: 'WORKSHOP',     color: '#38704F', tint: '#E2EFE7' },
+    flea: { ja: 'フリマ',       en: 'FREE MARKET',  color: '#1A6A8E', tint: '#DCEBF3' }
   },
   shops: [{"code":"KC01","g":"kc","no":1,"name":"天や和んや 井の吉","kana":"てんやわんやいのきち","item":"天丼・揚げ団子","day":"both","ig":"truck.inokichi","booth":"キッチンカーエリア","img":"c050535e-c250-4928-8dd6-9d1d2837f06d","x":82.54,"y":20.23},
 {"code":"KC02","g":"kc","no":2,"name":"LEMONYADE","kana":"れもにゃーど","item":"レモネード・ホットドッグ・スープ ほか","day":"both","ig":"lemonyade2021","booth":"キッチンカーエリア","img":"782394e1-5b8c-4ed0-bd1b-686371c48a2e","x":82.54,"y":26.11},
