@@ -138,7 +138,7 @@ function vMitsu() {
     '<h3 style="font-size:15px;margin:16px 16px 10px;color:var(--navy)">見積もり体験をしたおふたりへ</h3><div style="padding:0 14px">' +
     perk(1, 'お楽しみ抽選会', '特賞はディズニーペアチケット。マルシェのお買い物ついでに運試しを。') +
     perk(2, 'プロのパーソナルカラー診断(無料)', 'いちばん似合う「ドレスの色」がわかります。') +
-    perk(3, 'ドレス試着チケット＆エンゲージフォトチケット', '当日はチケットをお渡しします。試着・撮影は後日です。') +
+    perk(3, 'ドレス試着チケット＆エンゲージフォトチケット', '当日はチケットをお渡しします。試着・撮影は後日、ご予約のうえでのご利用です。') +
     '</div><div style="padding:8px 16px 30px"><p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:var(--mut)">ご成約特典：婚礼をご成約のおふたりに、ドレス2着目をプレゼント(くわしくは当日エステリオブースで)。</p><a class="btn" href="' + FAIR + '" target="_blank" rel="noopener" style="display:block;text-align:center">式場見学・フェアを予約する</a></div>';
 }
 function vHome() {
