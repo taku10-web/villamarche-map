@@ -87,6 +87,21 @@ function showSplash() {
 }
 
 /* ---------- 画面 ---------- */
+var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
+/* 見積もり体験(花嫁フェス。抽選会・カラー診断・試着/フォトチケットは見積もり体験の特典として見せる。文言は仮) */
+function vMitsu() {
+  var perk = function (n, t, d) { return '<div class="card" style="margin:0 0 10px"><div class="t"><h4><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:12px;background:#C8643B;color:#fff;font-size:13px;margin-right:8px">' + n + '</span>' + t + '</h4></div><p>' + d + '</p></div>'; };
+  return header('見積もり体験') +
+    '<div style="padding:18px 16px 6px"><p style="font-size:13px;font-weight:700;color:#C8643B;margin:0">甲府花嫁フェス in ヴィラマルシェ</p>' +
+    '<h2 style="font-size:21px;line-height:1.5;margin:4px 0 8px;color:var(--navy)">「結婚式って、いくらかかるの？」<br>を、その場で。</h2>' +
+    '<p style="font-size:14px;line-height:1.8;margin:0">結婚式・フォトウエディングの見積シミュレーション。見積アプリで、ご希望に合わせた費用をその場でお出しします。カップルも、入籍したご夫婦も歓迎です。</p>' +
+    '<p class="meta" style="margin-top:10px">参加無料・予約不要 ／ 1/30(土)・31(日) 10:00〜16:00 ／ チャペル特設カウンター</p></div>' +
+    '<h3 style="font-size:15px;margin:16px 16px 10px;color:var(--navy)">見積もり体験をしたおふたりへ</h3><div style="padding:0 14px">' +
+    perk(1, 'お楽しみ抽選会', '特賞はディズニーペアチケット。マルシェのお買い物ついでに運試しを。') +
+    perk(2, 'プロのパーソナルカラー診断(無料)', 'いちばん似合う「ドレスの色」がわかります。') +
+    perk(3, 'ドレス試着チケット＆エンゲージフォトチケット', '当日はチケットをお渡しします。ドレス試着とエンゲージフォトは後日、あらためてご予約のうえで。') +
+    '</div><div style="padding:8px 16px 30px"><p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:var(--mut)">ご成約特典：婚礼をご成約のおふたりに、ドレス2着目をプレゼント(くわしくは当日エステリオブースで)。</p><a class="btn" href="' + FAIR + '" target="_blank" rel="noopener" style="display:block;text-align:center">式場見学・フェアを予約する</a></div>';
+}
 function vHome() {
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var tip = standalone || localStorage.getItem('vm-a2hs') ? '' :
@@ -97,8 +112,9 @@ function vHome() {
     '<a href="#/search"><span class="ic">⌕</span><b>出展者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
-    '<a href="https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs" target="_blank" rel="noopener" class="wide" style="--navy:#5E9FC2"><span class="ic">✎</span><b>新規見学</b><small>式場見学・フェアを予約</small></a>' +
-    '</nav>' + tip +
+    '<a href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
+    '<a href="#/mitsumori" style="--navy:#C8643B"><span class="ic">¥</span><b>見積もり体験</b><small>費用を知りたい</small></a>' +
+    '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　婚礼をご成約のおふたりに、ドレス2着目をプレゼント。くわしくは当日エステリオブースでご案内します。</p>' + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
 
@@ -601,7 +617,7 @@ function vFlea() {
 /* --- 体験・イベント --- */
 function vWs() {
   return header('館内イベント') + '<div class="cards">' + (VM.events.length ? VM.events.map(function (e) {
-    return '<div class="card"><div class="t"><h4>' + esc(e.title) + '</h4></div><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p></div>';
+    return '<div class="card"><div class="t"><h4>' + esc(e.title) + '</h4></div><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p>' + (e.href ? '<a class="btn" href="' + esc(e.href) + '">' + esc(e.btn || 'くわしく見る') + '</a>' : '') + '</div>';
   }).join('') : '<p class="empty">内容が決まりしだい掲載します。</p>') + '</div>';
 }
 
@@ -658,6 +674,7 @@ function route() {
     case 'shop': html = vShop(byCode[decodeURIComponent(p[1] || '').toUpperCase()]); break;
     case 'flea': html = vFlea(); break;
     case 'ws': html = vWs(); break;
+    case 'mitsumori': html = vMitsu(); break;
     case 'read': html = vShindan(); break; // 旧「ヴィラ・エステリオのこと」は診断に置き換え
     case 'places': html = vPlaces(); break;
     case 'fav': html = vFav(); break;
