@@ -37,7 +37,7 @@ function autoDay() { var k = todayKey(), d = E.days.filter(function (x) { return
 function isNext(s) { var n = nextKey(); return !!n && st.day === todayKey() && s.day === n; }
 var AUTO = st.day = autoDay();
 function ig(s) { return 'https://www.instagram.com/' + encodeURIComponent(s.ig) + '/'; }
-function img(s) { return s.img ? VM.imgBase + s.img + '/vm2027_' + s.code + '.jpg' : ''; }
+function img(s) { return s.src ? s.src : s.img ? VM.imgBase + s.img + '/vm2027_' + s.code + '.jpg' : ''; }
 function dayTag(s) { return (isNext(s) ? 'あす ' : '') + DY[s.day]; }
 function booth(s) { return s.booth ? s.booth : '調整中'; }
 function norm(t) {
