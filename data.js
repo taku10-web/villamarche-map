@@ -60,13 +60,13 @@ window.VM = {
 {"code":"SHOP10","g":"shop","no":10,"name":"丸幸産業（株）","kana":"まるこうさんぎょう そめものやのよーへー","item":"手ぬぐい・巾着・Tシャツ ほか","day":"both","ig":"marukousangyou","booth":"S2","img":"a8a82650-1e02-43bb-b6da-52f9b123e9f4","x":40.59,"y":47.68},
 {"code":"SHOP11","g":"shop","no":11,"name":"たにく屋nico","kana":"たにくやにこ","item":"多肉植物・関連グッズ","day":"30","ig":"taniku25","booth":"S1","img":"d3073e80-c6b4-4cb9-97be-fa67511b49b5","x":40.59,"y":53.31},
 {"code":"SHOP12","g":"shop","no":12,"name":"komorebi","kana":"こもれび","item":"天然石の一輪挿し・キーチャーム","day":"30","ig":"komo_re_bi","igt":83.68,"booth":"S15","img":"3988c121-55da-4409-a19f-20793578a795","x":14.85,"y":12.78},
-{"code":"FOOD12","g":"food","no":12,"name":"Chi-Agri","kana":"ちあぐり","item":"お弁当・お惣菜","day":"31","ig":"comorebibase_cafe","booth":"F8","img":"","x":22.26,"y":31.94},
+{"code":"FOOD12","g":"food","no":12,"name":"Chi-Agri","kana":"ちあぐり","item":"お弁当・お惣菜","day":"31","ig":"comorebibase_cafe","booth":"F8","img":"96d95b60-644d-452d-8767-14e66b0a28da","x":22.26,"y":31.94},
 {"code":"FOOD09","g":"food","no":9,"name":"八ヶ岳いとし野ファーム","kana":"やつがたけいとしのふぁーむ","item":"焼き芋・サツマイモチップス","day":"30","ig":"yatugatake_itoshino","booth":"F8","img":"a84a8924-08e0-456b-8d6e-d49e37b62410","x":20.46,"y":31.94},
 {"code":"WS01","g":"ws","no":1,"name":"ならいごと処LUANA","kana":"ならいごとどころるあな","item":"キーホルダーづくり体験・販売","day":"both","ig":"443_luana","igt":83.68,"booth":"S13","img":"2c0573e1-3df0-46d1-a42a-843d0d6f4598","x":21.01,"y":14.14},
 {"code":"WS02","g":"ws","no":2,"name":"TE to ME／yukomo","kana":"てとめ ゆこも","item":"似顔絵・イラスト・ワークショップ","day":"both","ig":"tetome_illust","ig2":"yukomo_illust","booth":"S4","img":"046c5bac-97eb-4d75-9cf7-fc742d1f00ab","x":32.3,"y":45.97},
 {"code":"WS03","g":"ws","no":3,"name":"handmade〜凛〜","kana":"はんどめいどりん","item":"押し花アート・フラワーバルーン体験","day":"30","ig":"handmade_rin__","igt":77.08,"booth":"S12","img":"f09fd428-6020-4f18-8ae3-469055a33515","x":28.05,"y":14.98},
 {"code":"WS04","g":"ws","no":4,"name":"オーサムキャンプ","kana":"おーさむきゃんぷ","item":"レーザー彫刻（名入れ木工）","day":"both","ig":"awesome_camp_inc","igt":83.68,"booth":"S7","img":"b1eab7c7-a885-4323-ad41-50a973ce4e84","x":28.62,"y":39.81},
-{"code":"WS05","g":"ws","no":5,"name":"orchidée","kana":"おるきで おーきっど orchidee らんこ","item":"ヘアアレンジ","day":"30","ig":"flr0n_","igt":86.18,"booth":"S11","img":"73149e8b-298e-4299-9ee9-4ff9eca704ae","x":34.57,"y":14.6},
+{"code":"WS05","g":"ws","no":5,"name":"orchidée","kana":"おるきで おーきっど orchidee らんこ","item":"ヘアアレンジ","day":"30","ig":"flr0n_","igt":86.18,"booth":"S11","img":"3525127f-8e2d-4d55-9197-3490a2b075db","x":34.57,"y":14.6},
 {"code":"WS06","g":"ws","no":6,"name":"名取ありさ","kana":"なとりありさ れがーれ にがおえ","item":"似顔絵（iPadで制作）","day":"30","ig":"arisa.art13","igt":84.93,"booth":"F2","img":"33855560-02c8-49cf-89a8-a7a631c09de0","x":32.1,"y":62.7}],
   /* 施設(マップ上のアイコン)。kind: wc / info / baby / smoke / gate / tour / flea / hq */
   // 景観写真(本人が場所を指定 12/23)。押すと写真が出る。photo:true はフォトスポット
