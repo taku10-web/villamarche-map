@@ -55,7 +55,7 @@ window.VM = {
 {"code":"SHOP05","g":"shop","no":5,"name":"＊Poche de la tarte＊","kana":"ぽしぇどぅらたると","item":"天然石アクセサリー・ブレスレット","day":"30","ig":"pochedelatarte","booth":"S8","img":"851dd3d1-63c5-495e-a650-e721eeb318f1","x":34.0,"y":23.73},
 {"code":"SHOP06","g":"shop","no":6,"name":"yukiusagi","kana":"ゆきうさぎ","item":"木製カトラリー・名入れ","day":"both","ig":"yukiusagi_spoon","booth":"S3","img":"058b658e-06a7-4d3b-a45f-2eb1f942bb0b","x":40.59,"y":42.05},
 {"code":"SHOP07","g":"shop","no":7,"name":"花とアクセサリー Calm","kana":"はなとあくせさりーかーむ","item":"ハンドメイドアクセサリー","day":"31","ig":"flo_calm","booth":"S8","img":"8676f52f-a9e8-4dfa-93c1-969043a0ca9e","x":35.8,"y":23.73},
-{"code":"SHOP08","g":"shop","no":8,"name":"古着屋BlueBee","kana":"ふるぎやぶるーびー","item":"古着（ノースフェイス中心）","day":"tbd","ig":"bluebee.furugiya","booth":"S5","img":"c342c9e5-1deb-42dd-a80b-1c2cff8d68ce","x":28.62,"y":45.97},
+{"code":"SHOP08","g":"shop","no":8,"name":"古着屋BlueBee","kana":"ふるぎやぶるーびー","item":"古着（ノースフェイス中心）","day":"both","ig":"bluebee.furugiya","booth":"S5","img":"c342c9e5-1deb-42dd-a80b-1c2cff8d68ce","x":28.62,"y":45.97},
 {"code":"SHOP09","g":"shop","no":9,"name":"mee's accessory","kana":"みーずあくせさりー","item":"イヤリング・ピアス","day":"both","ig":"mees_accessory","booth":"S14","img":"333bd068-3a5b-4ca6-9b7f-708a38df9519","x":19.08,"y":7.15},
 {"code":"SHOP10","g":"shop","no":10,"name":"丸幸産業（株）","kana":"まるこうさんぎょう そめものやのよーへー","item":"手ぬぐい・巾着・Tシャツ ほか","day":"both","ig":"marukousangyou","booth":"S2","img":"a8a82650-1e02-43bb-b6da-52f9b123e9f4","x":40.59,"y":47.68},
 {"code":"SHOP11","g":"shop","no":11,"name":"たにく屋nico","kana":"たにくやにこ","item":"多肉植物・関連グッズ","day":"30","ig":"taniku25","booth":"S1","img":"d3073e80-c6b4-4cb9-97be-fa67511b49b5","x":40.59,"y":53.31},
