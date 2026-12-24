@@ -36,7 +36,7 @@ window.VM = {
 {"code":"KC10","g":"kc","no":10,"name":"First step","kana":"ふぁーすとすてっぷ","item":"チュロス・揚げパン","day":"30","ig":"first_step70","booth":"キッチンカーエリア","img":"e5873987-0d69-49e1-8de0-8dda8c9fb5cf","x":82.54,"y":79.09},
 {"code":"KC11","g":"kc","no":11,"name":"ほっこりキッチン","kana":"ほっこりきっちん","item":"わたがし","day":"both","ig":"hokkori_kitchen_yamanashi","booth":"キッチンカーエリア","img":"5be7295d-bfcd-48fa-a60c-40fd77310224","x":82.54,"y":61.43},
 {"code":"KC12","g":"kc","no":12,"name":"夢まち","kana":"ゆめまち","item":"スイーツ","day":"both","ig":"yumemachi1155","booth":"キッチンカーエリア","img":"83c9e834-bc02-466f-8e21-eaf6adb9660c","x":82.54,"y":67.32},
-{"code":"KC13","g":"kc","no":13,"name":"フレフルエシカル","kana":"ふれふるえしかる","item":"キーマカレー・わたあめ・チュロス・オニオングラタンスープ","day":"both","ig":"sdgsyamanashi","booth":"キッチンカーエリア","img":"e183ff06-0ebb-4c1f-85a7-643a3c09f7a2","x":82.54,"y":67.32},
+{"code":"KC13","g":"kc","no":13,"name":"フレフルエシカル","kana":"ふれふるえしかる","item":"キーマカレー・わたあめ・チュロス・オニオングラタンスープ","day":"both","ig":"sdgsyamanashi","booth":"キッチンカーエリア","img":"4bc6cc1d-14eb-4354-8bd2-36da019cad0d","x":82.54,"y":67.32},
 {"code":"KC14","g":"kc","no":14,"name":"ChezBAKU","kana":"しぇばく chez baku","item":"クレープ・ドリンク","day":"both","ig":"chezbaku","booth":"キッチンカーエリア","img":"953fc470-76a0-437a-8bcf-505460ccbbfd","x":82.54,"y":67.32},
 {"code":"FOOD01","g":"food","no":1,"name":"えんむすび","kana":"えんむすび","item":"おむすび","day":"31","ig":"enmusubi0828","booth":"F7","img":"30b0d28b-87c1-4226-80f9-d7004cbaf985","x":21.03,"y":38.67},
 {"code":"FOOD02","g":"food","no":2,"name":"おむすび屋 坤","kana":"おむすびやこん","item":"おにぎり","day":"both","ig":"omusubi_kon","booth":"F1","img":"a8128fa6-ed9e-4f0b-bb6c-8c28c727456a","x":36.91,"y":62.59},
