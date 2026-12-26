@@ -141,6 +141,13 @@ function vMitsu() {
     perk(3, 'ドレス試着チケット＆エンゲージフォトチケット', '当日はチケットをお渡しします。試着・撮影は後日、ご予約のうえでのご利用です。') +
     '</div><div style="padding:8px 16px 30px"><p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:var(--mut)">ご成約特典：婚礼をご成約のおふたりに、ドレス2着目をプレゼント(くわしくは当日エステリオブースで)。</p><a class="btn" href="' + FAIR + '" target="_blank" rel="noopener" style="display:block;text-align:center">式場見学・フェアを予約する</a></div>';
 }
+/* ご来場の前に(駐車場・雨天時・お支払い)。文言は data.js の event.info */
+function infoHtml() {
+  if (!(E.info || []).length) return '';
+  return '<section class="card info"><h3>ご来場の前に</h3><dl class="kv">' + E.info.map(function (x) {
+    return '<dt>' + esc(x.t) + '</dt><dd>' + esc(x.d) + (x.ig ? '<a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a>' : '') + '</dd>';
+  }).join('') + '</dl></section>';
+}
 function vHome() {
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var tip = standalone || localStorage.getItem('vm-a2hs') ? '' :
@@ -153,7 +160,7 @@ function vHome() {
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
     '<a href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
     '<a href="#/mitsumori" style="--navy:#A84A24"><span class="ic">¥</span><b>見積もり体験</b><small>費用を知りたい</small></a>' +
-    '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　婚礼をご成約のおふたりに、ドレス2着目をプレゼント。くわしくは当日エステリオブースでご案内します。</p>' + tip +
+    '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　婚礼をご成約のおふたりに、ドレス2着目をプレゼント。くわしくは当日エステリオブースでご案内します。</p>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
 
