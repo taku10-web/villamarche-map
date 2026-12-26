@@ -38,6 +38,7 @@ window.VM = {
 {"code":"KC12","g":"kc","no":12,"name":"夢まち","kana":"ゆめまち","item":"スイーツ","day":"both","ig":"yumemachi1155","booth":"キッチンカーエリア","img":"83c9e834-bc02-466f-8e21-eaf6adb9660c","x":82.54,"y":67.32},
 {"code":"KC13","g":"kc","no":13,"name":"フレフルエシカル","kana":"ふれふるえしかる","item":"キーマカレー・わたあめ・チュロス・オニオングラタンスープ","day":"both","ig":"sdgsyamanashi","booth":"キッチンカーエリア","img":"4bc6cc1d-14eb-4354-8bd2-36da019cad0d","x":82.54,"y":67.32},
 {"code":"KC14","g":"kc","no":14,"name":"ChezBAKU","kana":"しぇばく chez baku","item":"クレープ・ドリンク","day":"both","ig":"chezbaku","booth":"キッチンカーエリア","img":"953fc470-76a0-437a-8bcf-505460ccbbfd","x":82.54,"y":67.32},
+{"code":"KC15","g":"kc","no":15,"name":"キッチンそら","kana":"きっちんそら 家庭料理 kitchen sora","item":"オムそば・焼きそば","day":"31","ig":"kitchen_sora_kateiryouri","igt":78.47,"booth":"キッチンカーエリア","img":"9b23dc3c-cf98-4010-994e-b6a880616e8b","x":82.54,"y":67.32},
 {"code":"FOOD01","g":"food","no":1,"name":"えんむすび","kana":"えんむすび","item":"おむすび","day":"31","ig":"enmusubi0828","booth":"F7","img":"30b0d28b-87c1-4226-80f9-d7004cbaf985","x":21.03,"y":38.67},
 {"code":"FOOD02","g":"food","no":2,"name":"おむすび屋 坤","kana":"おむすびやこん","item":"おにぎり","day":"both","ig":"omusubi_kon","booth":"F1","img":"a8128fa6-ed9e-4f0b-bb6c-8c28c727456a","x":36.91,"y":62.59},
 {"code":"FOOD03","g":"food","no":3,"name":"Haru café","kana":"はるかふぇ","item":"シフォンケーキ・シフォンラスク","day":"both","ig":"harucafe__chiffon","booth":"F3","img":"4e4fb7a2-9151-4b85-8148-9972d157203d","x":37.48,"y":53.31},
