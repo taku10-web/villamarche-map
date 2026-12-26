@@ -14,7 +14,13 @@ window.VM = {
     ],
     hours: '10:00〜16:00',
     hp: 'https://viilamarche-esterio.hp.peraichi.com/top',
-    instagram: 'https://www.instagram.com/villaesterio_event/'
+    instagram: 'https://www.instagram.com/villaesterio_event/',
+    /* トップの「ご来場の前に」(本人 12/26)。ig:true は公式Instagramへのリンクを付ける。駐車場の場所・台数・料金は未確認なので書いていない */
+    info: [
+      { t: '駐車場', d: '駐車場があります。' },
+      { t: '雨天時', d: '雨天で中止する場合は、当日の朝にInstagramでお知らせします。', ig: true },
+      { t: 'お支払い', d: 'お支払い方法はお店ごとに異なります。各店舗でご確認ください。' }
+    ]
   },
   imgBase: 'https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/',
   genres: {
