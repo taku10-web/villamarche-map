@@ -62,6 +62,7 @@ window.VM = {
 {"code":"SHOP11","g":"shop","no":11,"name":"たにく屋nico","kana":"たにくやにこ","item":"多肉植物・関連グッズ","day":"30","ig":"taniku25","booth":"S1","img":"f157137a-cbe3-4a91-b7fe-949de46c72f1","x":40.59,"y":53.31},
 {"code":"SHOP12","g":"shop","no":12,"name":"komorebi","kana":"こもれび","item":"天然石の一輪挿し・キーチャーム","day":"30","ig":"komo_re_bi","igt":83.68,"booth":"S15","img":"da343d60-fd98-4608-a0f4-0f00c9d97a00","x":14.85,"y":12.78},
 {"code":"SHOP13","g":"shop","no":13,"name":"*ane*","kana":"あね ane gaudeamus","item":"布小物・雑貨・ワークショップ","day":"31","ig":"eriko_ane","igt":85.49,"booth":"S12","img":"5a210bd7-94fe-4056-a16d-ac614e3f60c1","x":28.05,"y":14.98},
+{"code":"SHOP14","g":"shop","no":14,"name":"moerito＊","kana":"もえりと moerito","item":"タティングレースのアクセサリー","day":"31","ig":"moerito_","igt":79.24,"booth":"S1","img":"62eb1999-d212-41a5-a882-eec2566e7e73","x":40.59,"y":53.31},
 {"code":"FOOD12","g":"food","no":12,"name":"Chi-Agri","kana":"ちあぐり","item":"お弁当・お惣菜","day":"31","ig":"comorebibase_cafe","booth":"F8","img":"c10f1e70-83ee-412c-88c4-2f7ee28f2488","x":22.26,"y":31.94},
 {"code":"FOOD09","g":"food","no":9,"name":"八ヶ岳いとし野ファーム","kana":"やつがたけいとしのふぁーむ","item":"焼き芋・サツマイモチップス","day":"30","ig":"yatugatake_itoshino","booth":"F8","img":"66674d48-d975-4aa8-be8e-f6ee06af98ee","x":20.46,"y":31.94},
 {"code":"WS01","g":"ws","no":1,"name":"ならいごと処LUANA","kana":"ならいごとどころるあな","item":"キーホルダーづくり体験・販売","day":"both","ig":"443_luana","igt":83.68,"booth":"S13","img":"9971ddda-2319-4874-9a4a-6957b24e39e8","x":21.01,"y":14.14},
