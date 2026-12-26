@@ -141,7 +141,7 @@ function vMitsu() {
     perk(3, 'ドレス試着チケット＆エンゲージフォトチケット', '当日はチケットをお渡しします。試着・撮影は後日、ご予約のうえでのご利用です。') +
     '</div><div style="padding:8px 16px 30px"><p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:var(--mut)">ご成約特典：婚礼をご成約のおふたりに、ドレス2着目をプレゼント(くわしくは当日エステリオブースで)。</p><a class="btn" href="' + FAIR + '" target="_blank" rel="noopener" style="display:block;text-align:center">式場見学・フェアを予約する</a></div>';
 }
-/* ご来場の前に(駐車場・雨天時・お支払い)。文言は data.js の event.info */
+/* ご来場の前に(駐車場・悪天候時・お支払い)。文言は data.js の event.info */
 function infoHtml() {
   if (!(E.info || []).length) return '';
   return '<section class="card info"><h3>ご来場の前に</h3><dl class="kv">' + E.info.map(function (x) {
