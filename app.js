@@ -667,7 +667,7 @@ function vShop(s) {
   if (img(s)) return hd + '<div class="sd full" style="' + gv(s.g) + '"><div class="pic"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440">' + igHit(s) + mapHit(s) + favHit(s) + '</div></div>';
   return hd + '<div class="sd" style="' + gv(s.g) + '">' +
     '<div class="bd"><p class="gl">' + G[s.g].en + (s.no ? ' No.' + nn(s.no) : '') + '</p><h3>' + esc(s.name) + '</h3><p class="kn">' + esc(s.kana) + '</p>' +
-    '<dl class="kv"><dt>販売物</dt><dd>' + esc(s.item) + '</dd><dt>出店日</dt><dd><b>' + DY[s.day] + '</b></dd><dt>出店場所</dt><dd><b>' + esc(booth(s)) + '</b></dd></dl>' +
+    '<dl class="kv"><dt>' + (s.g === 'ws' ? '内容' : '販売物') + '</dt><dd>' + esc(s.item) + '</dd><dt>出店日</dt><dd><b>' + DY[s.day] + '</b></dd><dt>出店場所</dt><dd><b>' + esc(booth(s)) + '</b></dd></dl>' +
     '<a class="btn g" href="#/map/' + esc(s.code) + '">マップで場所を見る</a>' + (s.ig ? '<a class="btn sub" href="' + ig(s) + '" target="_blank" rel="noopener">Instagramを見る</a>' : '') + '</div></div>';
 }
 
