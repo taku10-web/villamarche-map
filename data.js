@@ -2,6 +2,7 @@
    ここを書き換えればアプリの中身が変わります。
    x / y は会場部分(2285x1315)の左上からの位置(%)。マップ画像(img/floor.svg)はその左に130px、下に450px広く、左の道路より外は x がマイナス、下の道路より外は y が100を超える。位置は2026-12-14の配置図(青=飲食、赤=物販)の枠に割り当て。30日だけの店と31日だけの店は同じ枠を共有(本人 2026-12-14)。どの店がどの枠かは仮。
    booth はブース番号(決まったら "A-3" などを入れる。空なら「調整中」と表示)。
+   KC08(いもっぺ)はテントの店なので g は food(本人 12/28)。code は紹介画像の名前とお気に入りの保存に使うので変えない。
    day は both(両日) / 30 / 31 / tbd(調整中)。 */
 window.VM = {
   event: {
@@ -30,21 +31,21 @@ window.VM = {
     ws:   { ja: '体験',         en: 'WORKSHOP',     color: '#38704F', tint: '#E2EFE7' },
     flea: { ja: 'フリマ',       en: 'FREE MARKET',  color: '#1A6A8E', tint: '#DCEBF3' }
   },
-  shops: [{"code":"KC01","g":"kc","no":1,"name":"天や和んや 井の吉","kana":"てんやわんやいのきち","item":"天丼・揚げ団子","day":"both","ig":"truck.inokichi","booth":"K10","img":"88a76fa3-4816-4097-bf2e-f5d04e6671a6","x":72.69,"y":109.43},
-{"code":"KC02","g":"kc","no":2,"name":"LEMONYADE","kana":"れもにゃーど","item":"レモネード・ホットドッグ・スープ ほか","day":"both","ig":"lemonyade2021","booth":"K9","img":"fae7c70a-cb36-4454-9d75-f08272b577cb","x":67.96,"y":107.3},
-{"code":"KC03","g":"kc","no":3,"name":"Fujiドネルケバブ","kana":"ふじどねるけばぶ","item":"ケバブサンド・肉盛り","day":"both","ig":"vjarrahi","booth":"K8","img":"c47cb66b-6b73-4aa9-bceb-08a66b8fbe3f","x":67.96,"y":97.72},
-{"code":"KC04","g":"kc","no":4,"name":"月ノ歩キカタ","kana":"つきのあるきかた","item":"ホットサンド・キューバサンド・ドリンク","day":"30","ig":"tsukiaru_food_truck","booth":"K3","img":"58ec5a49-7f84-4ce5-9129-22c3dc664457","x":52.65,"y":107.3},
-{"code":"KC05","g":"kc","no":5,"name":"肉処 千代","kana":"にくどころせんよ","item":"メンチカツ・バーガー・スープ ほか","day":"30","ig":"foodtruck_senyo_kuro","igt":84.24,"booth":"K2","img":"daf97651-34c2-4bfe-8d82-2de711ced759","x":52.65,"y":98.33},
-{"code":"KC06","g":"kc","no":6,"name":"チキン南蛮キラクニ","kana":"ちきんなんばんきらくに","item":"チキン南蛮・ドリンク","day":"both","ig":"kirakuniikou2024","ig2":"sumisakaba_kirakuni_kofu","booth":"K12","img":"767dec42-bf03-467f-9a45-5c2d32461f4b","x":79.26,"y":101.06},
-{"code":"KC07","g":"kc","no":7,"name":"LAMB's TRUCK","kana":"らむずとらっく","item":"ラム料理","day":"both","ig":"lambs_truck0723","igt":84.24,"booth":"K5","img":"aff74c94-ca21-42e0-82fb-b204d853cbc6","x":63.15,"y":98.33},
-{"code":"KC08","g":"kc","no":8,"name":"いもっぺ","kana":"いもっぺ","item":"つぼ焼き芋","day":"31","ig":"_imoppe","booth":"K6","img":"f2c0a7bc-2ea8-42c3-b898-8080f8f78f05","x":63.15,"y":107.3},
-{"code":"KC09","g":"kc","no":9,"name":"甲州たこ焼き 道","kana":"こうしゅうたこやきみち","item":"たこ焼き","day":"both","ig":"koshu_takoyaki_michi","booth":"K4","img":"6dacbad2-b7df-4195-a7aa-ac9b7240b310","x":63.15,"y":89.35},
-{"code":"KC10","g":"kc","no":10,"name":"First step","kana":"ふぁーすとすてっぷ","item":"チュロス・揚げパン","day":"30","ig":"first_step70","booth":"K6","img":"e5873987-0d69-49e1-8de0-8dda8c9fb5cf","x":63.15,"y":107.3},
-{"code":"KC11","g":"kc","no":11,"name":"ほっこりキッチン","kana":"ほっこりきっちん","item":"わたがし","day":"both","ig":"hokkori_kitchen_yamanashi","booth":"K7","img":"5be7295d-bfcd-48fa-a60c-40fd77310224","x":67.96,"y":88.14},
-{"code":"KC12","g":"kc","no":12,"name":"夢まち","kana":"ゆめまち","item":"スイーツ","day":"both","ig":"yumemachi1155","booth":"K1","img":"83c9e834-bc02-466f-8e21-eaf6adb9660c","x":52.65,"y":89.35},
-{"code":"KC13","g":"kc","no":13,"name":"フレフルエシカル","kana":"ふれふるえしかる","item":"キーマカレー・わたあめ・チュロス・オニオングラタンスープ","day":"both","ig":"sdgsyamanashi","booth":"K13","img":"4bc6cc1d-14eb-4354-8bd2-36da019cad0d","x":79.26,"y":91.33},
-{"code":"KC14","g":"kc","no":14,"name":"ChezBAKU","kana":"しぇばく chez baku","item":"クレープ・ドリンク","day":"both","ig":"chezbaku","booth":"K11","img":"953fc470-76a0-437a-8bcf-505460ccbbfd","x":78.21,"y":109.43},
-{"code":"KC15","g":"kc","no":15,"name":"キッチンそら","kana":"きっちんそら 家庭料理 kitchen sora","item":"オムそば・焼きそば","day":"31","ig":"kitchen_sora_kateiryouri","igt":78.47,"booth":"K3","img":"9b23dc3c-cf98-4010-994e-b6a880616e8b","x":52.65,"y":107.3},
+  shops: [{"code":"KC01","g":"kc","no":1,"name":"天や和んや 井の吉","kana":"てんやわんやいのきち","item":"天丼・揚げ団子","day":"both","ig":"truck.inokichi","booth":"K12","img":"88a76fa3-4816-4097-bf2e-f5d04e6671a6","x":79.43,"y":101.83},
+{"code":"KC02","g":"kc","no":2,"name":"LEMONYADE","kana":"れもにゃーど","item":"レモネード・ホットドッグ・スープ ほか","day":"both","ig":"lemonyade2021","booth":"K7","img":"fae7c70a-cb36-4454-9d75-f08272b577cb","x":61.88,"y":87.76},
+{"code":"KC03","g":"kc","no":3,"name":"Fujiドネルケバブ","kana":"ふじどねるけばぶ","item":"ケバブサンド・肉盛り","day":"both","ig":"vjarrahi","booth":"K8","img":"c47cb66b-6b73-4aa9-bceb-08a66b8fbe3f","x":62.01,"y":97.57},
+{"code":"KC04","g":"kc","no":4,"name":"月ノ歩キカタ","kana":"つきのあるきかた","item":"ホットサンド・キューバサンド・ドリンク","day":"30","ig":"tsukiaru_food_truck","booth":"K9","img":"58ec5a49-7f84-4ce5-9129-22c3dc664457","x":44.81,"y":89.05},
+{"code":"KC05","g":"kc","no":5,"name":"肉処 千代","kana":"にくどころせんよ","item":"メンチカツ・バーガー・スープ ほか","day":"30","ig":"foodtruck_senyo_kuro","igt":84.24,"booth":"K13","img":"daf97651-34c2-4bfe-8d82-2de711ced759","x":79.26,"y":91.33},
+{"code":"KC06","g":"kc","no":6,"name":"チキン南蛮キラクニ","kana":"ちきんなんばんきらくに","item":"チキン南蛮・ドリンク","day":"both","ig":"kirakuniikou2024","ig2":"sumisakaba_kirakuni_kofu","booth":"K2","img":"767dec42-bf03-467f-9a45-5c2d32461f4b","x":44.81,"y":97.64},
+{"code":"KC07","g":"kc","no":7,"name":"LAMB's TRUCK","kana":"らむずとらっく","item":"ラム料理","day":"both","ig":"lambs_truck0723","igt":84.24,"booth":"K10","img":"aff74c94-ca21-42e0-82fb-b204d853cbc6","x":68.67,"y":109.58},
+{"code":"KC08","g":"food","no":13,"name":"いもっぺ","kana":"いもっぺ","item":"つぼ焼き芋","day":"31","ig":"_imoppe","booth":"F9","img":"f2c0a7bc-2ea8-42c3-b898-8080f8f78f05","x":21.73,"y":55.25},
+{"code":"KC09","g":"kc","no":9,"name":"甲州たこ焼き 道","kana":"こうしゅうたこやきみち","item":"たこ焼き","day":"both","ig":"koshu_takoyaki_michi","booth":"K5","img":"6dacbad2-b7df-4195-a7aa-ac9b7240b310","x":55.40,"y":98.40},
+{"code":"KC10","g":"kc","no":10,"name":"First step","kana":"ふぁーすとすてっぷ","item":"チュロス・揚げパン","day":"30","ig":"first_step70","booth":"K6","img":"e5873987-0d69-49e1-8de0-8dda8c9fb5cf","x":55.58,"y":107.22},
+{"code":"KC11","g":"kc","no":11,"name":"ほっこりキッチン","kana":"ほっこりきっちん","item":"わたがし","day":"both","ig":"hokkori_kitchen_yamanashi","booth":"K3","img":"5be7295d-bfcd-48fa-a60c-40fd77310224","x":44.77,"y":106.62},
+{"code":"KC12","g":"kc","no":12,"name":"夢まち","kana":"ゆめまち","item":"スイーツ","day":"both","ig":"yumemachi1155","booth":"K1","img":"83c9e834-bc02-466f-8e21-eaf6adb9660c","x":62.28,"y":107.76},
+{"code":"KC13","g":"kc","no":13,"name":"フレフルエシカル","kana":"ふれふるえしかる","item":"キーマカレー・わたあめ・チュロス・オニオングラタンスープ","day":"both","ig":"sdgsyamanashi","booth":"K4","img":"4bc6cc1d-14eb-4354-8bd2-36da019cad0d","x":54.66,"y":86.16},
+{"code":"KC14","g":"kc","no":14,"name":"ChezBAKU","kana":"しぇばく chez baku","item":"クレープ・ドリンク","day":"both","ig":"chezbaku","booth":"K11","img":"953fc470-76a0-437a-8bcf-505460ccbbfd","x":74.49,"y":109.81},
+{"code":"KC15","g":"kc","no":15,"name":"キッチンそら","kana":"きっちんそら 家庭料理 kitchen sora","item":"オムそば・焼きそば","day":"31","ig":"kitchen_sora_kateiryouri","igt":78.47,"booth":"K13","img":"9b23dc3c-cf98-4010-994e-b6a880616e8b","x":79.26,"y":91.33},
 {"code":"FOOD01","g":"food","no":1,"name":"えんむすび","kana":"えんむすび","item":"おむすび","day":"31","ig":"enmusubi0828","booth":"F7","img":"30b0d28b-87c1-4226-80f9-d7004cbaf985","x":21.03,"y":38.67},
 {"code":"FOOD02","g":"food","no":2,"name":"おむすび屋 坤","kana":"おむすびやこん","item":"おにぎり","day":"both","ig":"omusubi_kon","booth":"F1","img":"a8128fa6-ed9e-4f0b-bb6c-8c28c727456a","x":36.91,"y":62.59},
 {"code":"FOOD03","g":"food","no":3,"name":"Haru café","kana":"はるかふぇ","item":"シフォンケーキ・シフォンラスク","day":"both","ig":"harucafe__chiffon","booth":"F3","img":"4e4fb7a2-9151-4b85-8148-9972d157203d","x":37.48,"y":53.31},
@@ -95,7 +96,7 @@ window.VM = {
     {"kind":"parking","name":"第3駐車場","note":"ご来場の方の無料駐車場です。","x":6.35,"y":92.02}
   ],
   /* キッチンカーエリア(本人 12/26、垣根をはさんで2か所。車1台ごとの場所 K1〜K13 は本人 12/28)。会場部分 2285x1315 の左上からの位置と大きさ(px) */
-  kcAreas: [{ x: 1162, y: 1110, w: 320, h: 366 }, { x: 1514, y: 1026, w: 338, h: 450 }],
+  kcAreas: [{ x: 986, y: 1100, w: 320, h: 366 }, { x: 1374, y: 1029, w: 483, h: 456 }],
   /* マップ上の文字(タップできない案内) */
   labels: [{"t":"ドレス展示場","x":49,"y":21}],
   /* フリマ区画。出品ジャンルが決まったら cat に入れる(例: '子ども服・おもちゃ') */
