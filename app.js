@@ -3,7 +3,7 @@
 var VM = window.VM, G = VM.genres, E = VM.event;
 var app = document.getElementById('app');
 var MW = 2285, MH = 1315; // 会場部分の大きさ(px)。お店や印の位置(%)はここを基準にする
-var X0 = -130, TW = MW - X0, TH = MH + 220; // マップ画像の左端と幅・高さ(左と下は、道路の向こうの駐車場の分だけ広い)
+var X0 = -130, TW = MW - X0, TH = MH + 450; // マップ画像の左端と幅・高さ(左と下は、道路の向こうの駐車場の分だけ広い)
 var GO = { kc: 0, food: 1, shop: 2, ws: 3 };
 var DY = { both: '両日', '30': '30日(土)', '31': '31日(日)', tbd: '日程調整中' };
 var PI = { wc: 'WC', info: 'i', baby: '授', smoke: '煙', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場', parking: 'P' };
@@ -202,13 +202,13 @@ function booths() {
   if (BOOTHS) return BOOTHS;
   var m = {};
   shops.forEach(function (s) {
-    if (s.g === 'kc' || !s.booth) return;
+    if (!s.booth) return;
     var b = m[s.booth] || (m[s.booth] = { no: s.booth, list: [], x: 0, y: 0 });
     b.list.push(s); b.x += s.x; b.y += s.y;
   });
   BOOTHS = Object.keys(m).map(function (k) {
     var b = m[k]; b.x /= b.list.length; b.y /= b.list.length;
-    b.g = b.no[0] === 'F' ? 'food' : b.list.every(function (s) { return s.g === 'ws'; }) ? 'ws' : 'shop';
+    b.g = b.no[0] === 'K' ? 'kc' : b.no[0] === 'F' ? 'food' : b.list.every(function (s) { return s.g === 'ws'; }) ? 'ws' : 'shop';
     b.list.sort(function (a, c) { return (a.day === '31') - (c.day === '31'); });
     return b;
   });
@@ -227,7 +227,7 @@ function vMap() {
   pins += (VM.spots || []).map(function (p, i) {
     return '<button type="button" class="pin spot" data-sp="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + 'の写真"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>';
   }).join('');
-  // キッチンカーは当日の到着順に並ぶので、エリアだけを描き、押すとお店の一覧を出す(店の数は mapFilter で日ごとに入れる)
+  // キッチンカーは、全体表示のときだけエリアのボタンでまとめ、押すとお店の一覧を出す(店の数は mapFilter で日ごとに入れる)。拡大すると1台ごとの場所と店名が出る
   pins += VM.kcAreas.map(function (a) { return '<button type="button" class="kca" style="left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px;height:' + a.h + 'px"><b>キッチンカー</b><small></small></button>'; }).join('');
   // 結婚式モード: 場所ごとの写真アイコン(ふだんは隠す)
   pins += WED.map(function (w, i) {
@@ -238,7 +238,7 @@ function vMap() {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
   }).join('');
   return header('館内マップ') + '<div class="bar">' + chipBar(1) + (st.wed ? dayBar().replace('id="days"', 'id="days" style="display:none"') : dayBar()) + '</div>' +
-    '<div class="mapv" id="mapv"><div class="mapc' + (st.wed ? ' wed' : '') + (st.favMap ? ' favm' : '') + '" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2415" height="1535">' + pins + '</div>' +
+    '<div class="mapv" id="mapv"><div class="mapc' + (st.wed ? ' wed' : '') + (st.favMap ? ' favm' : '') + '" id="mapc"><img src="img/floor.svg" alt="ヴィラ・エステリオ館内図" width="2415" height="1765">' + pins + '</div>' +
     '<div class="zoom"><button type="button" data-z="0" aria-label="全体" style="font-size:13px">全体</button><button type="button" id="wcb" aria-pressed="false" style="font-size:11px">トイレ</button></div>' +
     (st.favMap ? '<div class="favbar"><span id="favn"></span><a href="#/map">全店を表示</a></div>' : '') +
     '<button type="button" class="mnav r" data-side="r" hidden>キッチンカー・フリマ側 ›</button><button type="button" class="mnav l" data-side="l" hidden>‹ ガーデン側</button></div>';
@@ -269,7 +269,7 @@ function wedSheet(i, k) {
   openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
     '<div class="gnav"><button type="button" data-wedp="' + i + ':' + ((k - 1 + L.length) % L.length) + '">‹ 前の写真</button><span>' + (k + 1) + ' / ' + L.length + '</span><button type="button" data-wedp="' + i + ':' + ((k + 1) % L.length) + '">次の写真 ›</button></div></div>');
 }
-/* キッチンカーは当日の到着順なので、お店ごとのピンは出さずエリアで示す。KCZ は全部のエリアを囲む範囲 */
+/* KCZ はキッチンカーの全部のエリアを囲む範囲 */
 var KCZ = VM.kcAreas.reduce(function (z, a) { return { x0: Math.min(z.x0, a.x), y0: Math.min(z.y0, a.y), x1: Math.max(z.x1, a.x + a.w), y1: Math.max(z.y1, a.y + a.h) }; }, { x0: 1e9, y0: 1e9, x1: 0, y1: 0 });
 function kcList() { return shops.filter(function (s) { return s.g === 'kc' && okDay(s) && (st.g !== 'fav' || isFav(s)); }); }
 function boothOpen(no) {
@@ -291,7 +291,7 @@ function gSheet(k) {
   if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1A6A8E"><h3>フリーマーケット</h3><p>会場はマップの「フリマ会場」の建物の中です。</p>' + fleaRows() + '</div>'); return; }
   var L = shops.filter(function (s) { return (okDay(s) || isNext(s)) && (k === 'fav' ? isFav(s) : s.g === k); }), N = L.filter(isNext).length;
   var t = k === 'kc' ? 'キッチンカー' : k === 'fav' ? '♥ お気に入り' : G[k].ja;
-  var note = k === 'kc' ? 'キッチンカーは当日の到着順に並ぶので、場所はマップの右下、垣根をはさんだ2か所のキッチンカーエリアのどちらかです。' : 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
+  var note = 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
   openSheet('<div class="kcs" style="' + (k === 'fav' ? '--g:#D2556E' : gv(k)) + '"><h3>' + t + '<small> ' + (N ? 'きょう' + (L.length - N) + '店・あすだけ' + N : L.length) + '店</small></h3><p>' + note + '</p>' +
     (L.length ? [['both', '両日'], ['30', '1/30(土)のみ'], ['31', '1/31(日)のみ'], ['tbd', '日程調整中']].map(function (d) {
       var M = L.filter(function (s) { return s.day === d[0]; }); if (!M.length) return '';
@@ -305,7 +305,7 @@ function mapFilter() {
   [].forEach.call(document.querySelectorAll('#mapc .pin[data-b]'), function (el) {
     var b = boothOf(el.dataset.b), L = boothShown(b);
     el.classList.toggle('dim', !L.length); el.classList.toggle('fv', L.some(isFav));
-    el.querySelector('.pn').innerHTML = L.map(function (s) { return (b.list.length > 1 && s.day !== 'both' ? '<small>' + DY[s.day].replace(/\(.\)/, '') + '</small> ' : '') + esc(s.name); }).join('<br>');
+    el.querySelector('.pn').innerHTML = L.map(function (s) { return (DY[s.day] && s.day !== 'both' ? '<small>' + DY[s.day].replace(/\(.\)/, '') + '</small> ' : '') + esc(s.name); }).join('<br>');
   });
   placeLabels();
   var fn = document.getElementById('favn'); if (fn) { var fc = shops.filter(function (s) { return okDay(s) && isFav(s); }).length; fn.textContent = fc ? '♥ お気に入り ' + fc + '店を表示中' : '♥ この日は0店'; }
@@ -325,7 +325,6 @@ function placeLabels(wait) {
     function r(e, m) { var q = e.getBoundingClientRect(); return { l: q.left - m, t: q.top - m, r: q.right + m, b: q.bottom + m }; }
     [].forEach.call(c.querySelectorAll('.pin:not(.dim)'), function (p) { var q = r(p, 1); q.el = p; box.push(q); });
     [].forEach.call(c.querySelectorAll('.mlab'), function (p) { box.push(r(p, 1)); });
-    [].forEach.call(c.querySelectorAll('.kca'), function (p) { box.push(r(p, 1)); });
     // 店名は必ず全部出す。基本は枠の真ん中、重なるときだけ自分の枠にかかる範囲でずらす(本人 12/24)
     var fix = box.filter(function (q) { return !(q.el && q.el.dataset.b); }), N = [];
     [].forEach.call(c.querySelectorAll('.pin[data-b]:not(.dim) .pn'), function (n) {
@@ -368,7 +367,7 @@ function mapInit(focus) {
   var TOP = 8;
   var s0 = Math.max(fit, Math.min(0.8, W / (A.x1 - A.x0), (H - TOP) / (A.y1 - A.y0)));
   // 最初はガーデン側を、店名がぎりぎり出る大きさ(LBL)で映す(本人 12/23)
-  var SIDE = { l: 725, r: 1650 }, CY = (A.y0 + A.y1) / 2;
+  var SIDE = { l: 725, r: 1510 }, CY = (A.y0 + A.y1) / 2;
   var sL = Math.max(fit, LBL);
   if (!mp) mp = { s: sL, tx: W / 2 - SIDE.l * sL, ty: TOP + (H - TOP) / 2 - CY * sL };
   function clamp() {
@@ -436,7 +435,7 @@ function mapInit(focus) {
   v.addEventListener('click', function (e) {
     if (e.target.closest('.msch')) return;
     var sd = e.target.closest('[data-side]');
-    if (sd) { var ss = Math.max(mp.s, sL); mp.s = ss; mp.tx = W / 2 - SIDE[sd.dataset.side] * ss; mp.ty = TOP + (H - TOP) / 2 - (sd.dataset.side === 'r' ? CY + 300 : CY) * ss; /* 右側はキッチンカーが下のボタンに隠れないように少し上げる */ apply(true); return; }
+    if (sd) { var ss = Math.max(mp.s, sL); mp.s = ss; mp.tx = W / 2 - SIDE[sd.dataset.side] * ss; mp.ty = TOP + (H - TOP) / 2 - (sd.dataset.side === 'r' ? CY + 400 : CY) * ss; /* 右側はキッチンカーが下のボタンに隠れないように少し上げる */ apply(true); return; }
     if (e.target.closest('#wcb')) { var won = !c.classList.contains('wcon'); if (won && st.wed) setWed(false); closeSheet(); setWc(won); if (won) { mp.s = fit * 0.9; apply(true); } return; }
     var z = e.target.closest('[data-z]');
     if (z) { var f = +z.dataset.z; if (!f) { mp.s = fit; mp.tx = (W - TW * fit) / 2 - X0 * fit; mp.ty = TOP + (H - TOP - TH * fit) / 2; apply(true); } else zoomAt(f, W / 2, H / 2, true); return; }
@@ -479,7 +478,7 @@ function mapInit(focus) {
     [].forEach.call(c.querySelectorAll('.kca.hit'), function (e) { e.classList.remove('hit'); });
     [].forEach.call(c.querySelectorAll('.pin.hit'), function (e) { e.classList.remove('hit'); });
     var t = focus.place ? focus.place : focus;
-    var isK = !focus.place && focus.g === 'kc';
+    var isK = !focus.place && focus.g === 'kc' && !focus.booth;
     var fb = !focus.place && !isK && focus.booth ? boothOf(focus.booth) : null; if (fb) t = fb;
     var fx, fy, fs;
     if (isK) { fx = (KCZ.x0 + KCZ.x1) / 2; fy = (KCZ.y0 + KCZ.y1) / 2; fs = Math.max(sL, Math.min(0.8, W / (KCZ.x1 - KCZ.x0 + 60))); } else { fx = t.x / 100 * MW; fy = t.y / 100 * MH; fs = 1.2; }
@@ -504,7 +503,7 @@ function mapSearch(go) {
     var L = find(q.value);
     if (!q.value.trim()) { R.hidden = true; R.innerHTML = ''; return; }
     R.innerHTML = L.length ? L.map(function (s) {
-      return '<button type="button" class="row" data-ms="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + esc(s.g === 'kc' ? 'キッチンカー' : booth(s)) + '<br>' + DY[s.day] + '</span></button>';
+      return '<button type="button" class="row" data-ms="' + esc(s.code) + '" style="' + gv(s.g) + '"><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + esc((s.g === 'kc' ? 'キッチンカー ' : '') + booth(s)) + '<br>' + DY[s.day] + '</span></button>';
     }).join('') : '<p class="empty">見つかりませんでした</p>';
     R.hidden = false;
   }
