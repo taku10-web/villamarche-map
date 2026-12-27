@@ -78,7 +78,7 @@ window.VM = {
 {"code":"WS04","g":"ws","no":4,"name":"オーサムキャンプ","kana":"おーさむきゃんぷ","item":"レーザー彫刻（名入れ木工）","day":"both","ig":"awesome_camp_inc","igt":83.68,"booth":"S7","img":"cba1af7d-e80f-4d13-bd0b-b0376aea46a8","x":28.62,"y":39.81},
 {"code":"WS05","g":"ws","no":5,"name":"orchidée","kana":"おるきで おーきっど orchidee らんこ","item":"ヘアアレンジ","day":"30","ig":"flr0n_","igt":86.18,"booth":"S11","img":"188f2e70-4c89-4e11-9fea-293b41cfb3a1","x":34.57,"y":14.6},
 {"code":"WS06","g":"ws","no":6,"name":"名取ありさ","kana":"なとりありさ れがーれ にがおえ","item":"似顔絵（iPadで制作）","day":"30","ig":"arisa.art13","igt":84.93,"booth":"F2","img":"08504dfd-0342-4e4d-9254-5fbc1d36a893","x":32.1,"y":62.7},
-{"code":"WS07","g":"ws","no":7,"name":"パルシステム山梨長野","kana":"ぱるしすてむやまなしながの","item":"無料試食(ドーナツ・スープ)","day":"30","ig":"","booth":"S20","img":"","x":60.92,"y":74.45}],
+{"code":"WS07","g":"ws","no":7,"name":"パルシステム山梨長野","kana":"ぱるしすてむやまなしながの","item":"無料試食(ドーナツ・スープ)","day":"30","ig":"","booth":"S20","img":"","x":60.92,"y":73.61}],
   /* 施設(マップ上のアイコン)。kind: wc / info / baby / smoke / gate / tour / flea / hq / parking */
   // 景観写真(本人が場所を指定 12/23)。押すと写真が出る。photo:true はフォトスポット
   /* 景観写真(12/23 本人の指示でマップからは外した。写真は img/spots に残してある) */
