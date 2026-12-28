@@ -167,9 +167,13 @@ function vBooking() {
     '<h4 class="band deal"><small>当日ブースで予約して、ご成約した方の</small>特典はこれ!</h4><div class="deal2">' + ill('dress') + '<b>' + esc(B.deal.t) + '</b><p>' + esc(B.deal.d) + '</p></div></section>' +
     '<div class="card"><h4>どんな見積もりができる?</h4><p>' + esc(B.about) + '</p></div>' +
     '<p class="lead s">日程を決めて、ゆっくり見学したい方は</p><a class="btn sub" href="' + FAIR + '" target="_blank" rel="noopener">式場見学を予約する</a>' +
+    // ここから下はHPの「あわせて楽しめます」と同じ並び(衣裳展示→フリマ→Instagram)
+    '<h4 class="also">あわせて楽しめます</h4>' +
     VM.events.filter(function (e) { return !e.booking; }).map(function (e) {
-      return '<div class="card"><h4>' + esc(e.title) + '</h4><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p></div>';
-    }).join('') + '</div>';
+      return '<div class="card">' + (e.badge ? '<span class="bdg">' + esc(e.badge) + '</span>' : '') + '<h4>' + esc(e.title) + '</h4><p>' + esc(e.text) + '</p>' + (e.place ? '<p class="meta">展示場所　' + esc(e.place) + '</p>' : '') + '</div>';
+    }).join('') +
+    '<div class="card"><span class="bdg new">NEW</span><h4>はじめてのフリーマーケット</h4><p>第5回の新しい試み。掘り出し物探しはもちろん、ご家族やお友達と一緒に出店もできます。</p><a class="btn sub" href="#/flea">フリマ会場の区画を見る</a></div>' +
+    '<p class="lead s">最新情報はInstagramで</p><a class="btn sub" href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a></div>';
 }
 /* ご来場の前に(駐車場・悪天候時・お支払い)。文言は data.js の event.info */
 function infoHtml() {
