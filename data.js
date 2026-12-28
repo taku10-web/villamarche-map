@@ -88,15 +88,15 @@ window.VM = {
   /* 景観写真(12/23 本人の指示でマップからは外した。写真は img/spots に残してある) */
   spots: [],
   places: [
-    {"kind":"wc","name":"トイレ(ホワイエ横)","x":4,"y":24,"img":"wc-1"},
+    {"kind":"wc","name":"トイレ(ホワイエ横)","x":3.98,"y":22.97,"img":"wc-1"},
     {"kind":"wc","name":"トイレ","x":33,"y":10,"img":"wc-2"},
     {"kind":"wc","name":"トイレ","x":69,"y":41,"img":"wc-3"},
     {"kind":"chapel","name":"チャペル","label":"花嫁フェス会場","x":55.5,"y":15,"img":"chapel-in"},
-    {"kind":"fc","name":"フードコート(披露宴会場)","label":"フードコート","x":12.8,"y":38.9,"img":"banquet-hall"},
+    {"kind":"fc","name":"フードコート(披露宴会場)","label":"フードコート","x":10.46,"y":38.86,"img":"banquet-hall"},
     {"kind":"flea","name":"フリーマーケット会場(アリア組合会館)","x":72,"y":65,"go":"flea"},
     {"kind":"baby","name":"母子室","x":41.4,"y":23.2,"img":"baby"},
     {"kind":"baby","name":"授乳室","x":35.2,"y":15.4,"img":"nursing"},
-    {"kind":"smoke","name":"喫煙所","x":46,"y":4,"img":"smoke"},
+    {"kind":"smoke","name":"喫煙所","x":51.42,"y":4.03,"img":"smoke"},
     {"kind":"parking","name":"メイン駐車場","note":"ご来場の方の無料駐車場です。","x":94.75,"y":81.37},
     {"kind":"parking","name":"第2駐車場","note":"ご来場の方の無料駐車場です。","x":39.6,"y":124.71},
     {"kind":"parking","name":"第3駐車場","note":"ご来場の方の無料駐車場です。","x":6.35,"y":92.02}
