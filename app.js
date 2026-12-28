@@ -194,7 +194,7 @@ function vHome() {
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></a>' +
-    '<a class="wide" href="#/esterio"><span class="ic">✦</span><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォト婚・宴会</small></a>' +
+    '<a class="wide" href="#/esterio"><span class="ic">✦</span><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></a>' +
     '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
@@ -233,7 +233,7 @@ function vEsterio(sub) {
   var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
   if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
     D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
-  if (sub === 'photo') { var F = D.photo; return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<div class="ph big">' + F.gal.map(function (f) { return '<img src="img/photo/' + esc(f) + '.jpg" alt="" loading="lazy">'; }).join('') + '</div><p class="exn gn">' + esc(F.galnote) + '</p>' +
+  if (sub === 'photo') { var F = D.photo; return header('フォトウエディング', '#/esterio') + '<div class="es">' + top(K.photo) + '<div class="ph big">' + F.gal.map(function (f) { return '<img src="img/photo/' + esc(f) + '.jpg" alt="" loading="lazy">'; }).join('') + '</div><p class="exn gn">' + esc(F.galnote) + '</p>' +
     '<section class="es-s"><p class="es-lead">' + esc(F.lead) + '</p></section>' +
     '<section class="es-s"><h3>どこで撮る?</h3>' + F.where.map(function (w, i) {
       return '<details class="cat"' + (i ? '' : ' open') + '><summary><b>' + esc(w.t) + '</b><span>' + esc(w.c) + '</span></summary><div class="ph">' + w.ph.map(function (f) { return '<img src="' + esc(f) + '" alt="" loading="lazy">'; }).join('') + '</div><p class="t">' + esc(w.d) + '</p><div class="plx">' +
