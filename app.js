@@ -6,7 +6,9 @@ var MW = 2285, MH = 1315; // 会場部分の大きさ(px)。お店や印の位�
 var X0 = -130, TW = MW - X0, TH = MH + 450; // マップ画像の左端と幅・高さ(左と下は、道路の向こうの駐車場の分だけ広い)
 var GO = { kc: 0, food: 1, shop: 2, ws: 3 };
 var DY = { both: '両日', '30': '30日(土)', '31': '31日(日)', tbd: '日程調整中' };
-var PI = { wc: 'WC', info: 'i', baby: '授', smoke: '煙', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場', parking: 'P' };
+/* 施設の印はアイコン＋文字で(本人 12/28「トイレとかのアイコンもわかりやすく」) */
+var SV = function (d) { return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+var PI = { wc: SV('<circle cx="7" cy="4.5" r="1.8"/><path d="M5 9h4l1 6H8v6H6v-6H4z"/><circle cx="17" cy="4.5" r="1.8"/><path d="M15 9h4l1.5 7h-2v5h-3v-5h-2z"/>') + '<b>トイレ</b>', info: 'i', baby: SV('<circle cx="12" cy="6" r="3"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/>') + '<b>授乳室</b>', smoke: SV('<path d="M3 15h14v4H3zM19 15v4M21 15v4M18 11c0-2 2-2 2-4"/>') + '<b>喫煙所</b>', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場', parking: 'P' };
 var st = { day: 'all', g: 'all', q: '', pur: '' };
 var shops = VM.shops.slice().sort(function (a, b) { return (GO[a.g] - GO[b.g]) || ((a.no || 99) - (b.no || 99)); });
 var FAV = {};
@@ -257,9 +259,11 @@ function vMap() {
   // キッチンカーは、全体表示のときだけエリアのボタンでまとめ、押すとお店の一覧を出す(店の数は mapFilter で日ごとに入れる)。拡大すると1台ごとの場所と店名が出る
   pins += VM.kcAreas.map(function (a) { return '<button type="button" class="kca" style="left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px;height:' + a.h + 'px"><b>キッチンカー</b><small></small></button>'; }).join('');
   // 結婚式モード: 場所ごとの写真アイコン(ふだんは隠す)
+  pins += (window.GAL ? GAL.places : []).map(function (q) { return '<span class="wlab" style="left:' + q.x + 'px;top:' + q.y + 'px">' + esc(q.n) + '</span>'; }).join('');
   pins += WED.map(function (w, i) {
-    var n = window.GAL ? GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }).length : 0;
-    return '<button type="button" class="wpin" data-wed="' + i + '" style="left:' + w.x + 'px;top:' + w.y + 'px" aria-label="' + esc(w.loc) + 'の結婚式の写真"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>' + esc(w.loc) + '</b><small>' + n + '枚</small></button>';
+    var n = w.list.length;
+    var dir = GAL.dir == null ? 'shindan/photos/' : GAL.dir;
+    return '<button type="button" class="wpin" data-wed="' + i + '" style="left:' + w.x + 'px;top:' + w.y + 'px" aria-label="' + esc(w.loc) + 'の結婚式の写真 ' + n + '枚"><span class="wth" style="background-image:url(' + esc(dir + w.list[0].f) + '.jpg)"></span><small>' + n + '</small></button>';
   }).join('');
   pins += (VM.labels || []).map(function (l) {
     return '<span class="mlab' + (l.v ? ' v' : '') + '" style="left:' + (l.x / 100 * MW) + 'px;top:' + (l.y / 100 * MH) + 'px">' + esc(l.t) + '</span>';
@@ -272,12 +276,14 @@ function vMap() {
 }
 var FCI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 7h3v11"/></svg>';
 /* 結婚式モード(本人 12/23): ブースを薄くして、場所ごとに実際の結婚式の写真を見られる。位置は map px */
-var WED = (window.GAL && GAL.places) ? GAL.places.map(function (q) { return { loc: q.n, x: q.x, y: q.y }; }) : [
-  { loc: 'ガーデン', x: 700, y: 520 },
-  { loc: '披露宴会場', x: 243, y: 600 },
-  { loc: 'チャペル', x: 1540, y: 520 },
-  { loc: '受付', x: 330, y: 300 }
-];
+/* 結婚式モード: 写真は編集ページでマップに置いた位置(x,y)ごとにまとめて印を出す(本人 12/28「前に指定したものとズレて」)。
+   場所の名前(GAL.places)は文字で出し、印を押すとその場所の宣材写真・説明→その位置の写真 */
+var WED = [];
+if (window.GAL) GAL.photos.forEach(function (p) {
+  var w = WED.filter(function (q) { return q.x === p.x && q.y === p.y; })[0];
+  if (!w) WED.push(w = { x: p.x, y: p.y, loc: p.l[0] || '', list: [] });
+  w.list.push(p);
+});
 function setWed(on) {
   if (on && st.favMap) { location.hash = '#/map/wed'; return; }
   if (on) setWc(false);
@@ -294,13 +300,12 @@ function setWc(on) {
 /* 結婚式モードの場所のシート(本人 12/28): 宣材写真→場所の説明→本人が選んだ写真を縦にスクロール。宣材写真と説明は data.js の VM.wedInfo */
 function wedSheet(i) {
   var w = WED[i], inf = (VM.wedInfo || {})[w.loc] || {}, dir = GAL.dir == null ? 'shindan/photos/' : GAL.dir;
-  var L = GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0 && p.f !== inf.hero; });
-  var hero = inf.hero || (L[0] && L[0].f);
-  openSheet('<div class="wsh">' + (hero ? '<img class="wh" src="' + esc(dir + hero) + '.jpg" alt="' + esc(w.loc) + '" width="900" height="508">' : '') +
+  var L = w.list.filter(function (p) { return p.f !== inf.hero; }); if (!L.length) L = w.list;
+  openSheet('<div class="wsh">' + (inf.hero ? '<img class="wh" src="' + esc(dir + inf.hero) + '.jpg" alt="' + esc(w.loc) + '" width="900" height="508">' : '') +
     '<h3>' + esc(w.loc) + '</h3>' + (inf.text ? '<p class="wt">' + esc(inf.text) + '</p>' : '') +
-    (L.length ? '<p class="wl">実際の結婚式から ' + L.length + '枚</p>' + L.map(function (p) {
+    '<p class="wl">ここで撮った実際の結婚式 ' + L.length + '枚</p>' + L.map(function (p) {
       return '<figure><img src="' + esc(dir + p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508" loading="lazy">' + (p.c ? '<figcaption>' + esc(p.c) + '</figcaption>' : '') + '</figure>';
-    }).join('') : '') + '</div>');
+    }).join('') + '</div>');
 }
 /* KCZ はキッチンカーの全部のエリアを囲む範囲 */
 var KCZ = VM.kcAreas.reduce(function (z, a) { return { x0: Math.min(z.x0, a.x), y0: Math.min(z.y0, a.y), x1: Math.max(z.x1, a.x + a.w), y1: Math.max(z.y1, a.y + a.h) }; }, { x0: 1e9, y0: 1e9, x1: 0, y1: 0 });
@@ -514,7 +519,7 @@ function mapInit(focus) {
       var s = Math.max(fit, Math.min(smax || 0.9, W / (x1 - x0), (H - TOP) / (y1 - y0)));
       mp.s = s; mp.tx = W / 2 - (x0 + x1) / 2 * s; mp.ty = TOP + (H - TOP) / 2 - (y0 + y1) / 2 * s; apply(true);
     }
-    if (k === 'wed') { fitBox(90, 60, 1310, 690, 0.9); return; } /* 結婚式の5か所が最大限映る範囲。バージンロードより右は入れない(本人 12/28) */
+    if (k === 'wed') { fitBox(40, 90, 1250, 940, 0.9); return; } /* 結婚式の5か所が最大限映る範囲。バージンロードより右は入れない(本人 12/28) */
     if (k === 'kc') { fitBox(KCZ.x0 - 40, KCZ.y0 - 40, KCZ.x1 + 40, KCZ.y1 + 40, 0.8); hitKc(); }
     else if (k === 'flea') {
       var fi = -1; VM.places.forEach(function (p, i) { if (p.go === 'flea') fi = i; });
@@ -643,7 +648,7 @@ function shopSheet(s, from) {
 }
 function spotSheet(p) { openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200"><p style="margin:8px 0 0;font-size:12.5px;color:var(--mut)">マップのカメラの印のあたりから見た景色です。</p>'); }
 function placeSheet(p) {
-  var ph = p.img ? '<img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200">' : '';
+  var ph = p.img ? '<img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200">' : /^(wc|smoke|baby)$/.test(p.kind) ? '<p style="margin:0;font-size:13px;color:var(--mut)">場所がわかる写真は準備中です。</p>' : '';
   // チャペルでは、data.js の events のうち場所がチャペルのものを案内する
   if (p.kind === 'chapel') ph += VM.events.filter(function (e) { return (e.place || '').indexOf('チャペル') === 0; }).map(function (e) {
     return '<div class="chev"><h4>' + esc(e.title) + '</h4><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p>' + (e.href ? '<a class="btn" style="background:#A84A24" href="' + esc(e.href) + '">' + esc(e.btn || 'くわしく見る') + '</a>' : '') + '</div>';
