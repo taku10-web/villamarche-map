@@ -761,6 +761,8 @@ function vShop(s) {
 }
 
 /* --- フリマ --- */
+var fDay = '30';
+function fleaAt(d, n) { return (VM.flea.list || []).filter(function (f) { return f.day === d && +f.no === +n; })[0]; }
 function fleaSvg() {
   // ホール: 横10m × 縦16m。上=スクリーン(奥)、下=窓側。1単位=0.1m
   var X = { LW: 0, CL: 33, CR: 50, RW: 83 }, w = 17, h = 20, y0 = 14;
@@ -774,15 +776,27 @@ function fleaSvg() {
   var by = y0 + 8 * h;
   s += '<text x="50" y="' + (by + 9) + '" font-size="4" text-anchor="middle" fill="#1F2E3A">窓</text>';
   s += '<path d="M88 ' + (by + 2) + ' l4 6 l4 -6" fill="none" stroke="#A84A24" stroke-width="1.4"/><text x="92" y="' + (by + 13) + '" font-size="3.6" text-anchor="middle" fill="#A84A24" font-weight="700">メイン入口</text>';
+  // 日付ごとの出店(VM.flea.list の {day,no,item})。決まった区画は色を付け、番号の下に販売物を出す
   VM.flea.layout.forEach(function (q) {
-    var n = q[0], w2 = q[3] - q[1], h2 = q[4] - q[2];
-    s += '<g class="sl" data-n="' + n + '"><rect x="' + q[1] + '" y="' + q[2] + '" width="' + w2 + '" height="' + h2 + '" rx="1.5"/><text x="' + (q[1] + w2 / 2) + '" y="' + (q[2] + h2 / 2 + 2) + '" font-size="6" font-weight="700" text-anchor="middle" fill="#1A6A8E">' + n + '</text></g>';
+    var n = q[0], w2 = q[3] - q[1], h2 = q[4] - q[2], cx = q[1] + w2 / 2, f = fleaAt(fDay, n);
+    s += '<g class="sl' + (f ? ' got' : '') + '" data-n="' + n + '"><rect x="' + q[1] + '" y="' + q[2] + '" width="' + w2 + '" height="' + h2 + '" rx="1.5"/>';
+    if (f) {
+      var t = String(f.item || ''), per = Math.max(3, Math.floor((w2 - 1.5) / 2.8)), L = [];
+      for (var i = 0; i < t.length && L.length < 3; i += per) L.push(t.slice(i, i + per));
+      if (t.length > per * 3) L[2] = L[2].slice(0, per - 1) + '…';
+      s += '<text x="' + cx + '" y="' + (q[2] + 6) + '" font-size="4.6" font-weight="700" text-anchor="middle" class="no">' + n + '</text>' +
+        L.map(function (l, k) { return '<text x="' + cx + '" y="' + (q[2] + 10.2 + k * 3.3) + '" font-size="2.7" text-anchor="middle" class="it">' + esc(l) + '</text>'; }).join('');
+    } else s += '<text x="' + cx + '" y="' + (q[2] + h2 / 2 + 2) + '" font-size="6" font-weight="700" text-anchor="middle" class="no">' + n + '</text>';
+    s += '</g>';
   });
   return s + '</svg>';
 }
 function vFlea() {
-  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">会場: ' + esc(VM.flea.venue) + '(全' + VM.flea.layout.length + '区画)</p>' + '<figure style="margin:0 0 12px"><img class="spimg" src="img/spots/flea-entrance.jpg" alt="フリーマーケット会場の入口" width="1600" height="1200" loading="lazy"><figcaption style="font-size:12.5px;color:var(--mut);margin-top:4px;text-align:center">会場の入口</figcaption></figure>' + fleaSvg() +
-    '<div class="fleainfo" id="fi">出品ジャンルは決まりしだい掲載します。</div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a></div>';
+  if (st.day === '30' || st.day === '31') fDay = st.day;
+  var tot = VM.flea.layout.length, cnt = function (d) { return (VM.flea.list || []).filter(function (f) { return f.day === d; }).length; };
+  var dbar = '<div class="seg fday" role="group" aria-label="日付">' + ['30', '31'].map(function (d) { return '<button type="button" data-fd="' + d + '" class="' + (fDay === d ? 'on' : '') + '" aria-pressed="' + (fDay === d) + '">' + DY[d] + '<small>' + cnt(d) + '/' + tot + '区画</small></button>'; }).join('') + '</div>';
+  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">会場: ' + esc(VM.flea.venue) + '(各日' + tot + '区画)</p>' + '<figure style="margin:0 0 12px"><img class="spimg" src="img/spots/flea-entrance.jpg" alt="フリーマーケット会場の入口" width="1600" height="1200" loading="lazy"><figcaption style="font-size:12.5px;color:var(--mut);margin-top:4px;text-align:center">会場の入口</figcaption></figure>' + dbar + '<div id="fsvg">' + fleaSvg() + '</div>' +
+    '<div class="fleainfo" id="fi">' + (cnt(fDay) ? '区画をタップすると販売物が見られます。' : '出店が決まりしだい、区画に番号と販売物を載せます。') + '</div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a></div>';
 }
 
 /* --- お気に入り --- */
@@ -888,8 +902,15 @@ app.addEventListener('click', function (e) {
   if ((b = e.target.closest('[data-x]'))) { localStorage.setItem('vm-a2hs', '1'); document.getElementById(b.dataset.x).remove(); return; }
   if ((b = e.target.closest('.sl'))) {
     [].forEach.call(document.querySelectorAll('.sl'), function (x) { x.classList.toggle('on', x === b); });
-    var n = b.dataset.n, cat = VM.flea.slots[n];
-    document.getElementById('fi').innerHTML = '<b>' + n + '番</b>　' + (cat ? esc(cat) : '出品ジャンルは決まりしだい掲載します');
+    var n = b.dataset.n, f = fleaAt(fDay, n);
+    document.getElementById('fi').innerHTML = '<b>' + DY[fDay] + '　' + n + '番</b>　' + (f ? esc(f.item) : '出店が決まりしだい掲載します');
+  }
+  if ((b = e.target.closest('[data-fd]'))) {
+    fDay = b.dataset.fd;
+    [].forEach.call(document.querySelectorAll('[data-fd]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    document.getElementById('fsvg').innerHTML = fleaSvg();
+    var c = (VM.flea.list || []).filter(function (f) { return f.day === fDay; }).length;
+    document.getElementById('fi').textContent = c ? '区画をタップすると販売物が見られます。' : '出店が決まりしだい、区画に番号と販売物を載せます。';
   }
 });
 document.addEventListener('click', function (e) {
