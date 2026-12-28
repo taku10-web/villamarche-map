@@ -7,7 +7,7 @@ var X0 = -130, TW = MW - X0, TH = MH + 450; // マップ画像の左端と幅・
 var GO = { kc: 0, food: 1, shop: 2, ws: 3 };
 var DY = { both: '両日', '30': '30日(土)', '31': '31日(日)', tbd: '日程調整中' };
 var PI = { wc: 'WC', info: 'i', baby: '授', smoke: '煙', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場', parking: 'P' };
-var st = { day: 'all', g: 'all', q: '' };
+var st = { day: 'all', g: 'all', q: '', pur: '' };
 var shops = VM.shops.slice().sort(function (a, b) { return (GO[a.g] - GO[b.g]) || ((a.no || 99) - (b.no || 99)); });
 var FAV = {};
 try { (JSON.parse(localStorage.getItem('vm-fav') || '[]')).forEach(function (c) { FAV[c] = 1; }); } catch (e) {}
@@ -42,13 +42,13 @@ function img(s) { return s.src ? s.src : s.img ? VM.imgBase + s.img + '/vm2027_'
 function dayTag(s) { return (isNext(s) ? 'あす ' : '') + DY[s.day]; }
 function booth(s) { return s.booth ? s.booth : '調整中'; }
 function norm(t) {
-  return String(t || '').normalize('NFKC').toLowerCase()
+  return String(t || '').normalize('NFKC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
     .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
     .replace(/[\s・\-ー〜~、,.。]/g, '');
 }
 /* 言いかえ検索: 左のことばで探すと、右のことばを含むお店も出る */
 var SYN = [
-  ['珈琲 カフェ 喫茶 coffee', 'コーヒー 喫茶 café'],
+  ['コーヒー 珈琲 カフェ 喫茶 coffee', 'コーヒー 喫茶 café'],
   ['ランチ お昼 昼ごはん ごはん ご飯 食事', '天丼 ホットドッグ サンド バーガー チキン南蛮 ラム料理 たこ焼き カレー おむすび おにぎり 韓国料理 お弁当'],
   ['おにぎり おむすび', 'おにぎり おむすび'],
   ['スイーツ デザート おやつ お菓子 甘いもの', 'スイーツ 団子 チュロス わたがし わたあめ クレープ シフォン 和菓子 クッキー 焼き菓子 ドーナツ チョコレート 揚げパン'],
@@ -59,13 +59,36 @@ var SYN = [
   ['芋 いも さつまいも', '焼き芋 サツマイモ'],
   ['服 洋服 古着', '洋服 古着 Tシャツ'],
   ['子供 子ども こども キッズ', '似顔絵 キーホルダー バルーン わたがし わたあめ'],
-  ['植物 花', '多肉植物 押し花 フラワー 一輪挿し']
+  ['植物 花', '多肉植物 押し花 フラワー 一輪挿し'],
+  ['やきいも 焼きいも 焼芋 おいも', '焼き芋 焼芋 サツマイモ'],
+  ['だんご 団子', '団子 和菓子'],
+  ['シュシュ リボン 髪飾り ヘアゴム バレッタ', 'リボン ヘアアクセサリー'],
+  ['プレゼント ギフト 贈り物 贈りもの おみやげ お土産 雑貨', 'アクセサリー 名入れ 一輪挿し 手ぬぐい 巾着 布小物 雑貨 カトラリー 焼き菓子 チョコレート 和菓子 琥珀糖 キーチャーム イラストグッズ'],
+  ['アクセ ピアス イヤリング ネックレス', 'アクセサリー イヤリング ピアス ブレスレット'],
+  ['お肉 肉', 'ケバブ メンチカツ バーガー チキン ラム 肉盛り'],
+  ['麺 そば やきそば', '焼きそば オムそば'],
+  ['ケーキ', 'シフォン ケーキ'],
+  ['体験 ワークショップ ws', 'WS ワークショップ 体験 キーホルダーづくり ヘアアレンジ']
 ].map(function (x) { return x.map(function (w) { return w.split(' ').map(norm); }); });
+/* 目的ボタン(提案 12/24): 文字を打たずに選べる。ことばは店名・販売物・kw(さがす言葉)にあたる */
+var PUR = [
+  ['lunch', 'お昼ごはん', function (s) { return /天丼|ホットドッグ|ケバブ|サンド|メンチ|バーガー|チキン|ラム|たこ焼|カレー|そば|おむすび|おにぎり|韓国|弁当|惣菜|ベーグル/.test(s.item + (s.kw || '')); }],
+  ['sweet', '甘いもの', function (s) { return /スイーツ|団子|チュロス|揚げパン|わた[があ]|クレープ|シフォン|和菓子|クッキー|焼き菓子|ドーナツ|チョコ|焼き芋|琥珀糖/.test(s.item + (s.kw || '')); }],
+  ['drink', 'コーヒー・飲みもの', function (s) { return /コーヒー|ドリンク|レモネード|ジュース|ワイン|ホットチョコ|スープ/.test(s.item + (s.kw || '')); }],
+  ['gift', '贈りもの', function (s) { return s.g === 'shop' || /名入れ|焼き菓子|チョコ|和菓子|似顔絵/.test(s.item + (s.kw || '')); }],
+  ['kids', '子どもと', function (s) { return s.g === 'ws' && !/試食|ヘアアレンジ/.test(s.item) || /わた[があ]|チュロス|クレープ|たこ焼|作りWS|ワークショップ/.test(s.item + (s.kw || '')); }],
+  ['ws', '体験', function (s) { return s.g === 'ws' || /WS|ワークショップ|体験/.test(s.item + (s.kw || '')); }]
+];
+var PURF = {}; PUR.forEach(function (p) { PURF[p[0]] = p; });
+function purBar() {
+  return '<div class="purs" id="purs">' + PUR.map(function (p) { return '<button type="button" data-pur="' + p[0] + '" aria-pressed="' + (st.pur === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>';
+}
+function okPur(s) { return !st.pur || !PURF[st.pur] || PURF[st.pur][2](s); }
 function hitText(s, q) {
   if (!q) return true;
-  var t = norm(s.name + s.kana + s.item + G[s.g].ja + G[s.g].en + (s.booth || ''));
+  var t = norm(s.name + s.kana + s.item + (s.kw || '') + G[s.g].ja + G[s.g].en + (s.booth || ''));
   if (t.indexOf(q) >= 0) return true;
-  var u = norm(s.name + s.item);
+  var u = norm(s.name + s.item + (s.kw || ''));
   return SYN.some(function (x) { return x[0].indexOf(q) >= 0 && x[1].some(function (w) { return u.indexOf(w) >= 0; }); });
 }
 function header(title, back) {
@@ -81,7 +104,7 @@ function chipBar(onMap) {
   // ジャンルボタンは2段にそろえて並べる(一覧: 4列×2段、マップ: 3列×2段。マップには「すべて」なし)
   var pr = function (k) { return k === 'wed' ? String(!!(onMap && st.wed)) : onMap ? 'false' : String(st.g === k); };
   var B = (onMap ? [] : [['all', 'すべて', '']]).concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k)]; }))
-    .concat([['flea', 'フリマ', '--g:#1A6A8E'], ['wed', '結婚式モード', '--g:#7D6036']]).concat(onMap ? [] : [['fav', '♥お気に入り', '--g:#B83A56']]);
+    .concat([['flea', 'フリマ', '--g:#1A6A8E']]).concat(onMap ? [['wed', '結婚式モード', '--g:#7D6036']] : []).concat(onMap ? [] : [['fav', '♥お気に入り', '--g:#B83A56']]);
   return '<div class="chips g2' + (onMap ? ' c3' : '') + '" id="chips">' + B.map(function (x) {
     return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + '</button>';
   }).join('') + '</div>';
@@ -600,7 +623,7 @@ function placeSheet(p) {
 
 /* --- 検索 --- */
 function vSearch() {
-  return header('出店者一覧') + '<div class="bar"><div class="sbox"><input id="q" type="search" placeholder="店名・販売物で検索(例: コーヒー)" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div><div style="height:8px"></div>' + chipBar() + dayBar() + '</div><div id="res" class="list"></div>';
+  return header('出店者一覧') + '<div class="bar ns"><div class="sbox"><input id="q" type="search" placeholder="店名・食べたいもの・ほしいもので検索" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div>' + purBar() + '<div id="fb">' + fBar() + '</div></div><div id="res" class="list"></div>';
 }
 var OPEN = {};
 /* フリマの出店(番号・販売物だけ。名前は載せない=本人 12/23)。VM.flea.list に {day:'30', no:1, item:'販売物'} を入れると出る */
@@ -613,14 +636,30 @@ function fleaRows() {
   }).join('') : '<p class="empty">フリーマーケットの区画ごとの販売物は、<br>決まりしだいここに載せます(各日26区画)。</p>';
   return h + '<div style="padding:12px 16px 0"><a class="btn g" style="--g:#1A6A8E" href="#/flea">フリマ会場の区画図を見る</a></div>';
 }
+/* HPの出店者一覧と同じ並び: 日付(店数つき)→ジャンル(店数つき)。数は検索語・目的ボタンも反映 */
+function fBar() {
+  var q = norm(st.q), base = shops.filter(function (s) { return okPur(s) && hitText(s, q); });
+  var dn = function (d) { return base.filter(function (s) { return d === 'all' || s.day === 'both' || s.day === 'tbd' || s.day === d; }).length; };
+  var inDay = base.filter(okDay);
+  var days = '<div class="days" id="days">' + [['all', 'すべて'], ['30', '30日(土)'], ['31', '31日(日)']].map(function (d) {
+    var w = d[0] === todayKey() ? 'きょう' : d[0] === nextKey() ? 'あす' : '';
+    return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (st.day === d[0]) + '">' + (w ? '<em>' + w + '</em>' : '') + d[1] + '<small>' + dn(d[0]) + '</small></button>';
+  }).join('') + '</div>';
+  var B = [['all', 'すべて', '', inDay.length]].concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k), inDay.filter(function (s) { return s.g === k; }).length]; }))
+    .concat([['flea', 'フリマ', '--g:#1A6A8E', ''], ['fav', '♥お気に入り', '--g:#B83A56', '']]);
+  return days + '<div class="chips lc" id="chips">' + B.map(function (x) {
+    return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + (st.g === x[0]) + '">' + x[1] + (x[3] !== '' ? '<small>' + x[3] + '</small>' : '') + '</button>';
+  }).join('') + '</div>';
+}
 function renderRes() {
+  var fb = document.getElementById('fb'); if (fb) fb.innerHTML = fBar();
   var q = norm(st.q), res = document.getElementById('res'); if (!res) return;
   if (st.g === 'flea') { res.innerHTML = '<p class="cnt">フリーマーケット' + (fleaList().length ? ' ' + fleaList().length + '区画' : '') + '</p>' + fleaRows(); return; }
-  var hitQ = function (s) { return okG(s) && hitText(s, q); };
+  var hitQ = function (s) { return okG(s) && okPur(s) && hitText(s, q); };
   var L = shops.filter(function (s) { return okDay(s) && hitQ(s); });
   var N = shops.filter(function (s) { return isNext(s) && hitQ(s); });
-  var openAll = !!q || st.g !== 'all';
-  var h = '<p class="cnt">' + L.length + '店舗' + (openAll ? '' : '(ジャンル名をタップで開く)') + '</p>';
+  var openAll = !!q || !!st.pur || st.g !== 'all';
+  var h = '', cnt = '<p class="cnt">' + L.length + '店舗' + (st.pur ? '(' + PURF[st.pur][1] + ')' : '') + '</p>';
   L.forEach(function (s, j) {
     var op = openAll || OPEN[s.g];
     if (j === 0 || L[j - 1].g !== s.g) h += '<button type="button" class="gh kh" data-kg="' + s.g + '" aria-expanded="' + !!op + '" style="' + gv(s.g) + '">' + G[s.g].ja + '<span>' + L.filter(function (x) { return x.g === s.g; }).length + '店舗</span></button>';
@@ -632,13 +671,25 @@ function renderRes() {
       return '<a class="row" href="#/shop/' + esc(s.code) + '" style="' + gv(s.g) + '"' + (nop ? '' : ' hidden') + '><i></i><span><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span><span class="tag">' + (isFav(s) ? '♥ ' : '') + dayTag(s) + '</span></a>';
     }).join('');
   }
+  var lh = h; h = '';
   if (L.length) {
     h += '<div class="sld-h"><span id="sldn">1 / ' + L.length + '</span><span>← スワイプで次のお店 →</span></div><div class="sld" id="sld">' + L.map(function (s) {
       return '<div class="sc" style="' + gv(s.g) + '"><div class="pic">' +
         (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy">' + igHit(s) + mapHit(s) + favHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
         '</div>' + (img(s) ? '' : '<div class="acts">' + favBtn(s, 1) + '</div>') + '</div>';
     }).join('') + '</div>';
-  } else if (N.length) h = '<p class="cnt">きょうのお店には見つかりませんでした。あすのお店にあります。</p>' + h.replace(/^<p.*?<\/p>/, ''); else h += st.g === 'fav' ? '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>' : '<p class="empty">見つかりませんでした。<br>ことばを短くしてみてください。</p>';
+  }
+  if (L.length || N.length) h = cnt + h + '<div class="nmh"><b>店名で見る</b><span>' + (openAll ? 'タップで上の紹介ページへ' : 'ジャンルをタップで開く') + '</span></div>' + lh;
+  if (!L.length && N.length) h = '<p class="cnt">きょうのお店には見つかりませんでした。あすのお店にあります。</p>' + h.replace(/^<p.*?<\/p>/, '');
+  else if (!L.length) {
+    h = q && !st.pur ? '' : cnt;
+    if (st.g === 'fav') h += '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>';
+    else {
+      var pl = q ? VM.places.map(function (p, i) { return [p, i]; }).filter(function (x, j, A) { return norm(x[0].name).indexOf(q) >= 0 && A.findIndex(function (y) { return y[0].name === x[0].name; }) === j; }) : [];
+      h += pl.length ? '<div class="pl">' + pl.map(function (x) { return '<a class="btn sub" href="#/map/@' + x[1] + '">' + esc(x[0].name) + 'をマップで見る</a>'; }).join('') + '</div>'
+        : '<p class="empty">見つかりませんでした。<br>「お昼ごはん」「甘いもの」などのボタンからも探せます。</p>';
+    }
+  }
   if (st.g === 'fav') h = (Object.keys(FAV).length ? '<div style="padding:12px 16px 0"><a class="btn" style="background:#B83A56" href="#/map/fav">マップでお気に入りだけ見る</a></div>' : '') + h + '<p class="cnt" style="text-align:center"><a href="#/fav" style="color:var(--ct);font-weight:700">お気に入りを別の画面に引き継ぐ ›</a></p>';
   var keep = document.getElementById('sld'), sx = keep ? keep.scrollLeft : 0;
   res.innerHTML = h;
@@ -747,6 +798,7 @@ function route() {
       if (p[1] && p[1][0] === '@') f = { place: VM.places[+p[1].slice(1)] };
       else if (p[1]) f = byCode[decodeURIComponent(p[1]).toUpperCase()] || null;
       if (f && !f.place) { st.g = 'all'; if (!todayKey()) st.day = 'all'; else if (!okDay(f)) st.day = f.day; }
+      if (st.day === 'all') st.day = (f && !f.place && f.day !== 'both') ? f.day : '30'; /* 両日だと名前が重なるので1日を選んで開く(提案10) */
       mp = null; html = vMap(); after = function () { mapInit(f); }; break;
     case 'search': html = vSearch(); after = renderRes; break;
     case 'shop': html = vShop(byCode[decodeURIComponent(p[1] || '').toUpperCase()]); break;
@@ -781,10 +833,11 @@ app.addEventListener('click', function (e) {
   if ((b = e.target.closest('#gal [data-gp]'))) { galSheet(b.dataset.gp); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('[data-jump]'))) {
-    var sl = document.getElementById('sld'), card = sl && sl.children[+b.dataset.jump];
-    if (card) { e.preventDefault(); sl.scrollTo({ left: card.offsetLeft - sl.offsetLeft - 16, behavior: 'smooth' }); var y = sl.getBoundingClientRect().top + window.scrollY - 190; window.scrollTo({ top: y, behavior: 'smooth' }); return; }
+    var sl = document.getElementById('sld'), cd = sl && sl.children[+b.dataset.jump];
+    if (cd) { e.preventDefault(); sl.scrollTo({ left: cd.offsetLeft - sl.offsetLeft - 16, behavior: 'smooth' }); var y = sl.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: y, behavior: 'smooth' }); return; }
   }
   if ((b = e.target.closest('[data-kg]'))) { var k = b.dataset.kg, on = !OPEN[k]; OPEN = {}; OPEN[k] = on; st.keepScroll = true; renderRes(); return; }
+  if ((b = e.target.closest('[data-pur]'))) { st.pur = st.pur === b.dataset.pur ? '' : b.dataset.pur; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x.dataset.pur === st.pur); }); renderRes(); return; }
   if ((b = e.target.closest('#fcopy'))) {
     var inp = document.getElementById('fcode'); if (!inp.value) return;
     var done = function () { b.textContent = 'コピーしました'; setTimeout(function () { b.textContent = 'コピー'; }, 1800); };
