@@ -74,6 +74,7 @@ window.VM = {
 {"code":"SHOP16","g":"shop","no":16,"name":"森林マミィ","kana":"しんりんまみぃ もりばやしまみぃ","item":"ハデガチャ布小物・ビンテージボタンの布小物","day":"31","ig":"sinrin.mami","igt":77.85,"booth":"S17","img":"76680bac-4e64-4ace-a9ba-f1653862514c","x":52.08,"y":71.48},
 {"code":"SHOP17","g":"shop","no":17,"name":"lovelila＆Linoel","kana":"らぶりら りのえる lovelila linoel","item":"ハンドメイドアクセサリー・天然石","day":"31","ig":"lovelila___","igt":79.93,"booth":"S19","img":"dddf0f0a-0627-47a1-864b-788671226a87","x":52.3,"y":79.7},
 {"code":"FOOD12","g":"food","no":12,"name":"Chi-Agri","kana":"ちあぐり","item":"お弁当・お惣菜","day":"31","ig":"comorebibase_cafe","booth":"F8","img":"c10f1e70-83ee-412c-88c4-2f7ee28f2488","x":22.26,"y":31.94},
+{"code":"FOOD14","g":"food","no":14,"name":"pontii","kana":"ぽんてぃ","item":"近日公開","day":"31","ig":"","igt":85.49,"booth":"S11","src":"img/shops/vm2027_FOOD14.jpg","x":34.57,"y":14.6},
 {"code":"FOOD09","g":"food","no":9,"name":"八ヶ岳いとし野ファーム","kana":"やつがたけいとしのふぁーむ","item":"焼き芋・サツマイモチップス","day":"30","ig":"yatugatake_itoshino","booth":"F8","img":"66674d48-d975-4aa8-be8e-f6ee06af98ee","x":20.46,"y":31.94},
 {"code":"WS01","g":"ws","no":1,"name":"ならいごと処LUANA","kana":"ならいごとどころるあな","item":"キーホルダーづくり体験・販売","day":"both","ig":"443_luana","igt":83.68,"booth":"S13","img":"9971ddda-2319-4874-9a4a-6957b24e39e8","x":21.01,"y":14.14},
 {"code":"WS02","g":"ws","no":2,"name":"TE to ME／yukomo","kana":"てとめ ゆこも","item":"似顔絵・イラスト・ワークショップ","day":"both","ig":"tetome_illust","ig2":"yukomo_illust","booth":"S4","img":"ddaee667-6eb8-47c9-8aa0-b7820f7ea5ee","x":32.3,"y":45.97},
