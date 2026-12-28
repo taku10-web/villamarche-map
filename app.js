@@ -187,7 +187,7 @@ function vHome() {
     '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
     '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
-    '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
+    '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
     '<a href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
     '<a href="#/booking" style="--navy:#A84A24"><span class="ic">¥</span><b>予約ブース</b><small>マルシェ限定・その場で見積もり</small></a>' +
     '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　当日、予約ブースで予約してご成約した方に、' + esc(VM.booking.deal.t) + '。' + esc(VM.booking.deal.d) + '。</p>' + infoHtml() + tip +
@@ -219,9 +219,9 @@ function galSheet(f) {
     '<div class="gnav"><button type="button" data-gp="' + esc((L[i - 1] || L[L.length - 1]).f) + '">‹ 前の写真</button><span>' + (i + 1) + ' / ' + L.length + '</span><button type="button" data-gp="' + esc((L[i + 1] || L[0]).f) + '">次の写真 ›</button></div></div>');
 }
 
-/* --- 披露宴タイプ診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
+/* --- ふたりの相性診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
 function vShindan() {
-  return header('ふたりの披露宴タイプ診断') + '<iframe class="sdf" src="shindan/index.html" title="ふたりの披露宴タイプ診断"></iframe>';
+  return header('ふたりの相性診断') + '<iframe class="sdf" src="shindan/index.html" title="ふたりの相性診断"></iframe>';
 }
 
 /* --- マップ --- */

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ふたりの披露宴タイプ診断</title>
-<meta name="claude:search" content="結婚式場ヴィラ・エステリオのマルシェ来場者向けの、スマホで答える披露宴タイプ診断です。ひとりでも、ふたりで交代でも答えられ、2択12問から4つの軸で16タイプを判定し、好きなもの3つと合わせて披露宴のアイデアを出、性格に合う披露宴の提案とふたりの相性を出します。家族のお祝いや宴会の提案例ページもあります。水色と紺の写真入りの画面で、性格診断・相性診断・ウェディング診断とも呼べます。">
+<title>ふたりの相性診断</title>
+<meta name="claude:search" content="結婚式場ヴィラ・エステリオのマルシェ来場者向けの、スマホで答えるふたりの相性診断です。ひとりでも、ふたりで交代でも答えられ、2択12問から4つの軸で16タイプを判定し、好きなもの3つと合わせて披露宴のアイデアを出、性格に合う披露宴の提案とふたりの相性を出します。家族のお祝いや宴会の提案例ページもあります。水色と紺の写真入りの画面で、性格診断・相性診断・ウェディング診断とも呼べます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -190,14 +190,13 @@ function render(){
 }
 function top(){
  app.innerHTML=`<div class="hero"><img src="hero.jpg" alt="ヴィラ・エステリオの入口とガーデン"></div>
- <div class="pad"><h1>ふたりの<br>披露宴タイプ診断</h1>
+ <div class="pad"><h1>ふたりの<br>相性診断</h1>
  <p class="kick en">VILLA Marché × VILLA ESTERIO</p>
- <p class="catch">ふたりの「好き」を、そのまま披露宴に。<br><span>ふたりの性格と「好き」から披露宴を考える。<wbr>それが、ヴィラ・エステリオの<wbr>いつもの式づくりです。</span></p>
- <p>性格の質問12問と、ふたりの好きなものから、16タイプの診断と、ふたりだけの披露宴のアイデアが出ます。2択なので2分ほどで終わります。</p>
+ <p class="catch">ふたりのこと、<wbr>もっとわかる。<br><span>2択の質問12問で、<wbr>16タイプの性格と、<wbr>ふたりの相性がわかります。<wbr>2分ほどで終わります。</span></p>
+ <p class="small">おまけに、ふたりの好きなものを叶えた披露宴の実例も、参考にご紹介します。</p>
  ${last()?`<button class="dark" id="last">前回の診断結果を見る</button>`:''}
- <button class="pri" data-m="2">${last()?'もう一度、':''}ふたりで答える(相性もわかる)</button>
- <button class="ghost" data-m="1">ひとりで答える</button>
- <p class="small">結果が出たら、お気軽にエステリオブースへお立ち寄りください。</p>
+ <button class="pri" data-m="2">${last()?'もう一度、':''}ふたりで答える(相性がわかる)</button>
+ <button class="ghost" data-m="1">ひとりで答える(タイプだけ)</button>
  <button class="dark" id="enk">ご家族のお祝い・ご宴会のご提案を見る</button></div>`;
  document.getElementById('enk').onclick=()=>{S.step='enkai';render()};
  const lb=document.getElementById('last');if(lb)lb.onclick=()=>{Object.assign(S,last());S.step='res';render()};
@@ -356,17 +355,17 @@ function ideas(st,name,col){
  const galRest=Object.keys(TAG).filter(f=>!galMain.includes(f)&&ls.some(l=>TAG[f].includes(l.id))).sort((a,b)=>fit4(b,k4)-fit4(a,k4));
  galRest.forEach(f=>why[f]=(ls.find(l=>TAG[f][0]===l.id)||ls.find(l=>TAG[f].includes(l.id))).id);
  const row=(h,f)=>`<p style="margin:0 0 4px"><b style="color:${col}">${h}</b></p><ul class="pon">${ls.map(l=>`<li><span class="fit">${f(l)}</span></li>`).join('')}</ul>`;
- return `<h2 style="margin-top:26px;word-break:keep-all">ふたりの「好き」で<wbr>つくる披露宴</h2>
- <p class="small" style="margin-top:-4px;word-break:keep-all">ヴィラ・エステリオでは、<wbr>決まった形にとらわれず、<wbr>ふたりの好きなものを<wbr>そのまま披露宴の形にできます。</p>
+ return `<h2 style="margin-top:26px;word-break:keep-all">参考に、<wbr>ふたりの「好き」を<wbr>叶えるなら</h2>
+ <p class="small" style="margin-top:-4px;word-break:keep-all">ヴィラ・エステリオは、<wbr>ふたりのわがままを<wbr>叶える式場。<wbr>好きなものを、<wbr>そのまま披露宴にできます。</p>
  <div class="res"><div class="top" style="background:${col}"><b class="fit">${ls.map(l=>l.rn||l.n).join(' × ')}</b><span style="word-break:keep-all">「${name}」<wbr>のふたりへの提案</span></div><div class="body">
   
   ${row('テーマ',l=>th==='A'?l.s[0]:l.s[1])}${row('料理',l=>l.s[2])}${row('演出',l=>sh==='W'?l.s[3]:l.s[4])}
   <p style="margin:0">${tone==='F'?'台本どおりより、その場の盛り上がりを大切にした1日に。':'最後は、ふたりの「好き」にちなんだ手紙やムービーで、じんわりと。'}</p></div></div>
- <div class="pgal" hidden><h3>ヴィラ・エステリオでの実例</h3><p class="small" style="margin:-4px 0 8px">ふたりの「好き」を形にしてきた披露宴の一部です。</p><div class="strip">${galMain.map(f=>fig(f,why[f])).join('')}</div>${galRest.length?`<button class="ghost galmore" data-rest="${galRest.map(f=>f+':'+why[f]).join(' ')}" style="margin-top:8px">すべての写真を見る(あと${galRest.length}枚)</button>`:''}</div>`;
+ <div class="pgal" hidden><h3>参考事例</h3><p class="small" style="margin:-4px 0 8px">ヴィラ・エステリオで、<wbr>ふたりの「好き」を<wbr>形にしてきた披露宴の一部です。</p><div class="strip">${galMain.map(f=>fig(f,why[f])).join('')}</div>${galRest.length?`<button class="ghost galmore" data-rest="${galRest.map(f=>f+':'+why[f]).join(' ')}" style="margin-top:8px">すべての写真を見る(あと${galRest.length}枚)</button>`:''}</div>`;
 }
 function cta(name){
- return `<div class="gift"><b>お気軽にエステリオブースへどうぞ</b><br>パンフレットをもらうだけでも大丈夫。「${name}」のふたりに合いそうな過去の披露宴の例を見たい、くわしく聞きたいという方には、スタッフがご案内します。<br><small>婚礼ご成約のおふたりに、ドレス2着目をプレゼント。</small></div>
- <a class="btn pri" href="${FAIR}" target="_blank" rel="noopener">見学・ブライダルフェアを予約</a>
+ return `<div class="gift">ほかの実例も見てみたくなったら、<wbr>会場内のエステリオブースへ。<wbr>パンフレットだけでも、<wbr>どうぞお気軽に。<br><small>婚礼ご成約のおふたりに、ドレス2着目をプレゼント。</small></div>
+ <a class="btn ghost" href="${FAIR}" target="_blank" rel="noopener">見学・ブライダルフェアを予約</a>
  <button class="ghost" data-enk="1">ご家族のお祝い・ご宴会のご提案も見る</button>`;
 }
 
@@ -391,7 +390,7 @@ function enkai(){
  ${E.map(e=>`<div class="res"><div class="top" style="background:${e.color}"><div class="en">${e.en}</div><b>${e.name}</b>${e.who}</div>
  <div class="body"><p>${e.idea}</p><ul>${e.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}
  <div class="gift"><b>マルシェ当日のご相談</b><br>気になるご宴会があれば、この画面をエステリオブースで見せてください。日程やお料理、ご予算をご案内します。</div>
- <button class="ghost" id="back">披露宴タイプ診断にもどる</button></div>`;
+ <button class="ghost" id="back">相性診断にもどる</button></div>`;
  document.getElementById('back').onclick=()=>{S.step='top';render()};
 }
 const TR={
