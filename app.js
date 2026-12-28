@@ -233,10 +233,15 @@ function vEsterio(sub) {
   var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
   if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
     D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
-  if (sub === 'photo') return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<section class="es-s"><p class="es-lead">' + esc(D.photo.lead) + '</p><h3>撮影できる場所</h3><div class="exg">' +
-    D.photo.spots.map(function (x) { return '<figure><img src="' + esc(x[0]) + '" alt="" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div><h3 style="margin-top:22px">ヴィラ・エステリオで撮るプラン</h3>' +
-    D.photo.plans.map(function (x) { return '<div class="pcard"><b>' + esc(x.t) + '</b><small>' + esc(x.p) + '</small><p>' + esc(x.d) + '</p></div>'; }).join('') +
-    '<p class="exn">' + esc(D.photo.pnote) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(D.photo.link) + '" target="_blank" rel="noopener">' + esc(D.photo.ltxt) + '</a></section>' + more + '</div>';
+  if (sub === 'photo') { var F = D.photo; return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<section class="es-s"><p class="es-lead">' + esc(F.lead) + '</p><div class="exg">' +
+    F.spots.map(function (x) { return '<figure><img src="' + esc(x[0]) + '" alt="" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div></section>' +
+    '<section class="es-s"><h3>どこで撮る?</h3>' + F.where.map(function (w, i) {
+      return '<details class="cat"' + (i ? '' : ' open') + '><summary><b>' + esc(w.t) + '</b><span>' + esc(w.c) + '</span></summary><p class="t">' + esc(w.d) + '</p><div class="plx">' +
+        w.plans.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><em>' + esc(x[1]) + '</em><p>' + esc(x[2]) + '</p></div>'; }).join('') + '</div></details>';
+    }).join('') + '<p class="tg2">ほかにも: ' + F.more.map(esc).join('・') + '</p></section>' +
+    '<section class="es-s"><h3>衣裳</h3><p class="es-lead">' + esc(F.costume) + '</p><h3>撮影の流れ</h3><ol class="flow">' +
+    F.flow.map(function (x) { return '<li><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</li>'; }).join('') + '</ol>' +
+    '<p class="exn">' + esc(F.pnote) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(F.link) + '" target="_blank" rel="noopener">' + esc(F.ltxt) + '</a></section>' + more + '</div>'; }
   if (sub === 'party') return header('宴会・お祝い', '#/esterio') + '<div class="es">' + top(K.party) + '<section class="es-s"><p class="es-lead">' + esc(D.party.lead) + '</p>' +
     D.party.list.map(function (x) { return '<div class="pcard"><b>' + esc(x.t) + '</b><small>' + esc(x.w) + '</small><p>' + esc(x.d) + '</p></div>'; }).join('') +
     '<p class="exn">' + esc(D.party.note) + '</p></section>' + more + '</div>';
@@ -767,7 +772,7 @@ function renderRes() {
     if (st.g === 'fav') h += '<p class="empty">お気に入りはまだありません。<br>お店のページの ♡ を押すと追加できます。</p>';
     else {
       var pl = q ? VM.places.map(function (p, i) { return [p, i]; }).filter(function (x, j, A) { return norm(x[0].name).indexOf(q) >= 0 && A.findIndex(function (y) { return y[0].name === x[0].name; }) === j; }) : [];
-      h += pl.length ? '<div class="pl">' + pl.map(function (x) { return '<a class="btn sub" href="#/map/@' + x[1] + '">' + esc(x[0].name) + 'をマップで見る</a>'; }).join('') + '</div>'
+      h += pl.length ? '<div class="plx">' + pl.map(function (x) { return '<a class="btn sub" href="#/map/@' + x[1] + '">' + esc(x[0].name) + 'をマップで見る</a>'; }).join('') + '</div>'
         : '<p class="empty">見つかりませんでした。<br>「お昼ごはん」「甘いもの」などのボタンからも探せます。</p>';
     }
   }
