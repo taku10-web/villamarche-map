@@ -94,7 +94,7 @@ window.VM = {
     {"kind":"chapel","name":"チャペル","label":"予約ブースはここ","x":47.7,"y":14,"img":"chapel-gate"},
     {"kind":"fc","name":"フードコート(披露宴会場)","label":"フードコート","x":12.8,"y":38.9,"img":"banquet-hall"},
     {"kind":"flea","name":"フリーマーケット会場(アリア組合会館)","x":72,"y":65,"go":"flea"},
-    {"kind":"baby","name":"授乳室(場所は確認中)","x":41.4,"y":23.2},
+    {"kind":"baby","name":"母子室","x":41.4,"y":23.2},
     {"kind":"smoke","name":"喫煙所","x":46,"y":4},
     {"kind":"parking","name":"メイン駐車場","note":"ご来場の方の無料駐車場です。","x":94.75,"y":81.37},
     {"kind":"parking","name":"第2駐車場","note":"ご来場の方の無料駐車場です。","x":39.6,"y":124.71},

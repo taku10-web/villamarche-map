@@ -8,7 +8,7 @@ var GO = { kc: 0, food: 1, shop: 2, ws: 3 };
 var DY = { both: '両日', '30': '30日(土)', '31': '31日(日)', tbd: '日程調整中' };
 /* 施設の印はアイコン＋文字で(本人 12/28「トイレとかのアイコンもわかりやすく」) */
 var SV = function (d) { return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
-var PI = { wc: SV('<circle cx="7" cy="4.5" r="1.8"/><path d="M5 9h4l1 6H8v6H6v-6H4z"/><circle cx="17" cy="4.5" r="1.8"/><path d="M15 9h4l1.5 7h-2v5h-3v-5h-2z"/>') + '<b>トイレ</b>', info: 'i', baby: SV('<circle cx="12" cy="6" r="3"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/>') + '<b>授乳室</b>', smoke: SV('<path d="M3 15h14v4H3zM19 15v4M21 15v4M18 11c0-2 2-2 2-4"/>') + '<b>喫煙所</b>', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場', parking: 'P' };
+var PI = { wc: SV('<circle cx="7" cy="4.5" r="1.8"/><path d="M5 9h4l1 6H8v6H6v-6H4z"/><circle cx="17" cy="4.5" r="1.8"/><path d="M15 9h4l1.5 7h-2v5h-3v-5h-2z"/>') + '<b>トイレ</b>', info: 'i', baby: SV('<circle cx="12" cy="6" r="3"/><path d="M6 21v-4a6 6 0 0 1 12 0v4"/>') + '<b>母子室</b>', smoke: SV('<path d="M3 15h14v4H3zM19 15v4M21 15v4M18 11c0-2 2-2 2-4"/>') + '<b>喫煙所</b>', gate: '入', tour: '見', hq: '本', flea: 'フリマ会場', parking: 'P' };
 var st = { day: 'all', g: 'all', q: '', pur: '' };
 var shops = VM.shops.slice().sort(function (a, b) { return (GO[a.g] - GO[b.g]) || ((a.no || 99) - (b.no || 99)); });
 var FAV = {};
