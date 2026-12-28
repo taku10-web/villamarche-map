@@ -233,10 +233,10 @@ function vEsterio(sub) {
   var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
   if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
     D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
-  if (sub === 'photo') { var F = D.photo; return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<section class="es-s"><p class="es-lead">' + esc(F.lead) + '</p><div class="exg">' +
-    F.spots.map(function (x) { return '<figure><img src="' + esc(x[0]) + '" alt="" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div></section>' +
+  if (sub === 'photo') { var F = D.photo; return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<div class="ph big">' + F.gal.map(function (f) { return '<img src="img/photo/' + esc(f) + '.jpg" alt="" loading="lazy">'; }).join('') + '</div><p class="exn gn">' + esc(F.galnote) + '</p>' +
+    '<section class="es-s"><p class="es-lead">' + esc(F.lead) + '</p></section>' +
     '<section class="es-s"><h3>どこで撮る?</h3>' + F.where.map(function (w, i) {
-      return '<details class="cat"' + (i ? '' : ' open') + '><summary><b>' + esc(w.t) + '</b><span>' + esc(w.c) + '</span></summary><p class="t">' + esc(w.d) + '</p><div class="plx">' +
+      return '<details class="cat"' + (i ? '' : ' open') + '><summary><b>' + esc(w.t) + '</b><span>' + esc(w.c) + '</span></summary><div class="ph">' + w.ph.map(function (f) { return '<img src="' + esc(f) + '" alt="" loading="lazy">'; }).join('') + '</div><p class="t">' + esc(w.d) + '</p><div class="plx">' +
         w.plans.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><em>' + esc(x[1]) + '</em><p>' + esc(x[2]) + '</p></div>'; }).join('') + '</div></details>';
     }).join('') + '<p class="tg2">ほかにも: ' + F.more.map(esc).join('・') + '</p></section>' +
     '<section class="es-s"><h3>衣裳</h3><p class="es-lead">' + esc(F.costume) + '</p><h3>撮影の流れ</h3><ol class="flow">' +
