@@ -161,20 +161,20 @@ function vBooking() {
     '<p class="lead"><b>Marché × 甲府花嫁フェス 会場</b>' + esc(B.lead) + '</p>' +
     '<figure class="bkph"><img src="img/spots/chapel-in.jpg" alt="自然光のチャペル" width="828" height="590"><figcaption>会場はチャペルの中です</figcaption></figure>' +
     '<section class="bkc"><div class="top">' + ill('calc') + '<h3>' + esc(B.title) + '</h3><p>' + esc(B.text) + '</p><p class="tags">' + B.tags.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' +
-    '<a class="btn" href="#/map/@' + VM.places.findIndex(function (p) { return p.kind === 'chapel'; }) + '">ブースの場所をマップで見る</a></div>' +
-    '<h4 class="band"><small>当日、かんたん見積もりをした方の</small>特典はこれ!</h4><ul>' + B.perks.map(function (x, i) {
+    '<a class="btn" href="#/map/@' + VM.places.findIndex(function (p) { return p.kind === 'chapel'; }) + '">会場の場所をマップで見る</a></div>' +
+    '<h4 class="band"><small>かんたん見積もりをした方に</small>お楽しみがいっぱい</h4><ul>' + B.perks.map(function (x, i) {
       return '<li>' + ill(x.img) + '<div><em>特典 ' + (i + 1) + '</em><b>' + esc(x.t) + '</b><p>' + esc(x.d) + '</p></div></li>';
     }).join('') + '</ul><p class="nt">' + B.notes.map(esc).join('<br>') + '</p>' +
-    '<h4 class="band deal"><small>当日ブースで予約して、ご成約した方の</small>特典はこれ!</h4><div class="deal2">' + ill('dress') + '<b>' + esc(B.deal.t) + '</b><p>' + esc(B.deal.d) + '</p></div></section>' +
+    '<p class="nt dl">当日お申し込みのうえご成約の方には、' + esc(B.deal.t) + '。' + esc(B.deal.d) + '。</p></section>' +
     '<div class="card"><h4>どんな見積もりができる?</h4><p>' + esc(B.about) + '</p></div>' +
-    '<p class="lead s">日程を決めて、ゆっくり見学したい方は</p><a class="btn sub" href="' + FAIR + '" target="_blank" rel="noopener">式場見学を予約する</a>' +
     // ここから下はHPの「あわせて楽しめます」と同じ並び(衣裳展示→フリマ→Instagram)
     '<h4 class="also">あわせて楽しめます</h4>' +
     VM.events.filter(function (e) { return !e.booking; }).map(function (e) {
       return '<div class="card">' + (e.badge ? '<span class="bdg">' + esc(e.badge) + '</span>' : '') + '<h4>' + esc(e.title) + '</h4><p>' + esc(e.text) + '</p>' + (e.place ? '<p class="meta">展示場所　' + esc(e.place) + '</p>' : '') + '</div>';
     }).join('') +
     '<div class="card"><span class="bdg new">NEW</span><h4>はじめてのフリーマーケット</h4><p>第5回の新しい試み。掘り出し物探しはもちろん、ご家族やお友達と一緒に出店もできます。</p><a class="btn sub" href="#/flea">フリマ会場の区画を見る</a></div>' +
-    '<p class="lead s">最新情報はInstagramで</p><a class="btn sub" href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a></div>';
+    '<p class="lead s">最新情報はInstagramで</p><a class="btn sub" href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a>' +
+    '<p class="fair">後日ゆっくり式場を見てみたい方は <a href="' + FAIR + '" target="_blank" rel="noopener">見学の日程を見る ›</a></p></div>';
 }
 /* ご来場の前に(駐車場・悪天候時・お支払い)。文言は data.js の event.info */
 function infoHtml() {
@@ -193,8 +193,7 @@ function vHome() {
     '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
-    '<a class="wide" href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
-    '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　当日、花嫁フェス会場で予約してご成約した方に、' + esc(VM.booking.deal.t) + '。' + esc(VM.booking.deal.d) + '。</p>' + infoHtml() + tip +
+    '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
 
