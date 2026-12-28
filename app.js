@@ -106,7 +106,7 @@ function chipBar(onMap) {
   // ジャンルボタンは2段にそろえて並べる(一覧: 4列×2段、マップ: 3列×2段。マップには「すべて」なし)
   var pr = function (k) { return k === 'wed' ? String(!!(onMap && st.wed)) : onMap ? 'false' : String(st.g === k); };
   var B = (onMap ? [] : [['all', 'すべて', '']]).concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k)]; }))
-    .concat([['flea', 'フリマ', '--g:#1A6A8E']]).concat(onMap ? [['wed', '結婚式モード', '--g:#7D6036']] : []).concat(onMap ? [] : [['fav', '♥お気に入り', '--g:#B83A56']]);
+    .concat([['flea', 'フリマ', '--g:#1A6A8E']]).concat(onMap ? [] : [['fav', '♥お気に入り', '--g:#B83A56']]);
   var cn = function (k) { return onMap && G[k] && k !== 'flea' ? '<small data-cn="' + k + '">' + shops.filter(function (s) { return s.g === k && okDay(s); }).length + '</small>' : ''; };
   return '<div class="chips g2' + (onMap ? ' c3 mc' : '') + '" id="chips">' + B.map(function (x) {
     return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + cn(x[0]) + '</button>';
@@ -847,7 +847,7 @@ function route() {
   switch (p[0]) {
     case 'map':
       var f = null;
-      st.wed = p[1] === 'wed'; st.favMap = p[1] === 'fav'; if (st.wed || st.favMap) p[1] = '';
+      st.wed = false; st.favMap = p[1] === 'fav'; if (p[1] === 'wed' || st.favMap) p[1] = ''; /* 結婚式モードは外した(本人 12/28)。コードとデータ(gallery.js・wedInfo)は残す */
       if (p[1] && p[1][0] === '@') f = { place: VM.places[+p[1].slice(1)] };
       else if (p[1]) f = byCode[decodeURIComponent(p[1]).toUpperCase()] || null;
       if (f && !f.place) { st.g = 'all'; if (!todayKey()) st.day = 'all'; else if (!okDay(f)) st.day = f.day; }
@@ -862,7 +862,7 @@ function route() {
     case 'places': html = vPlaces(); break;
     case 'fav': html = vFav(); break;
     case 'shindan': html = vShindan(); break;
-    case 'gallery': location.replace('#/map/wed'); return; /* トップのフォトギャラリーは廃止(本人 12/23、重いため) */
+    case 'gallery': location.replace('#/map'); return; /* トップのフォトギャラリーは廃止(本人 12/23、重いため) */
     default: html = vHome();
   }
   app.innerHTML = html;
