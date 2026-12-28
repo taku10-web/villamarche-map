@@ -91,7 +91,7 @@ window.VM = {
     {"kind":"wc","name":"トイレ(ホワイエ横)","x":4,"y":24,"img":"wc-1"},
     {"kind":"wc","name":"トイレ","x":33,"y":10,"img":"wc-2"},
     {"kind":"wc","name":"トイレ","x":69,"y":41,"img":"wc-3"},
-    {"kind":"chapel","name":"チャペル","label":"予約ブースはここ","x":55.5,"y":15,"img":"chapel-gate"},
+    {"kind":"chapel","name":"チャペル","label":"予約ブースはここ","x":55.5,"y":15,"img":"chapel-in"},
     {"kind":"fc","name":"フードコート(披露宴会場)","label":"フードコート","x":12.8,"y":38.9,"img":"banquet-hall"},
     {"kind":"flea","name":"フリーマーケット会場(アリア組合会館)","x":72,"y":65,"go":"flea"},
     {"kind":"baby","name":"母子室","x":41.4,"y":23.2,"img":"baby"},
