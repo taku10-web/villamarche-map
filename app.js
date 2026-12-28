@@ -234,7 +234,9 @@ function vEsterio(sub) {
   if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
     D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
   if (sub === 'photo') return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<section class="es-s"><p class="es-lead">' + esc(D.photo.lead) + '</p><h3>撮影できる場所</h3><div class="exg">' +
-    D.photo.spots.map(function (x) { return '<figure><img src="' + esc(x[0]) + '" alt="" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div></section>' + more + '</div>';
+    D.photo.spots.map(function (x) { return '<figure><img src="' + esc(x[0]) + '" alt="" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div><h3 style="margin-top:22px">ヴィラ・エステリオで撮るプラン</h3>' +
+    D.photo.plans.map(function (x) { return '<div class="pcard"><b>' + esc(x.t) + '</b><small>' + esc(x.p) + '</small><p>' + esc(x.d) + '</p></div>'; }).join('') +
+    '<p class="exn">' + esc(D.photo.pnote) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(D.photo.link) + '" target="_blank" rel="noopener">' + esc(D.photo.ltxt) + '</a></section>' + more + '</div>';
   if (sub === 'party') return header('宴会・お祝い', '#/esterio') + '<div class="es">' + top(K.party) + '<section class="es-s"><p class="es-lead">' + esc(D.party.lead) + '</p>' +
     D.party.list.map(function (x) { return '<div class="pcard"><b>' + esc(x.t) + '</b><small>' + esc(x.w) + '</small><p>' + esc(x.d) + '</p></div>'; }).join('') +
     '<p class="exn">' + esc(D.party.note) + '</p></section>' + more + '</div>';
