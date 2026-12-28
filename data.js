@@ -38,7 +38,7 @@ window.VM = {
 {"code":"KC05","g":"kc","no":5,"name":"肉処 千代","kana":"にくどころせんよ","item":"メンチカツ・バーガー・スープ ほか","day":"30","ig":"foodtruck_senyo_kuro","igt":84.24,"booth":"K13","img":"daf97651-34c2-4bfe-8d82-2de711ced759","x":79.26,"y":91.33},
 {"code":"KC06","g":"kc","no":6,"name":"チキン南蛮キラクニ","kana":"ちきんなんばんきらくに","item":"チキン南蛮・ドリンク","day":"both","ig":"kirakuniikou2024","ig2":"sumisakaba_kirakuni_kofu","booth":"K2","img":"767dec42-bf03-467f-9a45-5c2d32461f4b","x":44.81,"y":97.64},
 {"code":"KC07","g":"kc","no":7,"name":"LAMB's TRUCK","kana":"らむずとらっく","item":"ラム料理","day":"both","ig":"lambs_truck0723","igt":84.24,"booth":"K10","img":"aff74c94-ca21-42e0-82fb-b204d853cbc6","x":68.67,"y":109.58},
-{"code":"KC08","g":"food","no":13,"name":"いもっぺ","kana":"いもっぺ","item":"つぼ焼き芋","day":"31","ig":"_imoppe","booth":"F9","img":"f2c0a7bc-2ea8-42c3-b898-8080f8f78f05","x":21.73,"y":55.25},
+{"code":"KC08","g":"food","no":13,"name":"いもっぺ","kana":"いもっぺ","item":"つぼ焼き芋","day":"31","ig":"_imoppe","booth":"F9","img":"c8e11bfc-8f66-4a18-b085-34e50b70e184","x":21.73,"y":55.25},
 {"code":"KC09","g":"kc","no":9,"name":"甲州たこ焼き 道","kana":"こうしゅうたこやきみち","item":"たこ焼き","day":"both","ig":"koshu_takoyaki_michi","booth":"K5","img":"6dacbad2-b7df-4195-a7aa-ac9b7240b310","x":55.40,"y":98.40},
 {"code":"KC10","g":"kc","no":10,"name":"First step","kana":"ふぁーすとすてっぷ","item":"チュロス・揚げパン","day":"30","ig":"first_step70","booth":"K6","img":"e5873987-0d69-49e1-8de0-8dda8c9fb5cf","x":55.58,"y":107.22},
 {"code":"KC11","g":"kc","no":11,"name":"ほっこりキッチン","kana":"ほっこりきっちん","item":"わたがし","day":"both","ig":"hokkori_kitchen_yamanashi","booth":"K3","img":"5be7295d-bfcd-48fa-a60c-40fd77310224","x":44.77,"y":106.62},
@@ -70,6 +70,9 @@ window.VM = {
 {"code":"SHOP12","g":"shop","no":12,"name":"komorebi","kana":"こもれび","item":"天然石の一輪挿し・キーチャーム","day":"30","ig":"komo_re_bi","igt":83.68,"booth":"S15","img":"da343d60-fd98-4608-a0f4-0f00c9d97a00","x":14.85,"y":12.78},
 {"code":"SHOP13","g":"shop","no":13,"name":"*ane*","kana":"あね ane gaudeamus","item":"布小物・雑貨・ワークショップ","day":"31","ig":"eriko_ane","igt":85.49,"booth":"S12","img":"5a210bd7-94fe-4056-a16d-ac614e3f60c1","x":28.05,"y":14.98},
 {"code":"SHOP14","g":"shop","no":14,"name":"moerito＊","kana":"もえりと moerito","item":"タティングレースのアクセサリー","day":"31","ig":"moerito_","igt":79.24,"booth":"S1","img":"62eb1999-d212-41a5-a882-eec2566e7e73","x":40.59,"y":53.31},
+{"code":"SHOP15","g":"shop","no":15,"name":"TSUBU -ひとつぶ-","kana":"つぶ ひとつぶ tsubu 就労継続支援","item":"琥珀糖・菊芋ふりかけ・南蛮味噌・フェルト雑貨・レジン・切り絵雑貨・フェルトボールキーホルダー作りWS","day":"both","ig":"hitotsubu.katasumi_shien","igt":80.97,"booth":"S16","img":"304a4b19-53f4-46e8-b923-ae8d4a7ea5ba","x":46.08,"y":72.02},
+{"code":"SHOP16","g":"shop","no":16,"name":"森林マミィ","kana":"しんりんまみぃ もりばやしまみぃ","item":"ハデガチャ布小物・ビンテージボタンの布小物","day":"31","ig":"sinrin.mami","igt":77.85,"booth":"S17","img":"76680bac-4e64-4ace-a9ba-f1653862514c","x":52.08,"y":71.48},
+{"code":"SHOP17","g":"shop","no":17,"name":"lovelila＆Linoel","kana":"らぶりら りのえる lovelila linoel","item":"ハンドメイドアクセサリー・天然石","day":"31","ig":"lovelila___","igt":79.93,"booth":"S19","img":"dddf0f0a-0627-47a1-864b-788671226a87","x":52.3,"y":79.7},
 {"code":"FOOD12","g":"food","no":12,"name":"Chi-Agri","kana":"ちあぐり","item":"お弁当・お惣菜","day":"31","ig":"comorebibase_cafe","booth":"F8","img":"c10f1e70-83ee-412c-88c4-2f7ee28f2488","x":22.26,"y":31.94},
 {"code":"FOOD09","g":"food","no":9,"name":"八ヶ岳いとし野ファーム","kana":"やつがたけいとしのふぁーむ","item":"焼き芋・サツマイモチップス","day":"30","ig":"yatugatake_itoshino","booth":"F8","img":"66674d48-d975-4aa8-be8e-f6ee06af98ee","x":20.46,"y":31.94},
 {"code":"WS01","g":"ws","no":1,"name":"ならいごと処LUANA","kana":"ならいごとどころるあな","item":"キーホルダーづくり体験・販売","day":"both","ig":"443_luana","igt":83.68,"booth":"S13","img":"9971ddda-2319-4874-9a4a-6957b24e39e8","x":21.01,"y":14.14},
@@ -78,7 +81,7 @@ window.VM = {
 {"code":"WS04","g":"ws","no":4,"name":"オーサムキャンプ","kana":"おーさむきゃんぷ","item":"レーザー彫刻（名入れ木工）","day":"both","ig":"awesome_camp_inc","igt":83.68,"booth":"S7","img":"cba1af7d-e80f-4d13-bd0b-b0376aea46a8","x":28.62,"y":39.81},
 {"code":"WS05","g":"ws","no":5,"name":"orchidée","kana":"おるきで おーきっど orchidee らんこ","item":"ヘアアレンジ","day":"30","ig":"flr0n_","igt":86.18,"booth":"S11","img":"188f2e70-4c89-4e11-9fea-293b41cfb3a1","x":34.57,"y":14.6},
 {"code":"WS06","g":"ws","no":6,"name":"名取ありさ","kana":"なとりありさ れがーれ にがおえ","item":"似顔絵（iPadで制作）","day":"30","ig":"arisa.art13","igt":84.93,"booth":"F2","img":"08504dfd-0342-4e4d-9254-5fbc1d36a893","x":32.1,"y":62.7},
-{"code":"WS07","g":"ws","no":7,"name":"パルシステム山梨長野","kana":"ぱるしすてむやまなしながの","item":"無料試食(ドーナツ・スープ)","day":"30","ig":"","booth":"S20","img":"","x":60.92,"y":73.61}],
+{"code":"WS07","g":"ws","no":7,"name":"パルシステム山梨長野","kana":"ぱるしすてむやまなしながの palsystem","item":"ドーナツ・スープの無料試食","day":"30","ig":"","booth":"S20","img":"d40841e0-32b1-4393-a75d-fce4f1a79a2a","x":60.92,"y":73.61}],
   /* 施設(マップ上のアイコン)。kind: wc / info / baby / smoke / gate / tour / flea / hq / parking */
   // 景観写真(本人が場所を指定 12/23)。押すと写真が出る。photo:true はフォトスポット
   /* 景観写真(12/23 本人の指示でマップからは外した。写真は img/spots に残してある) */
