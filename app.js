@@ -158,17 +158,18 @@ var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_page
 function vBooking() {
   var B = VM.booking, ill = function (f) { return '<img src="img/illust/' + f + '.webp" alt="" width="376" height="376">'; };
   return header('花嫁フェス会場') + '<div class="bk2">' +
-    '<p class="lead"><b>Marché × 甲府花嫁フェス 会場</b>' + esc(B.lead) + '</p>' +
+    '<p class="lead"><small class="ey">Marché × 甲府花嫁フェス</small><b>2日間だけ、チャペルが花嫁フェスに</b></p>' +
+    '<p class="intro">マルシェの2日間、チャペルで「甲府花嫁フェス」を同時開催します。結婚式の費用がその場でわかる「かんたん見積もり」をした方に、<b>当日限定の特典を4つ</b>ご用意しました。入場も見積もりも無料、事前予約もいりません。お買い物の途中に、ふらっとのぞいてみてください。</p>' +
     '<figure class="bkph"><img src="img/spots/chapel-in.jpg" alt="自然光のチャペル" width="828" height="590"><figcaption>会場はチャペルの中です</figcaption></figure>' +
     '<section class="bkc"><div class="top">' + ill('calc') + '<h3>' + esc(B.title) + '</h3><p>' + esc(B.text) + '</p><p class="tags">' + B.tags.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' +
     '<a class="btn" href="#/map/@' + VM.places.findIndex(function (p) { return p.kind === 'chapel'; }) + '">会場の場所をマップで見る</a></div>' +
-    '<h4 class="band"><small>かんたん見積もりをした方に</small>お楽しみがいっぱい</h4><ul>' + B.perks.map(function (x, i) {
+    '<h4 class="band"><small>かんたん見積もりをした方に</small>当日限定の特典</h4><ul>' + B.perks.map(function (x, i) {
       return '<li>' + ill(x.img) + '<div><em>特典 ' + (i + 1) + '</em><b>' + esc(x.t) + '</b><p>' + esc(x.d) + '</p></div></li>';
     }).join('') + '</ul><p class="nt">' + B.notes.map(esc).join('<br>') + '</p>' +
     '<p class="nt dl">当日お申し込みのうえご成約の方には、' + esc(B.deal.t) + '。' + esc(B.deal.d) + '。</p></section>' +
     '<div class="card"><h4>どんな見積もりができる?</h4><p>' + esc(B.about) + '</p></div>' +
     // ここから下はHPの「あわせて楽しめます」と同じ並び(衣裳展示→フリマ→Instagram)
-    '<h4 class="also">あわせて楽しめます</h4>' +
+    '<h4 class="also">あわせて楽しめます</h4><p class="lead s" style="margin-top:4px">衣裳展示は、見るだけでも大歓迎です。</p>' +
     VM.events.filter(function (e) { return !e.booking; }).map(function (e) {
       return '<div class="card">' + (e.badge ? '<span class="bdg">' + esc(e.badge) + '</span>' : '') + '<h4>' + esc(e.title) + '</h4><p>' + esc(e.text) + '</p>' + (e.place ? '<p class="meta">展示場所　' + esc(e.place) + '</p>' : '') + '</div>';
     }).join('') +
@@ -193,7 +194,7 @@ function vHome() {
     '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
-    '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><b>甲府花嫁フェス</b><small>チャペルで抽選会など</small></a>' +
+    '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></a>' +
     '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
