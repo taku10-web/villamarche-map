@@ -1,0 +1,79 @@
+/* 予約ブース 2026-12-28 */
+.vm-bk{border:2px solid var(--c);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(31,46,58,.08)}
+.vm-bk .hd{background:linear-gradient(135deg,#F2F8FB,#DCEBF3);padding:22px 16px 20px;text-align:center}
+.vm-bk .hd .il{width:128px;margin:0 auto 2px;mix-blend-mode:multiply;display:block;height:auto}
+.vm-bk .hd h3{font-size:20px;margin:0 0 6px}
+.vm-bk .hd p{font-size:14px;margin:0 0 12px}
+.vm-bk .ch{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:0;padding:0}
+.vm-bk .ch li{background:#fff;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.vm-bk .gt{background:var(--navy);color:#fff;text-align:center;padding:14px 12px;font-weight:700;font-size:16px;line-height:1.6}
+.vm-bk .gt small{display:block;font-size:12.5px;font-weight:500;color:#A9D2E8}
+.vm-bk .g{list-style:none;margin:0;padding:6px 16px 4px}
+.vm-bk .g li{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.vm-bk .g li:last-child{border-bottom:0}
+.vm-bk .g .il{width:84px;margin:0;display:block;height:auto}
+.vm-bk .g b{display:block;font-size:16px;line-height:1.5;color:var(--navy)}
+.vm-bk .g span{display:block;font-size:13px;line-height:1.65}
+.vm-bk .g i{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:1px 8px;margin-bottom:3px;letter-spacing:.06em}
+.vm-bk .sm{font-size:12px;line-height:1.7;color:#5c6b76;margin:0;padding:0 18px 16px}
+.vm-bk .gt2{background:#A65D6C}
+.vm-bk .gt2 small{color:#FBE3E7}
+.vm-bk .sy{padding:14px 16px 22px;text-align:center;font-size:13px;line-height:1.7}
+.vm-bk .sy .il{width:132px;margin:0 auto 4px;display:block;height:auto}
+.vm-bk .sy b{display:block;font-size:19px;line-height:1.6;color:var(--navy)}
+.vm-sub{font-size:15px;font-weight:700;color:var(--navy);text-align:center;margin:0 0 14px;letter-spacing:.08em}
+</style>
+<div class="vm">
+  <nav class="vm-nav"><a href="https://viilamarche-esterio.hp.peraichi.com/top">トップ</a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo">出店者</a><a class="on" href="https://viilamarche-esterio.hp.peraichi.com/event">予約ブース</a><a href="https://viilamarche-esterio.hp.peraichi.com/top#vm-furima">フリマ募集</a><a href="https://viilamarche-esterio.hp.peraichi.com/top#vm-access">アクセス</a></nav>
+  <div class="vm-head" style="background-image:url(https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a4d70533-8798-4c14-a77b-c44f8e5e0727/villa_chapel_2027.jpg)">
+    <p class="vm-en">VILLA Marché 2027</p>
+    <h1>Only at Marché</h1>
+    <p class="jp">マルシェ限定 予約ブース</p>
+    <p class="date">2027.1.30 SAT – 31 SUN</p>
+  </div>
+  <div class="vm-sec">
+    <div class="vm-wrap">
+      <p class="vm-lead">お買い物のついでに、<br>おふたりの結婚式の費用がわかります。</p>
+      <div class="vm-bk" id="hanayome">
+<div class="hd"><img class="il" src="@@vm_calc@@" alt="" loading="lazy" width="376" height="376"><h3>結婚式のかんたん見積もり</h3><p>「結婚式って、いくらかかるの？」を、<br>その場で見積もります。</p>
+<ul class="ch"><li>無料</li><li>事前予約なしでOK</li><li>両日 10:00〜16:00</li><li>チャペル特設カウンター</li></ul></div>
+<div class="gt"><small>当日、かんたん見積もりをした方の</small>特典はこれ！</div>
+<ul class="g">
+<li><img class="il" src="@@vm_lottery@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 1</i><b>お楽しみ抽選会</b><span>特賞はディズニーペアチケット</span></div></li>
+<li><img class="il" src="@@vm_swatch@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 2</i><b>パーソナルカラー診断</b><span>プロが無料で診断します</span></div></li>
+<li><img class="il" src="@@vm_dressticket@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 3</i><b>ドレス試着チケット</b><span>気になるドレスを後日ゆっくり試着</span></div></li>
+<li><img class="il" src="@@vm_camera@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 4</i><b>エンゲージフォトチケット</b><span>おふたりの写真を後日撮影</span></div></li>
+</ul>
+<p class="sm">※試着・撮影は後日です。ご予約のうえご利用ください。<br>※特典の内容は変わる場合があります。</p>
+<div class="gt gt2"><small>当日ブースで予約して、ご成約した方の</small>特典はこれ！</div>
+<div class="sy"><img class="il" src="@@vm_dress@@" alt="" loading="lazy" width="376" height="376"><b>ドレス2着目をプレゼント</b>くわしくは予約ブースでご案内します</div>
+</div>
+      <div class="vm-hf" style="margin:24px 0 36px"><div class="in">
+          <div class="main"><h3>どんな見積もりができる？</h3><p>結婚式・フォトウエディングの費用を、人数や衣裳、写真だけのプランなど、気になるところを変えながら比べられます。カップル・入籍したご夫婦、どなたでも歓迎です。「まだ何も決まっていない」段階でも大丈夫です。</p></div>
+          <p class="alt" style="margin-top:0">日程を決めて、ゆっくり見学したい方は<br><a href="https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs" target="_blank" rel="noopener">式場見学を予約する</a></p>
+      </div></div>
+      <p class="vm-sub">あわせて楽しめます</p>
+      <div class="vm-ev">
+        <div class="vm-evc">
+          <div class="in">
+            <span class="tag navy">見るだけOK</span>
+            <h3>衣裳展示</h3>
+            <p>ウエディングドレス・七五三・和装の衣裳と、実際の撮影写真パネルを展示します。結婚式や記念撮影のイメージづくりに、気軽にのぞいてみてください。</p>
+            <p style="margin:10px 0 0;font-size:14px;color:#5c6b76"><b style="color:#1F2E3A">展示場所</b>　チャペル・エステリオブース</p>
+          </div>
+        </div>
+        <div class="vm-evc">
+          <img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/67b60053ccdb8/original.jpg" alt="VILLA ESTERIOのガーデン">
+          <div class="in">
+            <span class="tag">NEW</span>
+            <h3>はじめてのフリーマーケット</h3>
+            <p>第5回の新しい試み。掘り出し物探しはもちろん、ご家族やお友達と一緒に出店もできます。</p>
+            <a class="more" href="https://viilamarche-esterio.hp.peraichi.com/top#vm-furima">フリマの出店者を募集中</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="vm-ig">
+    <p class="vm-en">Follow us</p>
+    <h2>最新情報は<br>Instagramで</h2>

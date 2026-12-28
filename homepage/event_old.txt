@@ -1,0 +1,72 @@
+.vm-sub{font-size:15px;font-weight:700;color:var(--navy);text-align:center;margin:0 0 14px;letter-spacing:.08em}
+</style>
+<div class="vm">
+  <nav class="vm-nav"><a href="https://viilamarche-esterio.hp.peraichi.com/top">トップ</a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo">出店者</a><a class="on" href="https://viilamarche-esterio.hp.peraichi.com/event">イベント</a><a href="https://viilamarche-esterio.hp.peraichi.com/top#vm-furima">フリマ募集</a><a href="https://viilamarche-esterio.hp.peraichi.com/top#vm-access">アクセス</a></nav>
+  <div class="vm-head" style="background-image:url(https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a4d70533-8798-4c14-a77b-c44f8e5e0727/villa_chapel_2027.jpg)">
+    <p class="vm-en">VILLA Marché 2027</p>
+    <h1>Events</h1>
+    <p class="jp">館内イベント</p>
+    <p class="date">2027.1.30 SAT – 31 SUN</p>
+  </div>
+  <div class="vm-sec">
+    <div class="vm-wrap">
+      <p class="vm-lead">お買い物のあとは、結婚式場ならではの<br>過ごし方を楽しんでください。<br>イベントは決まりしだい追加します。</p>
+      <div class="vm-hf" id="hanayome">
+        <div class="top">
+          <p class="k">結婚式に興味があるおふたりへ</p>
+          <h2>甲府花嫁フェス<br>in ヴィラマルシェ</h2>
+          <p class="cp">「結婚式って、いくらかかるの？」を、<br>その場で。</p>
+          <p class="info">1月30日（土）・31日（日）10:00〜16:00<br>チャペル特設カウンター｜参加無料・予約不要<br>カップル・入籍したご夫婦、<span style="display:inline-block">どなたでも歓迎です。</span></p>
+        </div>
+        <div class="in">
+          <div class="main">
+            <h3>結婚式・フォトウエディングの<span style="display:inline-block">見積もり</span></h3>
+            <p>結婚式・フォトウエディングの費用を、ご希望に合わせてその場で見積もります。人数や衣裳、写真だけのプランなど、気になるところを変えながら比べられます。<span style="display:inline-block">「まだ何も決まっていない」段階でも大丈夫です。</span></p>
+          </div>
+          <div class="gift">
+            <h3>見積もり体験をしたおふたりへ</h3>
+            <ul>
+              <li>お楽しみ抽選会に参加できます（特賞：ディズニーペアチケット）</li>
+              <li>プロによるパーソナルカラー診断（無料）</li>
+              <li>ドレス試着チケット＆エンゲージフォトチケットをプレゼント<br><span style="font-size:12.5px;color:#5c6b76">※試着・撮影は後日です。ご予約のうえご利用ください。</span></li>
+            </ul>
+            <p class="sm">※プレゼントの内容は変わる場合があります。</p>
+          </div>
+          <p class="seiyaku"><b style="color:#1F2E3A">ご成約特典</b><br>婚礼ご成約のおふたりに、ドレス2着目をプレゼント。くわしくは当日、エステリオブースでご案内します。</p>
+          <p class="alt">まずは式場を見てみたい方は<br><a href="https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs" target="_blank" rel="noopener">式場を見学する</a><span style="display:block;margin-top:8px;font-size:12px;color:#5c6b76">日程を決めて見たい方の予約ページです。<span style="display:inline-block">当日の見学は予約不要です。</span></span></p>
+        </div>
+      </div>
+      <p class="vm-sub">ほかの楽しみ方</p>
+      <div class="vm-ev">
+        <div class="vm-evc">
+          <img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a4d70533-8798-4c14-a77b-c44f8e5e0727/villa_chapel_2027.jpg" alt="VILLA ESTERIOのチャペル">
+          <div class="in">
+            <span class="tag navy">予約不要</span>
+            <h3>チャペル・館内の見学</h3>
+            <p>ふだんは結婚式でしか入れないチャペルや館内を、自由にご覧いただけます。式場の見学・ご相談窓口もご用意しています。</p>
+            
+          </div>
+        </div>
+        <div class="vm-evc">
+          <div class="in">
+            <span class="tag navy">見るだけOK</span>
+            <h3>衣裳展示</h3>
+            <p>ウエディングドレス・七五三・和装の衣裳と、実際の撮影写真パネルを展示します。結婚式や記念撮影のイメージづくりに、気軽にのぞいてみてください。</p>
+            <p style="margin:10px 0 0;font-size:14px;color:#5c6b76"><b style="color:#1F2E3A">展示場所</b>　チャペル・エステリオブース</p>
+          </div>
+        </div>
+        <div class="vm-evc">
+          <img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/67b60053ccdb8/original.jpg" alt="VILLA ESTERIOのガーデン">
+          <div class="in">
+            <span class="tag">NEW</span>
+            <h3>はじめてのフリーマーケット</h3>
+            <p>第5回の新しい試み。掘り出し物探しはもちろん、ご家族やお友達と一緒に出店もできます。</p>
+            <a class="more" href="https://viilamarche-esterio.hp.peraichi.com/top#vm-furima">フリマの出店者を募集中</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="vm-ig">
+    <p class="vm-en">Follow us</p>
+    <h2>イベントの最新情報は<br>Instagramで</h2>

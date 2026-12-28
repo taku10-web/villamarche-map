@@ -1,0 +1,14 @@
+  <nav class="vm-nav"><a href="https://viilamarche-esterio.hp.peraichi.com/top">トップ</a><a class="on" href="https://viilamarche-esterio.hp.peraichi.com/shopinfo">出店者</a><a href="https://viilamarche-esterio.hp.peraichi.com/event">予約ブース</a><a href="https://viilamarche-esterio.hp.peraichi.com/top#vm-furima">フリマ募集</a><a href="https://viilamarche-esterio.hp.peraichi.com/top#vm-access">アクセス</a></nav>
+  <div class="vm-head" style="background-image:url(https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/67b60053ccdb8/original.jpg)">
+    <p class="vm-en">VILLA Marché 2027</p>
+    <h1>Shops</h1>
+    <p class="jp">出店者一覧</p>
+    <p class="date">2027.1.30 SAT – 31 SUN</p>
+  </div>
+  <div class="vm-bar">
+    <div class="vm-chips" id="vm-chips" style="display:none"></div>
+    <div class="vm-days" id="vm-days"><button type="button" data-d="all" aria-pressed="true">両日とも見る</button><button type="button" data-d="30" aria-pressed="false">30日(土)</button><button type="button" data-d="31" aria-pressed="false">31日(日)</button></div>
+  </div>
+  <div id="vm-cats"></div>
+  <div class="vm-kl" style="padding-top:28px"><div class="vm-kl-t"><b>店名で見る</b><span id="vm-kc">ジャンル順</span></div><p class="vm-tip" style="margin:0 22px 10px;text-align:left">ジャンルをタップすると店名が開きます。店名をタップすると上の紹介ページへ移動します。</p><div class="vm-kl-list" id="vm-kl"></div></div>
+  <div class="vm-wrap" style="padding-bottom:48px"><a class="vm-btn sub" href="https://viilamarche-esterio.hp.peraichi.com/event">予約ブースと特典を見る</a></div>
