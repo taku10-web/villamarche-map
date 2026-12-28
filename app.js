@@ -284,17 +284,23 @@ function setWed(on) {
   st.wed = on; var c = document.getElementById('mapc'); if (c) c.classList.toggle('wed', on); dayFloor();
   var dd = document.getElementById('days'); if (dd && c) dd.style.display = on ? 'none' : ''; // 結婚式モードでは日付の切り替えを出さない
   var b = document.querySelector('#chips [data-g="wed"]'); if (b) b.setAttribute('aria-pressed', on);
-  closeSheet(); if (on && mapInit.full) mapInit.full();
+  closeSheet(); if (on && mapInit.area) mapInit.area('wed');
 }
 /* トイレの印を大きくして、会場全体の中で見せる */
 function setWc(on) {
   var c = document.getElementById('mapc'), b = document.getElementById('wcb'); if (!c || !b) return;
   c.classList.toggle('wcon', on); b.setAttribute('aria-pressed', on);
 }
-function wedSheet(i, k) {
-  var w = WED[i], L = GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0; }); k = k || 0; var p = L[k]; if (!p) return;
-  openSheet('<div class="gsh"><h3 style="margin:2px 40px 8px 0;font-size:17px;color:var(--navy)">' + esc(w.loc) + 'での結婚式</h3><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
-    '<div class="gnav"><button type="button" data-wedp="' + i + ':' + ((k - 1 + L.length) % L.length) + '">‹ 前の写真</button><span>' + (k + 1) + ' / ' + L.length + '</span><button type="button" data-wedp="' + i + ':' + ((k + 1) % L.length) + '">次の写真 ›</button></div></div>');
+/* 結婚式モードの場所のシート(本人 12/28): 宣材写真→場所の説明→本人が選んだ写真を縦にスクロール。宣材写真と説明は data.js の VM.wedInfo */
+function wedSheet(i) {
+  var w = WED[i], inf = (VM.wedInfo || {})[w.loc] || {}, dir = GAL.dir == null ? 'shindan/photos/' : GAL.dir;
+  var L = GAL.photos.filter(function (p) { return p.l.indexOf(w.loc) >= 0 && p.f !== inf.hero; });
+  var hero = inf.hero || (L[0] && L[0].f);
+  openSheet('<div class="wsh">' + (hero ? '<img class="wh" src="' + esc(dir + hero) + '.jpg" alt="' + esc(w.loc) + '" width="900" height="508">' : '') +
+    '<h3>' + esc(w.loc) + '</h3>' + (inf.text ? '<p class="wt">' + esc(inf.text) + '</p>' : '') +
+    (L.length ? '<p class="wl">実際の結婚式から ' + L.length + '枚</p>' + L.map(function (p) {
+      return '<figure><img src="' + esc(dir + p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508" loading="lazy">' + (p.c ? '<figcaption>' + esc(p.c) + '</figcaption>' : '') + '</figure>';
+    }).join('') : '') + '</div>');
 }
 /* KCZ はキッチンカーの全部のエリアを囲む範囲 */
 var KCZ = VM.kcAreas.reduce(function (z, a) { return { x0: Math.min(z.x0, a.x), y0: Math.min(z.y0, a.y), x1: Math.max(z.x1, a.x + a.w), y1: Math.max(z.y1, a.y + a.h) }; }, { x0: 1e9, y0: 1e9, x1: 0, y1: 0 });
@@ -508,6 +514,7 @@ function mapInit(focus) {
       var s = Math.max(fit, Math.min(smax || 0.9, W / (x1 - x0), (H - TOP) / (y1 - y0)));
       mp.s = s; mp.tx = W / 2 - (x0 + x1) / 2 * s; mp.ty = TOP + (H - TOP) / 2 - (y0 + y1) / 2 * s; apply(true);
     }
+    if (k === 'wed') { fitBox(90, 60, 1310, 690, 0.9); return; } /* 結婚式の5か所が最大限映る範囲。バージンロードより右は入れない(本人 12/28) */
     if (k === 'kc') { fitBox(KCZ.x0 - 40, KCZ.y0 - 40, KCZ.x1 + 40, KCZ.y1 + 40, 0.8); hitKc(); }
     else if (k === 'flea') {
       var fi = -1; VM.places.forEach(function (p, i) { if (p.go === 'flea') fi = i; });
@@ -539,6 +546,7 @@ function mapInit(focus) {
     if (isK) hitKc(); else if (el) { el.classList.remove('dim'); void el.offsetWidth; el.classList.add('hit'); }
   }
   if (focus) msFocus(focus);
+  else if (st.wed) mapInit.area('wed');
   else if (st.favMap) { var fs = shops.filter(function (s) { return okDay(s) && isFav(s); }); if (fs.length && fs.every(function (s) { return s.g === 'kc'; })) mapInit.area('kc'); } // キッチンカーだけなら、そちら側を映す
 }
 /* マップの上の検索欄: 店名・読み・販売物・ジャンル・ブース番号で探して、押すとその場所へ移動 */
@@ -569,7 +577,6 @@ var sheet = document.getElementById('sheet'), sc = document.getElementById('sc')
 var shbg = document.getElementById('shbg');
 sc.addEventListener('click', function (e) {
   var b = e.target.closest('[data-kcs]'); if (b) { shopSheet(byCode[b.dataset.kcs.toUpperCase()], b.dataset.from || 'kc'); return; }
-  if ((b = e.target.closest('[data-wedp]'))) { var q = b.dataset.wedp.split(':'); wedSheet(+q[0], +q[1]); return; }
   if ((b = e.target.closest('[data-gp]'))) { galSheet(b.dataset.gp); return; }
   if ((b = e.target.closest('[data-goto]'))) { closeSheet(); if (mapInit.focus) mapInit.focus(byCode[b.dataset.goto.toUpperCase()]); return; }
   if ((b = e.target.closest('[data-kcback]'))) { var f = b.dataset.kcback; if (f.indexOf('b:') === 0) boothSheet(f.slice(2)); else if (f.indexOf('g:') === 0) gSheet(f.slice(2)); else kcSheet(); }
