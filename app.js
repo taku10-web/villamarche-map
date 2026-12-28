@@ -194,6 +194,7 @@ function vHome() {
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></a>' +
+    '<a class="wide" href="#/esterio"><span class="ic">✦</span><b>ヴィラ・エステリオのこと</b><small>ふたりの物語を、結婚式のテーマに</small></a>' +
     '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
@@ -221,6 +222,28 @@ function galSheet(f) {
   openSheet('<div class="gsh"><img src="' + (GAL.dir == null ? 'shindan/photos/' : GAL.dir) + esc(p.f) + '.jpg" alt="' + esc(p.c) + '" width="900" height="508"><p class="gcap">' + esc(p.c) + '</p>' +
     '<p class="gtags">' + p.l.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</p>' +
     '<div class="gnav"><button type="button" data-gp="' + esc((L[i - 1] || L[L.length - 1]).f) + '">‹ 前の写真</button><span>' + (i + 1) + ' / ' + L.length + '</span><button type="button" data-gp="' + esc((L[i + 1] || L[0]).f) + '">次の写真 ›</button></div></div>');
+}
+
+/* --- ヴィラ・エステリオのこと(テーマ挙式。中身は data.js の esterio。予約・見学の導線は入れない、本人 12/28) --- */
+function vEsterio() {
+  var D = VM.esterio, P = 'shindan/photos/', br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
+  var img = function (f, w) { return '<img src="' + P + esc(f) + '.jpg" alt="" width="900" height="508" loading="lazy" decoding="async">'; };
+  return header('ヴィラ・エステリオのこと') + '<div class="es">' +
+    '<section class="eh"><small>' + esc(D.hero.ey) + '</small><h3>' + br(D.hero.t) + '</h3><p>' + br(D.hero.d) + '</p></section>' +
+    '<section class="es-s"><h3>テーマ挙式のつくり方</h3><p class="sub">ふたりのことを聞くところから、はじまります。</p><ol class="flow">' +
+    D.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol>' +
+    '<div class="ex"><p class="exh">たとえば</p><div class="exr"><span>出会い</span><p>' + esc(D.ex.meet) + '</p></div><div class="exr th"><span>テーマ</span><p>' + esc(D.ex.theme) + '</p></div><div class="exg">' +
+    D.ex.ph.map(function (x) { return '<figure>' + img(x[0]) + '<figcaption>' + esc(x[1]) + '<br>' + esc(x[2]) + '</figcaption></figure>'; }).join('') +
+    '</div><p class="exn">' + esc(D.ex.note) + '</p></div></section>' +
+    '<section class="es-s"><h3>「好き」から生まれたテーマ</h3><p class="sub">タップすると、ここで本当にあった結婚式の写真が開きます。</p>' +
+    D.cats.map(function (c, i) {
+      return '<details class="cat"' + (i ? '' : ' open') + '><summary><b>' + esc(c.t) + '</b><span>' + esc(c.c) + '</span></summary><div class="ph">' + c.ph.map(function (f) { return img(f); }).join('') +
+        '</div><p class="t">' + esc(c.d) + '</p><p class="tg">' + c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</p></details>';
+    }).join('') + '<p class="note">ここにない「好き」も、テーマになります。</p></section>' +
+    '<section class="es-s"><h3>テーマ挙式ができる理由</h3><div class="why">' + D.why.map(function (x) { return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join('') + '</div></section>' +
+    /* よくある質問は本人「いらない」で外した(12/28、data.js の faq は残置) */
+    '<div class="esend"><b>ふたりの物語を、聞かせてください。</b><br>今日のチャペル(花嫁フェス会場)でも、<br>気軽に話しかけてください。</div>' +
+    '<a class="btn sub" href="#/shindan">ふたりの相性診断をしてみる</a></div>';
 }
 
 /* --- ふたりの相性診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
@@ -862,6 +885,7 @@ function route() {
     case 'places': html = vPlaces(); break;
     case 'fav': html = vFav(); break;
     case 'shindan': html = vShindan(); break;
+    case 'esterio': html = vEsterio(); break;
     case 'gallery': location.replace('#/map'); return; /* トップのフォトギャラリーは廃止(本人 12/23、重いため) */
     default: html = vHome();
   }
