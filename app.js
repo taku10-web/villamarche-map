@@ -308,7 +308,7 @@ function vMap() {
     return '<button type="button" class="pin spot" data-sp="' + i + '" style="left:' + (p.x / 100 * MW) + 'px;top:' + (p.y / 100 * MH) + 'px" aria-label="' + esc(p.name) + 'の写真"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>';
   }).join('');
   // キッチンカーは、全体表示のときだけエリアのボタンでまとめ、押すとお店の一覧を出す(店の数は mapFilter で日ごとに入れる)。拡大すると1台ごとの場所と店名が出る
-  pins += VM.kcAreas.map(function (a) { return '<button type="button" class="kca" style="left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px;height:' + a.h + 'px"><b>キッチンカー</b><small></small></button>'; }).join('');
+  /* キッチンカーもほかのお店と同じピンにした(本人 12/28。会場図のオレンジの大枠は駐車場)。kcAreas はエリアへ移動する範囲(KCZ)にだけ使う */
   // 結婚式モード: 場所ごとの写真アイコン(ふだんは隠す)
   pins += (window.GAL ? GAL.places : []).map(function (q) { return '<span class="wlab" style="left:' + q.x + 'px;top:' + q.y + 'px">' + esc(q.n) + '</span>'; }).join('');
   pins += WED.map(function (w, i) {
@@ -571,8 +571,7 @@ function mapInit(focus) {
       mp.s = s; mp.tx = W / 2 - (x0 + x1) / 2 * s; mp.ty = TOP + (H - TOP) / 2 - (y0 + y1) / 2 * s; apply(true);
     }
     if (k === 'wed') { fitBox(40, 90, 1250, 940, 0.9); return; } /* 結婚式の5か所が最大限映る範囲。バージンロードより右は入れない(本人 12/28) */
-    if (k === 'kc') { fitBox(KCZ.x0 - 40, KCZ.y0 - 40, KCZ.x1 + 40, KCZ.y1 + 40, 0.8); hitKc(); }
-    else if (k === 'flea') {
+    if (k === 'flea') {
       var fi = -1; VM.places.forEach(function (p, i) { if (p.go === 'flea') fi = i; });
       if (fi >= 0) { var fp = VM.places[fi]; center(fp.x / 100 * MW, fp.y / 100 * MH, 0.75); r = c.querySelector('[data-p="' + fi + '"]'); }
     } else if (k === 'all') { fitBox(A.x0, A.y0, A.x1, A.y1, 0.8); }
