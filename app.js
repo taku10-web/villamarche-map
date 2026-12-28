@@ -168,12 +168,11 @@ function vBooking() {
     }).join('') + '</ul><p class="nt">' + B.notes.map(esc).join('<br>') + '</p>' +
     '<p class="nt dl">当日お申し込みのうえご成約の方には、' + esc(B.deal.t) + '。' + esc(B.deal.d) + '。</p></section>' +
     '<div class="card"><h4>どんな見積もりができる?</h4><p>' + esc(B.about) + '</p></div>' +
-    // ここから下はHPの「あわせて楽しめます」と同じ並び(衣裳展示→フリマ→Instagram)
+    // ここから下は「あわせて楽しめます」(衣裳展示→Instagram)。フリマは花嫁フェスの一部ではないので載せない(本人 12/28)
     '<h4 class="also">あわせて楽しめます</h4><p class="lead s" style="margin-top:4px">衣裳展示は、見るだけでも大歓迎です。</p>' +
     VM.events.filter(function (e) { return !e.booking; }).map(function (e) {
       return '<div class="card">' + (e.badge ? '<span class="bdg">' + esc(e.badge) + '</span>' : '') + '<h4>' + esc(e.title) + '</h4><p>' + esc(e.text) + '</p>' + (e.place ? '<p class="meta">展示場所　' + esc(e.place) + '</p>' : '') + '</div>';
     }).join('') +
-    '<div class="card"><span class="bdg new">NEW</span><h4>はじめてのフリーマーケット</h4><p>第5回の新しい試み。掘り出し物探しはもちろん、ご家族やお友達と一緒に出店もできます。</p><a class="btn sub" href="#/flea">フリマ会場の区画を見る</a></div>' +
     '<p class="lead s">最新情報はInstagramで</p><a class="btn sub" href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a>' +
     '<p class="fair">後日ゆっくり式場を見てみたい方は <a href="' + FAIR + '" target="_blank" rel="noopener">見学の日程を見る ›</a></p></div>';
 }
