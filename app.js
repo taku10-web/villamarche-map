@@ -105,8 +105,9 @@ function chipBar(onMap) {
   var pr = function (k) { return k === 'wed' ? String(!!(onMap && st.wed)) : onMap ? 'false' : String(st.g === k); };
   var B = (onMap ? [] : [['all', 'すべて', '']]).concat(['kc', 'food', 'shop', 'ws'].map(function (k) { return [k, G[k].ja, gv(k)]; }))
     .concat([['flea', 'フリマ', '--g:#1A6A8E']]).concat(onMap ? [['wed', '結婚式モード', '--g:#7D6036']] : []).concat(onMap ? [] : [['fav', '♥お気に入り', '--g:#B83A56']]);
-  return '<div class="chips g2' + (onMap ? ' c3' : '') + '" id="chips">' + B.map(function (x) {
-    return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + '</button>';
+  var cn = function (k) { return onMap && G[k] && k !== 'flea' ? '<small data-cn="' + k + '">' + shops.filter(function (s) { return s.g === k && okDay(s); }).length + '</small>' : ''; };
+  return '<div class="chips g2' + (onMap ? ' c3 mc' : '') + '" id="chips">' + B.map(function (x) {
+    return '<button type="button" style="' + x[2] + '" data-g="' + x[0] + '" aria-pressed="' + pr(x[0]) + '">' + x[1] + cn(x[0]) + '</button>';
   }).join('') + '</div>';
 }
 
@@ -280,7 +281,7 @@ var WED = (window.GAL && GAL.places) ? GAL.places.map(function (q) { return { lo
 function setWed(on) {
   if (on && st.favMap) { location.hash = '#/map/wed'; return; }
   if (on) setWc(false);
-  st.wed = on; var c = document.getElementById('mapc'); if (c) c.classList.toggle('wed', on);
+  st.wed = on; var c = document.getElementById('mapc'); if (c) c.classList.toggle('wed', on); dayFloor();
   var dd = document.getElementById('days'); if (dd && c) dd.style.display = on ? 'none' : ''; // 結婚式モードでは日付の切り替えを出さない
   var b = document.querySelector('#chips [data-g="wed"]'); if (b) b.setAttribute('aria-pressed', on);
   closeSheet(); if (on && mapInit.full) mapInit.full();
@@ -331,8 +332,10 @@ function mapFilter() {
   [].forEach.call(document.querySelectorAll('#mapc .pin[data-b]'), function (el) {
     var b = boothOf(el.dataset.b), L = boothShown(b);
     el.classList.toggle('dim', !L.length); el.classList.toggle('fv', L.some(isFav));
-    el.querySelector('.pn').innerHTML = L.map(function (s) { return (DY[s.day] && s.day !== 'both' ? '<small>' + DY[s.day].replace(/\(.\)/, '') + '</small> ' : '') + esc(s.name); }).join('<br>');
+    el.querySelector('.pn').innerHTML = L.map(function (s) { return esc(s.name) + (s.day === '30' || s.day === '31' ? '<i class="di d' + s.day + '" aria-label="' + s.day + '日のみ">' + s.day + '</i>' : ''); }).join('<br>'); /* 1日だけの店は店名の後ろに日付アイコン(本人 12/28) */
   });
+  dayFloor();
+  [].forEach.call(document.querySelectorAll('#chips [data-cn]'), function (e) { var k = e.dataset.cn; e.textContent = shops.filter(function (s) { return s.g === k && okDay(s); }).length; });
   placeLabels();
   var fn = document.getElementById('favn'); if (fn) { var fc = shops.filter(function (s) { return okDay(s) && isFav(s); }).length; fn.textContent = fc ? '♥ お気に入り ' + fc + '店を表示中' : '♥ この日は0店'; }
   var K = kcList();
@@ -340,6 +343,26 @@ function mapFilter() {
     el.hidden = st.g === 'fav' && !K.length;
     el.querySelector('small').textContent = (st.g === 'fav' ? '♥ ' : '') + '全' + K.length + '店を見る';
   });
+}
+/* その日に出ないブースは枠ごと出さない(本人 12/28)。floor.svg のブース枠(ジャンル色の線の角丸)を、中にあるお店の出店日で消した版を作る */
+var FLOOR = { src: null, url: {} };
+function dayFloor() {
+  var im = document.querySelector('#mapc > img'); if (!im) return;
+  var d = st.wed ? 'all' : st.day;
+  if (d === 'all' || d === 'tbd') { if (im.getAttribute('src') !== 'img/floor.svg') im.src = 'img/floor.svg'; return; }
+  if (FLOOR.url[d]) { im.src = FLOOR.url[d]; return; }
+  var go = function (t) {
+    var BC = /stroke="#(B9707E|C9962E|A84A24)"/;
+    var v = t.replace(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*\/>/g, function (m, x, y, w, h) {
+      if (!/rx="6"/.test(m) || !BC.test(m)) return m;
+      x = +x; y = +y; w = +w; h = +h;
+      var S = shops.filter(function (s) { var px = s.x / 100 * MW - X0 + 310, py = s.y / 100 * MH; return px >= x - 2 && px <= x + w + 2 && py >= y - 2 && py <= y + h + 2; });
+      return S.some(function (s) { return s.day === 'both' || s.day === 'tbd' || s.day === d; }) ? m : '';
+    });
+    FLOOR.url[d] = URL.createObjectURL(new Blob([v], { type: 'image/svg+xml' }));
+    var im2 = document.querySelector('#mapc > img'); if (im2 && (st.wed ? 'all' : st.day) === d) im2.src = FLOOR.url[d];
+  };
+  if (FLOOR.src) go(FLOOR.src); else fetch('img/floor.svg').then(function (r) { return r.text(); }).then(function (t) { FLOOR.src = t; go(t); }).catch(function () {});
 }
 /* 店名ラベルの配置 */
 var plT = 0;
@@ -394,7 +417,7 @@ function mapInit(focus) {
   var s0 = Math.max(fit, Math.min(0.8, W / (A.x1 - A.x0), (H - TOP) / (A.y1 - A.y0)));
   // 最初はガーデン側を、店名がぎりぎり出る大きさ(LBL)で映す(本人 12/23)
   var SIDE = { l: 725, r: 1510 }, CY = (A.y0 + A.y1) / 2;
-  var sL = Math.max(fit, LBL);
+  var sL = Math.max(fit, 0.55); /* 最初は少し寄って、店名が読める大きさで開く(12/28) */
   if (!mp) mp = { s: sL, tx: W / 2 - SIDE.l * sL, ty: TOP + (H - TOP) / 2 - CY * sL };
   function clamp() {
     mp.s = Math.max(minS, Math.min(maxS, mp.s));
