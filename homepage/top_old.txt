@@ -1,0 +1,759 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+.vm{--c:#5E9FC2;--c2:#DCEBF3;--ink:#2F3B45;--navy:#1F2E3A;--bg:#F2F8FB;--line:#D5E4EC;color:var(--ink);font-size:15px;line-height:1.85;letter-spacing:.03em;background:#fff;overflow-x:clip}
+.vm *{box-sizing:border-box}
+.vm a{text-decoration:none}
+.vm-wrap{max-width:560px;margin:0 auto;padding:0 22px}
+.vm-sec{padding:64px 0}
+.vm-sec.tint{background:var(--bg)}
+#vm-furima,#vm-access{scroll-margin-top:70px}
+html{scroll-behavior:smooth}
+.vm-en{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--c);letter-spacing:.08em;margin:0 0 4px;text-align:center}
+.vm h2{font-size:22px;line-height:1.55;font-weight:700;color:var(--navy);text-align:center;margin:0 0 28px;letter-spacing:.06em}
+.vm h3{font-size:17px;line-height:1.6;font-weight:700;color:var(--navy);margin:0 0 8px}
+.vm p{margin:0 0 1em}
+.vm p,.vm li,.vm dd,.vm h3{text-wrap:pretty;word-break:auto-phrase}
+.vm-lead{text-align:center}
+.vm-btn{display:block;width:100%;max-width:340px;margin:24px auto 0;padding:16px 20px;border-radius:999px;background:var(--navy);color:#fff!important;font-weight:700;font-size:15px;text-align:center;letter-spacing:.08em;box-shadow:0 6px 16px rgba(31,46,58,.18)}
+.vm-btn.sub{background:#fff;color:var(--navy)!important;border:1.5px solid var(--navy);box-shadow:none}
+.vm-btn.accent{background:var(--c)}
+.vm-btn::after{content:' →'}
+.vm-info{background:var(--navy);color:#fff;text-align:center;padding:40px 22px 36px}
+.vm-info .vm-en{color:#A9D2E8}
+.vm-date{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:44px;line-height:1.1;margin:6px 0 2px;letter-spacing:.02em}
+.vm-date small{font-size:15px;letter-spacing:.12em;margin:0 6px 0 4px;vertical-align:.35em}
+.vm-time{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:.1em;margin:0 0 18px}
+.vm-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:0}
+.vm-tags li{border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700}
+.vm-info a{display:inline-block;margin-top:18px;color:#A9D2E8!important;font-size:13px;border-bottom:1px solid #A9D2E8}
+.vm-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block;margin:0 0 24px}
+.vm-cards{display:grid;gap:16px}
+.vm-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 22px 22px 22px;overflow:hidden}
+.vm-card .no{font-family:'Cormorant Garamond',serif;font-size:56px;line-height:1;color:var(--c2);position:absolute;right:16px;top:10px;font-weight:600}
+.vm-card .tag{display:inline-block;background:var(--c);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:2px 8px;margin-bottom:10px;letter-spacing:.1em}
+.vm-card p{font-size:14px;margin:0}
+.vm-card a{display:inline-block;margin-top:12px;font-size:14px;font-weight:700;color:var(--c)!important}
+.vm-card a::after{content:' →'}
+.vm-nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 8px}
+.vm-num{background:#fff;border-radius:16px;padding:18px 10px;text-align:center;border:1px solid var(--line)}
+.vm-num b{display:block;font-family:'Cormorant Garamond',serif;font-size:42px;line-height:1;color:var(--navy)}
+.vm-num span{font-size:13px;font-weight:700}
+.vm-box{background:#fff;border:2px solid var(--c);border-radius:20px;padding:26px 20px}
+.vm-box .badge{display:block;width:max-content;margin:-42px auto 14px;background:var(--c);color:#fff;font-weight:700;font-size:13px;padding:4px 16px;border-radius:999px;letter-spacing:.1em}
+.vm-dl{margin:0;border-top:1px solid var(--line)}
+.vm-dl div{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vm-dl dt{font-weight:700;color:var(--c)}
+.vm-dl dd{margin:0}
+.vm-note{font-size:12.5px;color:#5c6b76;margin-top:14px}
+.vm-ev{display:grid;gap:12px}
+.vm-ev div{background:#fff;border-radius:16px;padding:18px 20px;border-left:4px solid var(--c)}
+.vm-ev h3{margin:0 0 4px}
+.vm-ev p{font-size:14px;margin:0}
+.vm-wed{border-radius:20px;overflow:hidden;color:#fff;background:var(--navy)}
+.vm-wed img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.vm-wed .in{padding:24px 22px 26px}
+.vm-wed h3{color:#fff;font-size:19px}
+.vm-wed p{font-size:14px;margin:0}
+.vm-wed .vm-btn{background:#fff;color:var(--navy)!important;margin-top:16px}
+.vm-faq details{background:#fff;border-radius:14px;margin-bottom:10px;border:1px solid var(--line)}
+.vm-faq summary{list-style:none;cursor:pointer;padding:16px 44px 16px 18px;font-weight:700;font-size:14.5px;position:relative;color:var(--navy)}
+.vm-faq summary::-webkit-details-marker{display:none}
+.vm-faq summary::before{content:'Q.';color:var(--c);margin-right:6px;font-family:'Cormorant Garamond',serif;font-size:18px}
+.vm-faq summary::after{content:'+';position:absolute;right:18px;top:12px;font-size:20px;color:var(--c)}
+.vm-faq details[open] summary::after{content:'−'}
+.vm-faq details p{padding:0 18px 16px;margin:0;font-size:14px}
+.vm-out{font-size:14px}
+.vm-out div{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vm-out dt{font-weight:700;color:var(--c)}
+.vm-out dd{margin:0}
+.vm-small{font-size:12.5px;color:#5c6b76;margin-top:18px}
+.vm-small li{margin-bottom:4px}
+.vm-ig{text-align:center;background:var(--navy);color:#fff;padding:48px 22px}
+.vm-ig h2{color:#fff}
+.vm-ig .vm-btn{background:#fff;color:var(--navy)!important}
+.vm-hero{position:relative;width:100%;height:min(150vw,100svh);overflow:hidden;background:#cfe6f3}
+.vm-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;transform-origin:50% 85%;animation:vmZoom 12s ease-out forwards}
+.vm-hero .cap{position:absolute;left:0;right:0;top:14%;text-align:center;color:var(--navy);padding:0 16px}
+.vm-hero .cap>*{opacity:0;animation:vmUp 1.1s ease-out forwards}
+.vm-hero .k1{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;letter-spacing:.25em;margin:0;animation-delay:.3s!important}
+.vm .vm-hero h1.logo{font-family:'Abril Fatface',serif!important;font-weight:400;font-size:clamp(58px,18vw,128px);line-height:.95;margin:6px 0 4px;color:var(--navy);letter-spacing:.01em;text-shadow:0 2px 22px rgba(255,255,255,.6);animation-delay:.7s;border:0;padding:0;background:none}
+.vm-hero .k2{font-family:'Abril Fatface',serif;font-size:clamp(22px,6.6vw,46px);margin:0;text-shadow:0 2px 16px rgba(255,255,255,.6);animation-delay:1.2s!important}
+.vm-hero .k3{display:inline-block;margin-top:16px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.8);font-size:12.5px;font-weight:700;letter-spacing:.16em;animation-delay:1.8s!important}
+@keyframes vmZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes vmUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (min-width:700px){.vm-hero{height:auto;display:flex;justify-content:center;background:linear-gradient(#bfe0f2,#eef7fc)}.vm-hero .bg{position:relative;inset:auto;width:min(560px,100%);height:auto;aspect-ratio:2/3}.vm .vm-hero h1.logo{font-size:104px}.vm-hero .k2{font-size:38px}}
+@media (prefers-reduced-motion:reduce){.vm-hero .bg,.vm-hero .cap>*{animation:none;opacity:1}}
+.vm-num span{display:block;line-height:1.5}
+.vm-num small{display:block;font-size:11.5px;color:var(--c);font-weight:700;margin-top:2px}
+.vm-num:last-child span::after{content:"";display:block;height:1.2em}
+.vm-genre{list-style:none;padding:0;margin:4px 0 18px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.vm-genre li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.vm-genre li:last-child{border-bottom:0}
+.vm-genre b{color:var(--c)}
+/* hero 2026-12-21 */
+.vm-hero{height:auto;display:block;padding:48px 0 0;background:linear-gradient(180deg,#bfe0f2 0%,#dcedf7 50%,#fff 100%)}
+.vm-hero .cap{position:relative;top:auto;left:auto;right:auto;padding:0 16px;z-index:2}
+.vm-hero .bg{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:55% 50%;margin-top:-48px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 32%);mask-image:linear-gradient(to bottom,transparent 0,#000 32%);transform-origin:50% 70%}
+@media (min-width:700px){.vm-hero{padding-top:64px}.vm-hero .bg{width:min(960px,100%);margin:-56px auto 0;aspect-ratio:3/2}}
+.vm-nav{position:sticky;top:0;z-index:50;display:flex;justify-content:center;gap:2px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:10px 4px;font-size:12.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow-x:auto}
+.vm-nav a{color:var(--navy)!important;padding:5px 9px;border-radius:999px}
+.vm-nav a.on{background:var(--navy);color:#fff!important}
+</style>
+
+<div class="vm">
+<nav class="vm-nav"><a class="on" href="https://viilamarche-esterio.hp.peraichi.com/top">トップ</a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo">出店者</a><a href="https://viilamarche-esterio.hp.peraichi.com/event">イベント</a><a href="#vm-furima">フリマ募集</a><a href="#vm-access">アクセス</a></nav>
+
+<div class="vm-hero">
+<div class="cap">
+<p class="k1">2027 · The 5th</p>
+<h1 class="logo">VILLA<br>Marché</h1>
+<p class="k2">&amp; Flea Market</p>
+<p class="k3">結婚式場で、年に一度のマルシェ</p>
+</div>
+<img class="bg" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/db30f732-905b-48d7-9bf1-a0b886fc97a0/villamarche2027_hero_garden.jpg" alt="ヴィラ・エステリオのガーデンでのパーティー">
+</div>
+
+<div class="vm-info">
+<p class="vm-date">2027.1.30<small>SAT</small>– 31<small>SUN</small></p>
+<p class="vm-time">10:00 – 16:00</p>
+<ul class="vm-tags"><li>入場無料</li><li>無料駐車場 約80台</li><li>石和温泉駅から車で約5分</li><li>館内イベントあり</li></ul>
+<a href="#vm-access">会場・アクセスを見る</a>
+</div>
+
+<div class="vm-sec">
+<div class="vm-wrap">
+<p class="vm-en">About</p>
+<h2>年に一度だけ、<br>結婚式場が<br>マルシェになる。</h2>
+<img class="vm-photo" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/67b60053ccdb8/original.jpg" alt="VILLA ESTERIO">
+<p>緑と白に包まれた結婚式場 VILLA ESTERIO。<br>ふだんは結婚式でしか入れない、美術館のような空間に、キッチンカーやこだわりのお店が集まります。</p>
+<p>お買い物にごはん、ワークショップ、そして今年は初めてのフリーマーケットも。お子さまから大人まで、1日ゆっくり過ごしてください。</p>
+</div>
+</div>
+
+<div class="vm-sec tint">
+<div class="vm-wrap">
+<p class="vm-en">Highlights</p>
+<h2>今年の見どころ</h2>
+<div class="vm-cards">
+<div class="vm-card">
+<span class="no">01</span>
+<span class="tag">NEW</span>
+<h3>はじめての<br>フリーマーケット</h3>
+<p>第5回の新しい試み。掘り出し物探しはもちろん、ご家族やお友達と一緒に出店もできます。</p>
+<a href="#vm-furima">フリマの出店者を募集中</a>
+</div>
+<div class="vm-card">
+<span class="no">02</span>
+<h3>厳選した37店舗と<br>キッチンカー15台</h3>
+<p>今年は、自信を持っておすすめできるお店を厳選しました。ひとつひとつのお店と、ゆっくり出会えるマルシェです。</p>
+<a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo">出店者一覧を見る</a>
+</div>
+<div class="vm-card">
+<span class="no">03</span>
+<h3>結婚式場を<br>まるごと楽しむ</h3>
+<p>チャペル・館内の見学や衣裳展示、結婚式の見積もり体験など、式場ならではの過ごし方を。</p>
+<a href="https://viilamarche-esterio.hp.peraichi.com/event">館内イベントを見る</a>
+</div>
+</div>
+</div>
+</div>
+
+<style>.vm-vg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}.vm-vg figure{margin:0;position:relative;border-radius:14px;overflow:hidden}.vm-vg .big{grid-column:1/3}.vm-vg img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}.vm-vg .big img{aspect-ratio:16/10;object-position:center 75%}.vm-vg figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 9px;font-size:12px;font-weight:700;letter-spacing:.05em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72))}.vm-vp{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}.vm-vp li{background:#F2F8FB;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7}.vm-vp b{display:block;color:#1F2E3A;font-size:15px;font-weight:700;margin-bottom:2px}.vm-wed2 .vm-btn{background:#fff;color:#1F2E3A!important}.vm-wed2{background:#1F2E3A;color:#fff;border-radius:20px;padding:24px 20px;text-align:center}.vm-wed2 h3{color:#fff;margin:0 0 8px}.vm-wed2 p{font-size:14px;margin:0 0 16px}</style>
+<div class="vm-sec" id="vm-wedding">
+<div class="vm-wrap">
+<p class="vm-en">Venue</p>
+<h2>ふだんは入れない、<br>美術館のような結婚式場</h2>
+<p>会場のヴィラ・エステリオは、白とコンクリートのモダンな結婚式場。マルシェの2日間は、館内もガーデンも自由に歩けます。</p>
+<div class="vm-vg">
+<figure class="big"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/1bb01064-b0d5-4c43-a908-46c09e70b7aa/villa_chapel_exterior_2027.jpg" alt="水盤に囲まれたチャペル外観" loading="lazy"><figcaption>水盤に囲まれたチャペル</figcaption></figure>
+<figure><img src="https://taku10-web.github.io/villamarche-map/img/wed/i-hXtKqZN.jpg" alt="木々を飾った披露宴会場" loading="lazy"><figcaption>木々を飾った披露宴会場</figcaption></figure>
+<figure><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a4d70533-8798-4c14-a77b-c44f8e5e0727/villa_chapel_2027.jpg" alt="チャペル" loading="lazy" style="object-position:35% center"><figcaption>自然光のチャペル</figcaption></figure>
+</div>
+<ul class="vm-vp">
+<li><b>一日一組の貸切</b>館内もガーデンも、<span style="display:inline-block">その日はおふたりだけのもの。</span></li>
+<li><b>自然光と白の空間</b>天井の高いチャペルに、<span style="display:inline-block">やわらかな光が入ります。</span></li>
+<li><b>少人数・キッズ婚・マタニティ婚も</b>ご家族だけの式や、お子さま連れの式も<span style="display:inline-block">ご相談いただけます。</span></li>
+</ul>
+<div class="vm-wed2">
+<h3>当日は見学・ご相談窓口があります</h3>
+<p>予約なしでお立ち寄りいただけます。<br>「いつか結婚式を」と考えている方も、<br>お買い物のついでにどうぞ。</p>
+<p style="margin:14px auto 0;max-width:340px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);font-size:14px;line-height:1.7"><b>ご成約特典</b><br>婚礼ご成約でドレス2着目をプレゼント<br><span style="font-size:12px;opacity:.85">くわしくは当日、<span style="display:inline-block">エステリオブースで</span><span style="display:inline-block">ご案内します</span></span></p>
+<a class="vm-btn" href="https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs" target="_blank" rel="noopener">見学・ブライダルフェアを予約</a>
+</div>
+</div>
+</div>
+
+<div class="vm-sec">
+<div class="vm-wrap">
+<p class="vm-en">Shops</p>
+<h2>出店者</h2>
+<style>.vm-gt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}.vm-gt a{display:block;border-radius:12px;padding:14px 12px;text-align:left;color:#fff;text-decoration:none}.vm-gt a .e{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:13px;letter-spacing:.06em;opacity:.9}.vm-gt a b{display:block;font-size:17px;margin-top:2px}.vm-gt a small{display:block;font-size:12px;margin-top:4px;opacity:.95}.vm-gt .kc{background:#C8643B}.vm-gt .food{background:#C9962E}.vm-gt .shop{background:#B9707E}.vm-gt .ws{background:#5E9A7A}.vm-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:26px -22px 0;padding:0 22px 10px}.vm-car a{flex:0 0 68%;max-width:300px;scroll-snap-align:center}.vm-car img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px rgba(31,46,58,.12)}.vm-swipe{font-size:12px;color:#5E9FC2;margin:8px 0 0;text-align:center}</style>
+<div class="vm-gt">
+<a class="kc" href="https://viilamarche-esterio.hp.peraichi.com/shopinfo"><span class="e">KITCHEN CAR</span><b>キッチンカー</b><small>15台</small></a>
+<a class="food" href="https://viilamarche-esterio.hp.peraichi.com/shopinfo"><span class="e">FOOD &amp; DRINK</span><b>飲食</b><small>13店舗</small></a>
+<a class="shop" href="https://viilamarche-esterio.hp.peraichi.com/shopinfo"><span class="e">SHOP</span><b>物販</b><small>17店舗</small></a>
+<a class="ws" href="https://viilamarche-esterio.hp.peraichi.com/shopinfo"><span class="e">WORKSHOP</span><b>体験</b><small>7店舗</small></a>
+</div>
+<a class="vm-btn" href="https://viilamarche-esterio.hp.peraichi.com/shopinfo">出店者一覧を見る（52店舗）</a>
+<div style="max-width:340px;margin:14px auto 0;padding:10px 14px;border:1.5px dashed #5E9FC2;border-radius:14px;text-align:center;background:#F2F8FB"><b style="color:#1F2E3A;font-size:14px">館内マップ　<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:#5E9FC2;color:#fff;font-size:11.5px;vertical-align:1px">近日公開</span></b><br><span style="font-size:12.5px;color:#5c6b76">お店の場所やトイレがスマホで見られるマップを<span style="display:inline-block">準備中です</span></span></div>
+<div class="vm-car"><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC01"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/88a76fa3-4816-4097-bf2e-f5d04e6671a6/vm2027_KC01.jpg" alt="天や和んや 井の吉の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC02"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/fae7c70a-cb36-4454-9d75-f08272b577cb/vm2027_KC02.jpg" alt="LEMONYADEの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC03"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/c47cb66b-6b73-4aa9-bceb-08a66b8fbe3f/vm2027_KC03.jpg" alt="Fujiドネルケバブの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC04"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/58ec5a49-7f84-4ce5-9129-22c3dc664457/vm2027_KC04.jpg" alt="月ノ歩キカタの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC05"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/daf97651-34c2-4bfe-8d82-2de711ced759/vm2027_KC05.jpg" alt="肉処 千代の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC06"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/767dec42-bf03-467f-9a45-5c2d32461f4b/vm2027_KC06.jpg" alt="チキン南蛮キラクニの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC07"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/aff74c94-ca21-42e0-82fb-b204d853cbc6/vm2027_KC07.jpg" alt="LAMB&#39;s TRUCKの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC08"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/c8e11bfc-8f66-4a18-b085-34e50b70e184/vm2027_KC08.jpg" alt="いもっぺの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC09"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/6dacbad2-b7df-4195-a7aa-ac9b7240b310/vm2027_KC09.jpg" alt="甲州たこ焼き 道の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC10"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/e5873987-0d69-49e1-8de0-8dda8c9fb5cf/vm2027_KC10.jpg" alt="First stepの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC11"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/5be7295d-bfcd-48fa-a60c-40fd77310224/vm2027_KC11.jpg" alt="ほっこりキッチンの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC12"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/83c9e834-bc02-466f-8e21-eaf6adb9660c/vm2027_KC12.jpg" alt="夢まちの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC13"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/4bc6cc1d-14eb-4354-8bd2-36da019cad0d/vm2027_KC13.jpg" alt="フレフルエシカルの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC14"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/953fc470-76a0-437a-8bcf-505460ccbbfd/vm2027_KC14.jpg" alt="ChezBAKUの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#KC15"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/9b23dc3c-cf98-4010-994e-b6a880616e8b/vm2027_KC15.jpg" alt="キッチンそらの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD01"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/30b0d28b-87c1-4226-80f9-d7004cbaf985/vm2027_FOOD01.jpg" alt="えんむすびの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD02"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a8128fa6-ed9e-4f0b-bb6c-8c28c727456a/vm2027_FOOD02.jpg" alt="おむすび屋 坤の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD03"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/4e4fb7a2-9151-4b85-8148-9972d157203d/vm2027_FOOD03.jpg" alt="Haru caféの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD04"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/7d2a8f82-357c-4926-a1a9-78635ee2449f/vm2027_FOOD04.jpg" alt="菓子処 むらたの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD05"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/25691a9d-090b-49eb-b41a-3bea78b74f2d/vm2027_FOOD05.jpg" alt="コリアンキッチン Mikanの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD11"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/c9735635-24e3-4641-a5f4-bf264b3c345c/vm2027_FOOD11.jpg" alt="Bake stand Mikanの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD12"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/c10f1e70-83ee-412c-88c4-2f7ee28f2488/vm2027_FOOD12.jpg" alt="Chi-Agriの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD14"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/dac5cf74-dad2-4383-899e-5131f9b509f7/vm2027_FOOD14.jpg" alt="pontiiの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD06"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/f0605ab9-881c-47fd-b089-0e627636893e/vm2027_FOOD06.jpg" alt="Shocoの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD07"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/829804a2-9035-4d7d-9061-7d810fa4dfda/vm2027_FOOD07.jpg" alt="LEGAREの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD08"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/ff2a0f16-8341-4e8c-b248-e67ae8d78b56/vm2027_FOOD08.jpg" alt="黒坂野営喫茶の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD09"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/66674d48-d975-4aa8-be8e-f6ee06af98ee/vm2027_FOOD09.jpg" alt="八ヶ岳いとし野ファームの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#FOOD10"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/ac4b840d-4277-4c1a-b6aa-dcc71f613097/vm2027_FOOD10.jpg" alt="ITOMA CHOCOLATEの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP01"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/673db024-0463-4369-ac5d-54b74a9ee564/vm2027_SHOP01.jpg" alt="やぎまるの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP02"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/e500d45c-e9d5-4e1e-b616-9f2d683bb4ba/vm2027_SHOP02.jpg" alt="Ravirの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP03"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/3e9011df-7191-4f6a-b561-fbd000123c31/vm2027_SHOP03.jpg" alt="LOHASの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP04"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/581b7117-1f5c-4cca-aeb9-20d6106dbf42/vm2027_SHOP04.jpg" alt="MW.の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP05"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/b43ce2ab-d24e-4218-9b64-ab39391ecfa9/vm2027_SHOP05.jpg" alt="＊Poche de la tarte＊の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP06"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/10a4b84a-bd3e-488d-ab10-eff3d447fe34/vm2027_SHOP06.jpg" alt="yukiusagiの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP07"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/6859802a-f205-44e4-8288-ea7709ad7215/vm2027_SHOP07.jpg" alt="花とアクセサリー Calmの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP08"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/875af994-7e9a-43df-beb6-f472060e2d9e/vm2027_SHOP08.jpg" alt="古着屋BlueBeeの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP09"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/fb375dfb-fde5-4bae-b6a1-8af161fe6b5e/vm2027_SHOP09.jpg" alt="mee&#39;s accessoryの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP10"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/d8b17581-f821-465e-b8ef-8ac858afba8a/vm2027_SHOP10.jpg" alt="丸幸産業（株）の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP11"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/f157137a-cbe3-4a91-b7fe-949de46c72f1/vm2027_SHOP11.jpg" alt="たにく屋nicoの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP12"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/da343d60-fd98-4608-a0f4-0f00c9d97a00/vm2027_SHOP12.jpg" alt="komorebiの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP13"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/5a210bd7-94fe-4056-a16d-ac614e3f60c1/vm2027_SHOP13.jpg" alt="*ane*の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP14"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/62eb1999-d212-41a5-a882-eec2566e7e73/vm2027_SHOP14.jpg" alt="moerito＊の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP15"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/304a4b19-53f4-46e8-b923-ae8d4a7ea5ba/vm2027_SHOP15.jpg" alt="TSUBU -ひとつぶ-の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP16"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/76680bac-4e64-4ace-a9ba-f1653862514c/vm2027_SHOP16.jpg" alt="森林マミィの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#SHOP17"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/dddf0f0a-0627-47a1-864b-788671226a87/vm2027_SHOP17.jpg" alt="lovelila＆Linoelの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS01"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/9971ddda-2319-4874-9a4a-6957b24e39e8/vm2027_WS01.jpg" alt="ならいごと処LUANAの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS02"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/ddaee667-6eb8-47c9-8aa0-b7820f7ea5ee/vm2027_WS02.jpg" alt="TE to ME／yukomoの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS03"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/692e99f7-8cde-48be-9a60-f3f8c3dc4f48/vm2027_WS03.jpg" alt="handmade〜凛〜の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS04"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/cba1af7d-e80f-4d13-bd0b-b0376aea46a8/vm2027_WS04.jpg" alt="オーサムキャンプの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS05"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/188f2e70-4c89-4e11-9fea-293b41cfb3a1/vm2027_WS05.jpg" alt="orchidéeの紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS06"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/08504dfd-0342-4e4d-9254-5fbc1d36a893/vm2027_WS06.jpg" alt="名取ありさ（LEGAREブース内）の紹介ページ" loading="lazy" width="900" height="1200"></a><a href="https://viilamarche-esterio.hp.peraichi.com/shopinfo#WS07"><img src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/d40841e0-32b1-4393-a75d-fce4f1a79a2a/vm2027_WS07.jpg" alt="パルシステム山梨長野の紹介ページ" loading="lazy" width="900" height="1200"></a></div>
+<p class="vm-swipe">← 横にスワイプして紹介ページを見る →</p>
+</div>
+</div>
+
+<div class="vm-sec tint" id="vm-furima">
+<div class="vm-wrap">
+<p class="vm-en">Flea Market</p>
+<h2>フリーマーケット<br>出店者募集中</h2>
+<p class="vm-lead">「出したいものはあるけど、<br>1区画ぶんには少ないかも」<br>そんな方も、気軽に出店できます。</p>
+<style>.vm-pts{list-style:none;margin:14px 0 0;padding:0;text-align:left}.vm-pts li{position:relative;padding:6px 0 6px 22px;font-size:14px;line-height:1.7}.vm-pts li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--c)}.vm-coop h3{font-size:18px;line-height:1.6;margin:14px 0 0;color:var(--navy)}</style>
+<div class="vm-ev" style="margin-top:36px">
+<div><h3>館内だから、雨や寒さも安心</h3><p>会場は屋内のホール。1月でも天気を気にせず出店できます。</p></div>
+<div><h3>机と椅子つき。シートはいりません</h3><p>机1台・椅子2脚までを、出店料込みでご用意します。</p></div>
+<div><h3>テーブルで、見てもらいやすい</h3><p>品物がお客さんと同じ目線に並ぶので、手に取ってもらいやすくなります。</p></div>
+</div>
+<div class="vm-box vm-coop" style="margin-top:28px">
+<span class="badge">共同出店OK</span>
+<h3>売るのも、楽しむのも。<br>友だちと共同出店</h3>
+<ul class="vm-pts">
+<li>1区画に3組まで、いっしょに出店できます</li>
+<li>出店料を分け合えます（3組なら1組500円）</li>
+<li>交代で店番できるので、マルシェのお買い物やキッチンカーも楽しめます</li>
+</ul>
+</div>
+<div class="vm-box" style="margin-top:28px">
+<span class="badge">各日26区画・埋まり次第締切</span>
+<dl class="vm-dl">
+<div><dt>日程</dt><dd>1月30日（土）・31日（日）のどちらか1日<br>※もう1日は、締切後に空きがあれば抽選でご案内します</dd></div>
+<div><dt>区画</dt><dd>横2m×奥行1.7m・館内</dd></div>
+<div><dt>出店料</dt><dd>1日1,500円（当日現金）</dd></div>
+<div><dt>机・椅子</dt><dd>机1台・椅子2脚まで（出店料に込み）</dd></div>
+<div><dt>持ち込み</dt><dd>ラック・台・シートなどは区画内ならOK</dd></div>
+<div><dt>搬入</dt><dd>8:30〜9:45</dd></div>
+<div><dt>対象</dt><dd>個人の方のみ（ご家庭の不用品）</dd></div>
+<div><dt>締切</dt><dd>1月15日（金）<br>※埋まり次第終了</dd></div>
+</dl>
+<a class="vm-btn accent" href="https://docs.google.com/forms/d/e/1FAIpQLScN1a4QklNKN5oX1x3Ilo3btkdgOmxo2ZKjF7yMN7OsOG3eNw/viewform" target="_blank" rel="noopener">申し込む（Googleフォーム）</a>
+<p class="vm-note">お申し込み後、出品物を確認のうえ、出店の確定と区画番号をメールでお知らせします（3日以内が目安です）。手作り品・食品の販売や体験・ワークショップはできません。くわしいルールはフォームでご確認ください。</p>
+<p class="vm-note">荷物と貴重品は各自で管理をお願いします。盗難・紛失について、主催者は責任を負いかねます。</p>
+<p class="vm-note">搬入や駐車場のご案内は、出店確定後にメールでお送りします。お申し込み前のご質問は<a href="https://ig.me/m/villaesterio_event" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">公式InstagramのDM</a>へどうぞ。</p>
+</div>
+</div>
+</div>
+
+<div class="vm-sec">
+<div class="vm-wrap">
+<p class="vm-en">Events</p>
+<h2>館内イベント</h2>
+<div class="vm-ev">
+<div style="background:#F2F8FB;border:2px solid #5E9FC2;border-left-width:4px"><p style="font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#5E9FC2;margin:0 0 4px">甲府花嫁フェス in ヴィラマルシェ</p><h3>結婚式の見積もり体験</h3><p>「結婚式って、いくらかかるの？」を、チャペル特設カウンターでその場で無料で見積もります。体験したおふたりには、抽選会（特賞ディズニーペアチケット）やカラー診断、ドレス試着チケットのプレゼントも。</p><a href="https://viilamarche-esterio.hp.peraichi.com/event#hanayome" style="display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:#5E9FC2">くわしく見る →</a></div>
+<div><h3>チャペル・館内の見学</h3><p>ふだんは結婚式でしか入れないチャペルや館内を、自由にご覧いただけます。</p></div>
+<div><h3>衣裳展示</h3><p>ウエディングドレス・七五三・和装の衣裳を、チャペルとエステリオブースで展示します。</p></div>
+</div>
+<a class="vm-btn sub" href="https://viilamarche-esterio.hp.peraichi.com/event">イベントの詳細を見る</a>
+</div>
+</div>
+
+<div class="vm-sec">
+<div class="vm-wrap vm-faq">
+<p class="vm-en">Q&amp;A</p>
+<h2>よくある質問</h2>
+<details><summary>入場料はかかりますか？</summary><p>入場は無料です。どなたでもお気軽にお越しください。</p></details>
+<details><summary>駐車場はありますか？</summary><p>無料駐車場が約80台分あります。混雑状況によっては満車になる場合がありますので、ご了承ください。電車の場合は、JR石和温泉駅から車で約5分です。</p></details>
+<details><summary>子ども連れでも大丈夫ですか？</summary><p>もちろん大丈夫です。お子さまと一緒に楽しめる体験やワークショップもあります。授乳やおむつ替えは、会場スタッフにお声がけください。</p></details>
+<details><summary>支払いは現金だけですか？</summary><p>お店によって異なります。キャッシュレス決済に対応していないお店もあるため、現金のご用意がおすすめです。</p></details>
+<details><summary>雨や雪の日も開催しますか？</summary><p>館内の会場もあります。ただし、悪天候などで事故の恐れがある場合は開催を中止します。最新情報は公式Instagramをご確認ください。</p></details>
+<details><summary>ゴミはどうすればいいですか？</summary><p>会場内に所定のゴミ捨て場がありますので、各自で処分をお願いします。</p></details>
+<details><summary>式場の見学に予約は必要ですか？</summary><p>予約は不要です。当日、見学・ご相談窓口へお気軽にお声がけください。日程を決めてゆっくり見たい方は、<a href="https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs" target="_blank" rel="noopener" style="color:#5E9FC2;text-decoration:underline">見学・ブライダルフェアの予約ページ</a>から事前のご予約もできます。</p></details>
+</div>
+</div>
+
+<div class="vm-sec tint" id="vm-access">
+<div class="vm-wrap">
+<p class="vm-en">Information</p>
+<h2>開催概要・アクセス</h2>
+<dl class="vm-out">
+<div><dt>日時</dt><dd>2027年1月30日（土）・31日（日）<br>10:00〜16:00</dd></div>
+<div><dt>会場</dt><dd>VILLA ESTERIO（ヴィラ・エステリオ）</dd></div>
+<div><dt>住所</dt><dd>山梨県甲府市川田町アリア206</dd></div>
+<div><dt>入場料</dt><dd>無料</dd></div>
+<div><dt>駐車場</dt><dd>無料・約80台（混雑時は満車の場合があります）</dd></div>
+<div><dt>アクセス</dt><dd>JR石和温泉駅から車で約5分</dd></div>
+<div><dt>お問い合わせ</dt><dd><a href="https://ig.me/m/villaesterio_event" target="_blank" rel="noopener" style="color:#5E9FC2;text-decoration:underline">公式InstagramのDM</a>（@villaesterio_event）</dd></div>
+</dl>
+<a class="vm-btn" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%B4%E3%82%A3%E3%83%A9%E3%83%BB%E3%82%A8%E3%82%B9%E3%83%86%E3%83%AA%E3%82%AA%20%E7%94%B2%E5%BA%9C" target="_blank" rel="noopener">Googleマップで開く</a>
+<ul class="vm-small">
+<li>悪天候などにより事故の恐れがある場合は、開催を中止します。</li>
+<li>会場内や駐車場で発生した事故については、一切の責任を負いかねます。</li>
+</ul>
+</div>
+</div>
+
+<div class="vm-ig">
+<p class="vm-en">Follow us</p>
+<h2>最新情報はInstagramで</h2>
+<p>出店者の紹介やイベントの詳細を、<br>順次お知らせしています。</p>
+<a class="vm-btn" href="https://www.instagram.com/villaesterio_event" target="_blank" rel="noopener">公式Instagramを見る</a>
+</div>
+
+</div></div>
+  </div>
+</div><div class="s_footer-peraichi pera1-section block" data-structure="b-footer" data-block-name="フッター" id="section-1" data-optional-block-settings-key="1">
+          <div class="c-bg-img c-bg-img--cover pera1-bg-editable" data-bg-key="1">
+            <div class="c-wrapper c-wrapper">
+              <div class="p-footer__inner">
+                <div class="u-align-center">
+                      <div data-structure="e-text" class="pera1-editable"><div>Copyright 2027 VILLA Marché</div></div>                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="tmpl_nav" type="text/x-template">
+          <ul class="nav nav-pills nav-stacked">
+          <% _.each(sections, function(section) { %>
+          <li><a href="#<%= section.id %>"><%= section.name %></a></li>
+          <% }) %>
+          </ul>
+        </script>
+<script id="template_html" type="text/x-template"></script><script src="https://analytics.peraichi.com/scripts/beacon.min.js?tracking_codes=o9wzECqO4bhybmo"></script></body></html>
