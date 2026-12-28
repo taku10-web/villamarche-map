@@ -35,18 +35,18 @@
     <div class="vm-wrap">
       <p class="vm-lead">お買い物のついでに、<br>おふたりの結婚式の費用がわかります。</p>
       <div class="vm-bk" id="hanayome">
-<div class="hd"><img class="il" src="@@vm_calc@@" alt="" loading="lazy" width="376" height="376"><h3>結婚式のかんたん見積もり</h3><p>「結婚式って、いくらかかるの？」を、<br>その場で見積もります。</p>
+<div class="hd"><img class="il" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a0a96e1f-2fd1-4aa9-acdd-c0e4f05ea891/vm_calc.jpg" alt="" loading="lazy" width="376" height="376"><h3>結婚式のかんたん見積もり</h3><p>「結婚式って、いくらかかるの？」を、<br>その場で見積もります。</p>
 <ul class="ch"><li>無料</li><li>事前予約なしでOK</li><li>両日 10:00〜16:00</li><li>チャペル特設カウンター</li></ul></div>
 <div class="gt"><small>当日、かんたん見積もりをした方の</small>特典はこれ！</div>
 <ul class="g">
-<li><img class="il" src="@@vm_lottery@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 1</i><b>お楽しみ抽選会</b><span>特賞はディズニーペアチケット</span></div></li>
-<li><img class="il" src="@@vm_swatch@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 2</i><b>パーソナルカラー診断</b><span>プロが無料で診断します</span></div></li>
-<li><img class="il" src="@@vm_dressticket@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 3</i><b>ドレス試着チケット</b><span>気になるドレスを後日ゆっくり試着</span></div></li>
-<li><img class="il" src="@@vm_camera@@" alt="" loading="lazy" width="376" height="376"><div><i>特典 4</i><b>エンゲージフォトチケット</b><span>おふたりの写真を後日撮影</span></div></li>
+<li><img class="il" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/a9345226-5c52-45bf-8c16-089cba964676/vm_lottery.jpg" alt="" loading="lazy" width="376" height="376"><div><i>特典 1</i><b>お楽しみ抽選会</b><span>特賞はディズニーペアチケット</span></div></li>
+<li><img class="il" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/fa98eb56-fb05-4aa8-87fb-0920d86b1657/vm_swatch.jpg" alt="" loading="lazy" width="376" height="376"><div><i>特典 2</i><b>パーソナルカラー診断</b><span>プロが無料で診断します</span></div></li>
+<li><img class="il" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/8d139bc7-d2b7-45c4-a387-bc9ccca474d8/vm_dressticket.jpg" alt="" loading="lazy" width="376" height="376"><div><i>特典 3</i><b>ドレス試着チケット</b><span>気になるドレスを後日ゆっくり試着</span></div></li>
+<li><img class="il" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/64fd020e-57ef-4cde-b088-d725a5b3029f/vm_camera.jpg" alt="" loading="lazy" width="376" height="376"><div><i>特典 4</i><b>エンゲージフォトチケット</b><span>おふたりの写真を後日撮影</span></div></li>
 </ul>
 <p class="sm">※試着・撮影は後日です。ご予約のうえご利用ください。<br>※特典の内容は変わる場合があります。</p>
 <div class="gt gt2"><small>当日ブースで予約して、ご成約した方の</small>特典はこれ！</div>
-<div class="sy"><img class="il" src="@@vm_dress@@" alt="" loading="lazy" width="376" height="376"><b>ドレス2着目をプレゼント</b>くわしくは予約ブースでご案内します</div>
+<div class="sy"><img class="il" src="https://cdn.peraichi.com/userData/5f982edd-f120-4bea-ba0b-42ad0a000054/img/13b30f66-6ab9-4f84-a4d1-e314cf7429dc/vm_dress.jpg" alt="" loading="lazy" width="376" height="376"><b>ドレス2着目をプレゼント</b>くわしくは予約ブースでご案内します</div>
 </div>
       <div class="vm-hf" style="margin:24px 0 36px"><div class="in">
           <div class="main"><h3>どんな見積もりができる？</h3><p>結婚式・フォトウエディングの費用を、人数や衣裳、写真だけのプランなど、気になるところを変えながら比べられます。カップル・入籍したご夫婦、どなたでも歓迎です。「まだ何も決まっていない」段階でも大丈夫です。</p></div>
