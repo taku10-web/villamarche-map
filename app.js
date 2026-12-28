@@ -781,7 +781,7 @@ function fleaSvg() {
   return s + '</svg>';
 }
 function vFlea() {
-  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">会場: ' + esc(VM.flea.venue) + '(全' + VM.flea.layout.length + '区画)</p>'  + fleaSvg() +
+  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">会場: ' + esc(VM.flea.venue) + '(全' + VM.flea.layout.length + '区画)</p>' + '<figure style="margin:0 0 12px"><img class="spimg" src="img/spots/flea-entrance.jpg" alt="フリーマーケット会場の入口" width="1600" height="1200" loading="lazy"><figcaption style="font-size:12.5px;color:var(--mut);margin-top:4px;text-align:center">会場の入口</figcaption></figure>' + fleaSvg() +
     '<div class="fleainfo" id="fi">出品ジャンルは決まりしだい掲載します。</div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a></div>';
 }
 
