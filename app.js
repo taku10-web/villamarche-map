@@ -193,8 +193,8 @@ function vHome() {
     '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
-    '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></a>' +
-    '<a class="wide" href="#/esterio"><span class="ic">✦</span><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></a>' +
+    '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><span class="tx"><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></span></a>' +
+    '<a class="wide" href="#/esterio"><span class="ic">✦</span><span class="tx"><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></span></a>' +
     '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
