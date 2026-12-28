@@ -194,7 +194,7 @@ function vHome() {
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></a>' +
-    '<a class="wide" href="#/esterio"><span class="ic">✦</span><b>ヴィラ・エステリオのこと</b><small>ふたりの物語を、結婚式のテーマに</small></a>' +
+    '<a class="wide" href="#/esterio"><span class="ic">✦</span><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォト婚・宴会</small></a>' +
     '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
@@ -225,10 +225,27 @@ function galSheet(f) {
 }
 
 /* --- ヴィラ・エステリオのこと(テーマ挙式。中身は data.js の esterio。予約・見学の導線は入れない、本人 12/28) --- */
-function vEsterio() {
+function vEsterio(sub) {
+  var D = VM.esterio, br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
+  if (sub === 'theme') return vEsterioTheme();
+  var K = {}; D.kinds.forEach(function (k) { K[k.id] = k; });
+  var top = function (k) { return '<section class="eh sm" style="background-image:url(' + esc(k.img) + ')"><small>ヴィラ・エステリオだからできること</small><h3>' + esc(k.t) + '</h3><p>' + esc(k.c) + '</p></section>'; };
+  var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
+  if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
+    D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
+  if (sub === 'photo') return header('フォト婚', '#/esterio') + '<div class="es">' + top(K.photo) + '<section class="es-s"><p class="es-lead">' + esc(D.photo.lead) + '</p><h3>撮影できる場所</h3><div class="exg">' +
+    D.photo.spots.map(function (x) { return '<figure><img src="' + esc(x[0]) + '" alt="" loading="lazy"><figcaption>' + esc(x[1]) + '</figcaption></figure>'; }).join('') + '</div></section>' + more + '</div>';
+  if (sub === 'party') return header('宴会・お祝い', '#/esterio') + '<div class="es">' + top(K.party) + '<section class="es-s"><p class="es-lead">' + esc(D.party.lead) + '</p>' +
+    D.party.list.map(function (x) { return '<div class="pcard"><b>' + esc(x.t) + '</b><small>' + esc(x.w) + '</small><p>' + esc(x.d) + '</p></div>'; }).join('') +
+    '<p class="exn">' + esc(D.party.note) + '</p></section>' + more + '</div>';
+  return header('エステリオだからできること') + '<div class="es"><section class="eh hub"><small>' + esc(D.hub.ey) + '</small><h3>' + br(D.hub.t) + '</h3><p>' + esc(D.hub.d) + '</p></section><div class="kinds">' +
+    D.kinds.map(function (k) { return '<a href="#/esterio/' + k.id + '"><img src="' + esc(k.img) + '" alt="" loading="lazy"><span><b>' + esc(k.t) + '</b>' + esc(k.c) + '</span></a>'; }).join('') +
+    '</div><div class="esend"><b>気になるものがあれば、</b><br>今日のチャペル(花嫁フェス会場)で<br>気軽に話しかけてください。</div></div>';
+}
+function vEsterioTheme() {
   var D = VM.esterio, P = 'shindan/photos/', br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
   var img = function (f, w) { return '<img src="' + P + esc(f) + '.jpg" alt="" width="900" height="508" loading="lazy" decoding="async">'; };
-  return header('ヴィラ・エステリオのこと') + '<div class="es">' +
+  return header('テーマ挙式', '#/esterio') + '<div class="es">' +
     '<section class="eh"><small>' + esc(D.hero.ey) + '</small><h3>' + br(D.hero.t) + '</h3><p>' + br(D.hero.d) + '</p></section>' +
     '<section class="es-s"><h3>テーマ挙式のつくり方</h3><p class="sub">ふたりのことを聞くところから、はじまります。</p><ol class="flow">' +
     D.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol>' +
@@ -243,7 +260,7 @@ function vEsterio() {
     '<section class="es-s"><h3>テーマ挙式ができる理由</h3><div class="why">' + D.why.map(function (x) { return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join('') + '</div></section>' +
     /* よくある質問は本人「いらない」で外した(12/28、data.js の faq は残置) */
     '<div class="esend"><b>ふたりの物語を、聞かせてください。</b><br>今日のチャペル(花嫁フェス会場)でも、<br>気軽に話しかけてください。</div>' +
-    '<a class="btn sub" href="#/shindan">ふたりの相性診断をしてみる</a></div>';
+    '<a class="btn sub" href="#/shindan">ふたりの相性診断をしてみる</a><p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p></div>';
 }
 
 /* --- ふたりの相性診断(shindan/ の別ページを枠の中で開く。中身は診断スレッドで直し check/copy-shindan.sh で写す) --- */
@@ -885,7 +902,7 @@ function route() {
     case 'places': html = vPlaces(); break;
     case 'fav': html = vFav(); break;
     case 'shindan': html = vShindan(); break;
-    case 'esterio': html = vEsterio(); break;
+    case 'esterio': html = vEsterio(p[1]); break;
     case 'gallery': location.replace('#/map'); return; /* トップのフォトギャラリーは廃止(本人 12/23、重いため) */
     default: html = vHome();
   }
