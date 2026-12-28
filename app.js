@@ -128,19 +128,22 @@ function showSplash() {
 
 /* ---------- 画面 ---------- */
 var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
-/* 見積もり体験(花嫁フェス。抽選会・カラー診断・試着/フォトチケットは見積もり体験の特典として見せる。文言は仮) */
-function vMitsu() {
-  var perk = function (n, t, d) { return '<div class="card" style="margin:0 0 10px"><div class="t"><h4><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:12px;background:#A84A24;color:#fff;font-size:13px;margin-right:8px">' + n + '</span>' + t + '</h4></div><p>' + d + '</p></div>'; };
-  return header('見積もり体験') +
-    '<div style="padding:18px 16px 6px"><p style="font-size:13px;font-weight:700;color:#A84A24;margin:0">甲府花嫁フェス in ヴィラマルシェ</p>' +
-    '<h2 style="font-size:21px;line-height:1.5;margin:4px 0 8px;color:var(--navy)">「結婚式って、いくらかかるの？」<br>を、その場で。</h2>' +
-    '<p style="font-size:14px;line-height:1.8;margin:0">結婚式・フォトウエディングの費用を、ご希望に合わせてその場で見積もります。カップルも、入籍したご夫婦も歓迎です。</p>' +
-    '<p class="meta" style="margin-top:10px">参加無料・予約不要 ／ 1/30(土)・31(日) 10:00〜16:00 ／ チャペル特設カウンター</p></div>' +
-    '<h3 style="font-size:15px;margin:16px 16px 10px;color:var(--navy)">見積もり体験をしたおふたりへ</h3><div style="padding:0 14px">' +
-    perk(1, 'お楽しみ抽選会', '特賞はディズニーペアチケット。マルシェのお買い物ついでに運試しを。') +
-    perk(2, 'プロのパーソナルカラー診断(無料)', 'いちばん似合う「ドレスの色」がわかります。') +
-    perk(3, 'ドレス試着チケット＆エンゲージフォトチケット', '当日はチケットをお渡しします。試着・撮影は後日、ご予約のうえでのご利用です。') +
-    '</div><div style="padding:8px 16px 30px"><p style="font-size:13px;line-height:1.6;margin:0 0 10px;color:var(--mut)">ご成約特典：婚礼をご成約のおふたりに、ドレス2着目をプレゼント(くわしくは当日エステリオブースで)。</p><a class="btn" href="' + FAIR + '" target="_blank" rel="noopener" style="display:block;text-align:center">式場見学・フェアを予約する</a></div>';
+/* マルシェ限定 予約ブース(本人 12/28)。中身は data.js の booking。特典は「かんたん見積もりをした方」と「当日予約してご成約した方」に分ける */
+function vBooking() {
+  var B = VM.booking, ill = function (f) { return '<img src="img/illust/' + f + '.webp" alt="" width="376" height="376">'; };
+  return header('予約ブース') + '<div class="bk2">' +
+    '<p class="lead"><b>マルシェ限定 予約ブース</b>' + esc(B.lead) + '</p>' +
+    '<section class="bkc"><div class="top">' + ill('calc') + '<h3>' + esc(B.title) + '</h3><p>' + esc(B.text) + '</p><p class="tags">' + B.tags.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' +
+    '<a class="btn" href="#/map/@' + VM.places.findIndex(function (p) { return p.kind === 'chapel'; }) + '">ブースの場所をマップで見る</a></div>' +
+    '<h4 class="band"><small>当日、かんたん見積もりをした方の</small>特典はこれ!</h4><ul>' + B.perks.map(function (x, i) {
+      return '<li>' + ill(x.img) + '<div><em>特典 ' + (i + 1) + '</em><b>' + esc(x.t) + '</b><p>' + esc(x.d) + '</p></div></li>';
+    }).join('') + '</ul><p class="nt">' + B.notes.map(esc).join('<br>') + '</p>' +
+    '<h4 class="band deal"><small>当日ブースで予約して、ご成約した方の</small>特典はこれ!</h4><div class="deal2">' + ill('dress') + '<b>' + esc(B.deal.t) + '</b><p>' + esc(B.deal.d) + '</p></div></section>' +
+    '<div class="card"><h4>どんな見積もりができる?</h4><p>' + esc(B.about) + '</p></div>' +
+    '<p class="lead s">日程を決めて、ゆっくり見学したい方は</p><a class="btn sub" href="' + FAIR + '" target="_blank" rel="noopener">式場見学を予約する</a>' +
+    VM.events.filter(function (e) { return !e.booking; }).map(function (e) {
+      return '<div class="card"><h4>' + esc(e.title) + '</h4><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p></div>';
+    }).join('') + '</div>';
 }
 /* ご来場の前に(駐車場・悪天候時・お支払い)。文言は data.js の event.info */
 function infoHtml() {
@@ -157,11 +160,11 @@ function vHome() {
     '<nav class="menu">' +
     '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
     '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
-    '<a href="#/ws"><span class="ic">✿</span><b>館内イベント</b><small>当日のイベント・催し</small></a>' +
+    '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>披露宴タイプ診断</b><small>ふたりらしい披露宴がわかる</small></a>' +
     '<a href="' + FAIR + '" target="_blank" rel="noopener" style="--navy:#5E9FC2"><span class="ic">✎</span><b>' + '式場を見学する' + '</b><small>まずは見てみたい</small></a>' +
-    '<a href="#/mitsumori" style="--navy:#A84A24"><span class="ic">¥</span><b>見積もり体験</b><small>費用を知りたい</small></a>' +
-    '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　婚礼をご成約のおふたりに、ドレス2着目をプレゼント。くわしくは当日エステリオブースでご案内します。</p>' + infoHtml() + tip +
+    '<a href="#/booking" style="--navy:#A84A24"><span class="ic">¥</span><b>予約ブース</b><small>マルシェ限定・その場で見積もり</small></a>' +
+    '</nav>' + '<p style="margin:-6px 16px 14px;padding:10px 12px;border-radius:12px;background:#EAF3F8;font-size:13px;line-height:1.6;color:var(--navy)"><b style="color:#3F7FA3">ご成約特典</b>　当日、予約ブースで予約してご成約した方に、' + esc(VM.booking.deal.t) + '。' + esc(VM.booking.deal.d) + '。</p>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
 
@@ -288,7 +291,7 @@ function kcSheet() { gSheet('kc'); }
 /* ジャンルの一覧(縦並び)。名前を押すとお店、右のピンを押すとマップのその場所へ */
 var PINI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 function gSheet(k) {
-  if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1A6A8E"><h3>フリーマーケット</h3><p>会場はマップの「フリマ会場」の建物の中です。</p>' + fleaRows() + '</div>'); return; }
+  if (k === 'flea') { openSheet('<div class="kcs" style="--g:#1A6A8E"><h3>フリーマーケット</h3><p>会場は「' + esc(VM.flea.venue) + '」です。マップの「フリマ会場」の印の所です。</p>' + fleaRows() + '</div>'); return; }
   var L = shops.filter(function (s) { return (okDay(s) || isNext(s)) && (k === 'fav' ? isFav(s) : s.g === k); }), N = L.filter(isNext).length;
   var t = k === 'kc' ? 'キッチンカー' : k === 'fav' ? '♥ お気に入り' : G[k].ja;
   var note = 'お店の名前を押すと紹介、右の印を押すとマップでその場所に移動します。';
@@ -588,7 +591,7 @@ function shopSheet(s, from) {
 function spotSheet(p) { openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3><img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200"><p style="margin:8px 0 0;font-size:12.5px;color:var(--mut)">マップのカメラの印のあたりから見た景色です。</p>'); }
 function placeSheet(p) {
   var ph = p.img ? '<img class="spimg" src="img/spots/' + esc(p.img) + '.jpg" alt="' + esc(p.name) + 'の写真" width="1600" height="1200">' : '';
-  // チャペルでは、data.js の館内イベントのうち場所がチャペルのものを案内する
+  // チャペルでは、data.js の events のうち場所がチャペルのものを案内する
   if (p.kind === 'chapel') ph += VM.events.filter(function (e) { return (e.place || '').indexOf('チャペル') === 0; }).map(function (e) {
     return '<div class="chev"><h4>' + esc(e.title) + '</h4><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p>' + (e.href ? '<a class="btn" style="background:#A84A24" href="' + esc(e.href) + '">' + esc(e.btn || 'くわしく見る') + '</a>' : '') + '</div>';
   }).join('');
@@ -692,15 +695,8 @@ function fleaSvg() {
   return s + '</svg>';
 }
 function vFlea() {
-  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">ホールの区画(全' + VM.flea.layout.length + '区画)</p>' + fleaSvg() +
-    '<div class="fleainfo" id="fi">出品ジャンルは決まりしだい掲載します。</div></div>';
-}
-
-/* --- 体験・イベント --- */
-function vWs() {
-  return header('館内イベント') + '<div class="cards">' + (VM.events.length ? VM.events.map(function (e) {
-    return '<div class="card"><div class="t"><h4>' + esc(e.title) + '</h4></div><p class="meta">' + esc([e.time, e.place].filter(Boolean).join(' ／ ')) + '</p><p>' + esc(e.text) + '</p>' + (e.href ? '<a class="btn" href="' + esc(e.href) + '">' + esc(e.btn || 'くわしく見る') + '</a>' : '') + '</div>';
-  }).join('') : '<p class="empty">内容が決まりしだい掲載します。</p>') + '</div>';
+  return header('フリーマーケット') + '<div class="flea"><p class="sec-t" style="text-align:center;margin:0 0 10px">会場: ' + esc(VM.flea.venue) + '(全' + VM.flea.layout.length + '区画)</p>'  + fleaSvg() +
+    '<div class="fleainfo" id="fi">出品ジャンルは決まりしだい掲載します。</div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a></div>';
 }
 
 /* --- お気に入り --- */
@@ -755,8 +751,8 @@ function route() {
     case 'search': html = vSearch(); after = renderRes; break;
     case 'shop': html = vShop(byCode[decodeURIComponent(p[1] || '').toUpperCase()]); break;
     case 'flea': html = vFlea(); break;
-    case 'ws': html = vWs(); break;
-    case 'mitsumori': html = vMitsu(); break;
+    case 'booking': html = vBooking(); break;
+    case 'ws': case 'mitsumori': location.replace('#/booking'); return; /* 旧「館内イベント」「見積もり体験」 */
     case 'read': html = vShindan(); break; // 旧「ヴィラ・エステリオのこと」は診断に置き換え
     case 'places': html = vPlaces(); break;
     case 'fav': html = vFav(); break;
