@@ -159,6 +159,7 @@ function vBooking() {
   var B = VM.booking, ill = function (f) { return '<img src="img/illust/' + f + '.webp" alt="" width="376" height="376">'; };
   return header('予約ブース') + '<div class="bk2">' +
     '<p class="lead"><b>マルシェ限定 予約ブース</b>' + esc(B.lead) + '</p>' +
+    '<figure class="bkph"><img src="img/spots/chapel-in.jpg" alt="自然光のチャペル" width="828" height="590"><figcaption>予約ブースはチャペルの中にあります</figcaption></figure>' +
     '<section class="bkc"><div class="top">' + ill('calc') + '<h3>' + esc(B.title) + '</h3><p>' + esc(B.text) + '</p><p class="tags">' + B.tags.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' +
     '<a class="btn" href="#/map/@' + VM.places.findIndex(function (p) { return p.kind === 'chapel'; }) + '">ブースの場所をマップで見る</a></div>' +
     '<h4 class="band"><small>当日、かんたん見積もりをした方の</small>特典はこれ!</h4><ul>' + B.perks.map(function (x, i) {
