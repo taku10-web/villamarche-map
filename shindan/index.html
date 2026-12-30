@@ -451,7 +451,7 @@ function ideas(st,name){
   return out.concat(galType(k4,out).slice(0,6-out.length))})();
  const galRest=Object.keys(TAG).filter(f=>!galMain.includes(f)&&ls.some(l=>TAG[f].includes(l.id))).sort((a,b)=>fit4(b,k4)-fit4(a,k4));
  galRest.forEach(f=>why[f]=(ls.find(l=>TAG[f][0]===l.id)||ls.find(l=>TAG[f].includes(l.id))).id);
- const row=(h,f)=>`<dt>${h}</dt><dd>${ls.map(l=>`<span>${f(l)}</span>`).join('')}</dd>`;
+ const row=(h,f)=>`<dt>${h}</dt><dd>${ls.map(l=>`<span class="fit">${f(l)}</span>`).join('')}</dd>`;
  return `<div class="sec wish"><h2 class="ka">参考に、<wbr>ふたりの「好き」を<wbr>叶えるなら</h2>
  <p class="small">ヴィラ・エステリオは、ふたりのわがままを叶える式場。好きなものを、そのまま披露宴にできます。</p>
  <div class="plan"><b class="fit">${ls.map(l=>l.rn||l.n).join(' × ')}</b><span class="small">「${name}」のふたりへの提案</span>
