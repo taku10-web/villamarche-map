@@ -679,7 +679,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 function favHit(s) { return '<div class="favw"><span>お気に入り</span><button type="button" class="fav favi" data-fav="' + esc(s.code) + '" aria-pressed="' + isFav(s) + '" aria-label="お気に入り">' + favTxt(isFav(s)) + '</button></div>'; }
 function mapHit(s) {
   var t = (s.ig2 ? 75.97 : (s.igt || 76.4)) - 14.5;
-  return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>マップで見る ›</span></a>';
+  return '<a class="mphit" href="#/map/' + esc(s.code) + '" style="top:' + t.toFixed(2) + '%;' + gv(s.g) + '" aria-label="' + esc(s.name) + 'の場所をマップで見る"><span><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + (s.booth ? '<b>' + esc(s.booth) + '</b>' : '') + 'マップ<i>で見る</i> ›</span></a>';
 }
 function igHit(s) {
   if (!s.ig) return '';
