@@ -8,65 +8,135 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F2F8FB,#101a22);--card:light-dark(#fff,#18252f);--ink:light-dark(#1F2E3A,#e8f0f5);--sub:light-dark(#55697a,#a9bccb);--blue:#5E9FC2;--dk:light-dark(#2F6F92,#8cc3e0);--pale:light-dark(#DCEBF3,#22394a);--navy:light-dark(#1F2E3A,#0b1218)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#F2F8FB;--card:#fff;--ink:#1F2E3A;--sub:#55697a;--blue:#5E9FC2;--dk:#2F6F92;--pale:#E4F0F6;--line:#D5E4EC;--p1:#2F6F92;--p2:#C2566B;--p2b:#FBEDEF}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
-main{max-width:520px;margin:0 auto;min-height:100vh;background:var(--card)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--card)}
 .en{font-family:"Cormorant Garamond",serif;letter-spacing:.04em}
-.hero{position:relative;height:46vh;min-height:280px;overflow:hidden}
-.hero img{width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,var(--card))}
-.pad{padding:0 22px 28px}
-h1{font-size:30px;line-height:1.25;margin:-28px 0 8px;position:relative;z-index:1}
-h2{font-size:22px;line-height:1.4;margin:6px 0 14px}
-.kick{color:var(--blue);font-size:17px;margin:0}
-p{margin:0 0 12px}
-.small{font-size:13px;color:var(--sub)}
-button,.btn{display:block;width:100%;min-height:52px;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;padding:13px 18px;margin:10px 0}
-.pri{background:var(--blue);color:#fff}
-.dark{background:#1F2E3A;color:#fff}
-.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--blue)}
-button:focus-visible,.btn:focus-visible{outline:3px solid #1F2E3A;outline-offset:3px}
-.opt{background:var(--pale);color:var(--ink);border-radius:16px;text-align:left;font-weight:500;padding:14px 18px;border:2px solid transparent}
-.opt:active{border-color:var(--blue)}
-.bar{height:6px;background:var(--pale);border-radius:9px;margin:22px 0 10px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
-.who{display:inline-block;background:#1F2E3A;color:#fff;border-radius:999px;font-size:13px;padding:2px 12px;margin-bottom:6px}
-.field{display:block;margin:8px 0 14px}
-.field input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--pale);background:var(--bg);color:var(--ink)}
-.res{border-radius:20px;overflow:hidden;margin:8px 0 18px;background:var(--bg)}
-.res .top{padding:22px 20px;color:#fff}
-.res .top .en{font-size:20px;opacity:.9}
-.res .top b{display:block;font-size:26px;line-height:1.3;margin:2px 0 6px}
-.res .body{padding:18px 20px}
-.res ul{margin:6px 0 4px;padding-left:1.2em}
-.res li{margin:4px 0}
-.pon{margin:0 0 14px;padding-left:1.2em;font-size:16px;line-height:1.6}.pon li{margin:2px 0}.pon .sub{margin:0 0 0 6px}.cpn{margin-top:10px;font-size:16px;font-weight:500;line-height:1.35;opacity:.92}.cpn i{display:block;font-style:normal;font-size:12px;opacity:.7;margin:1px 0}.fit{display:block;white-space:nowrap;overflow:hidden}.pgal{margin:18px 0 6px}.pgal h3{font-size:15px;margin:0 0 8px}.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.strip figure{flex:none;margin:0;scroll-snap-align:start}.strip.all{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.strip.all img{width:100%;height:auto;max-width:100%}.strip.all figcaption{white-space:normal}
-.strip figcaption{font-size:12.5px;color:var(--sub);margin-top:4px;white-space:nowrap}.strip img{display:block;flex:none;height:190px;width:auto;max-width:none;border-radius:12px;scroll-snap-align:start;cursor:zoom-in}.lbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.lbox img{max-width:96vw;max-height:90vh;object-fit:contain}.catch{font-weight:700;font-size:17px;line-height:1.6;margin:6px 0 10px;word-break:keep-all}.catch span{font-weight:400;font-size:14px;color:var(--sub)}.mix{display:flex;gap:8px;margin:10px 0 16px}.match{background:#fff;border:1px solid var(--pale);border-radius:16px;padding:6px 16px 10px;margin:12px 0 8px}.match h3{font-size:15px;margin:14px 0 6px;color:var(--ink);border-left:4px solid var(--blue);padding-left:8px;line-height:1.4}.match ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.6}.match .care{background:var(--bg);border-radius:12px;padding:10px 12px;margin:6px 0 10px}.match .care b{display:inline;font-size:14px;margin-bottom:4px;background:linear-gradient(transparent 62%,light-dark(#cfe3ef,#2d4a5e) 62%)}.match .care b+.pit{margin-top:8px}.match .care .pit{margin:6px 0 0}.match .pit{font-size:14px;line-height:1.6;margin:4px 0 8px}.match .pit .do{background:none;border:1.5px solid var(--dk);color:var(--dk);font-weight:700}.match .pit span{display:inline-block;font-size:11.5px;font-weight:700;background:var(--dk);color:light-dark(#fff,#101a22);border-radius:999px;padding:1px 9px;margin-right:6px}
-.mix div{flex:1;border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.4}
-.mix b{display:block;font-size:15px}
-.gauge{margin:10px 0 18px}
-.gauge div{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
-.gauge span{width:9.5em;flex:none;font-size:12.5px}
-.gauge em{flex:1;height:10px;border-radius:9px;background:var(--pale);overflow:hidden}
-.gauge em i{display:block;height:100%}
-.gift{border:2px dashed var(--blue);border-radius:16px;padding:16px 18px;margin:18px 0}
-.gift b{color:var(--blue)}
-.hide{display:none}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
-.axes{margin:10px 0 18px}.ax{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}.ax span{width:6.8em;flex:none;color:var(--sub)}.ax span:last-child{text-align:right;width:7.6em}.ax span.on{color:var(--ink);font-weight:700}.ax em{flex:1;height:10px;border-radius:9px;background:var(--pale);overflow:hidden}.ax em i{display:block;height:100%;background:var(--blue)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.chip{width:auto;display:inline-block;min-height:44px;margin:0;padding:8px 16px;border-radius:999px;background:var(--pale);color:var(--ink);font-weight:500;border:2px solid transparent}.chip.on{background:#1F2E3A;color:#fff}button:disabled{opacity:.45;cursor:default}.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4px 12px}.gal img{flex:none;width:78%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;scroll-snap-align:start}
-.more{display:table;width:auto;min-height:40px;margin:12px 0 0;padding:8px 16px;background:rgba(255,255,255,.22);color:#fff;font-size:14px;border-radius:999px}
-.mix button{flex:1;margin:0;border-radius:14px;padding:10px 12px;color:#fff;font-size:13px;line-height:1.4;text-align:left;font-weight:500;min-height:0}.mix button b{display:block;font-size:15px}.mix button u{font-size:12px;opacity:.9}
-#sheet{position:fixed;inset:0;background:rgba(15,25,32,.55);display:none;align-items:stretch;justify-content:center;z-index:9}#sheet.open{display:flex}
-.sh{background:var(--card);width:100%;max-width:520px;height:100%;overflow-y:auto;outline:none}.sh .x{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;padding:8px;margin-bottom:-60px}.sh .x button{width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:22px;line-height:1}
-.sh h3{font-size:16px;margin:18px 0 6px}.sh ul{margin:0;padding-left:1.2em}
-.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--pale);border-radius:999px;padding:2px 12px;font-size:13px}
-.pair{background:var(--bg);color:var(--ink);border:2px solid;border-radius:16px;text-align:left;font-weight:400;padding:12px 16px;margin:8px 0}.pair small{display:block;color:var(--sub)}.pair b{display:block;font-size:17px}.pair span{font-size:13px;color:var(--sub)}
-.sub{display:inline-block;font-size:12px;background:var(--pale);border-radius:999px;padding:0 8px;margin-right:6px}
-.chip small{display:block;font-size:11px;font-weight:400;opacity:.75;line-height:1.3}
-.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}.lgrid .chip{width:100%;min-height:52px;padding:6px 4px;font-size:14px;text-align:center;letter-spacing:-.02em;line-height:1.3;border-radius:14px;display:flex;align-items:center;justify-content:center}@media(max-width:340px){.lgrid .chip{font-size:12.5px}}
+.pad{padding:0 20px 32px}
+.full{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.in{animation:in .28s ease-out both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:32px;line-height:1.3;margin:0 0 8px;letter-spacing:.02em}
+h2{font-size:22px;line-height:1.45;margin:0 0 12px;text-wrap:balance}
+.ka{word-break:keep-all;overflow-wrap:anywhere}
+p{margin:0 0 12px}p,dd,li{text-wrap:pretty}
+.small{font-size:13.5px;line-height:1.65;color:var(--sub)}
+.fit{display:block;white-space:nowrap;overflow:hidden}
+button,.btn{display:block;width:100%;min-height:54px;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:16px;color:inherit;cursor:pointer;text-align:center;padding:12px 18px;margin:10px 0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pri{background:var(--dk);color:#fff}
+.ghost{background:#fff;color:var(--dk);border:1.5px solid var(--blue)}
+.link{background:none;color:var(--dk);min-height:44px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px;margin:2px 0;padding:8px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}.chip:disabled{opacity:.6}
+.art{display:block;width:100%;height:auto;aspect-ratio:1}
+
+/* トップ */
+.hero{position:relative;height:25vh;min-height:180px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:60%;background:linear-gradient(rgba(255,255,255,0),#fff 92%)}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 72%;display:block}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:-64px -8px 12px;position:relative;z-index:1}
+.lead{font-weight:500;font-size:16px;line-height:1.7;margin:0 0 14px;word-break:keep-all}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 18px;padding:10px 0;border:1px solid var(--line);border-width:1px 0;text-align:center;font-size:13px;color:var(--sub);line-height:1.4}
+.facts b{display:block;font-size:19px;color:var(--ink)}
+.facts span+span{border-left:1px solid var(--line)}
+
+/* 質問 */
+.qh{display:flex;align-items:center;gap:10px;padding:14px 0 6px}
+.qh .bk{width:44px;height:44px;min-height:44px;flex:none;margin:0 0 0 -10px;padding:0;font-size:26px;line-height:1;background:none;color:var(--dk)}
+.bar{flex:1;height:8px;background:var(--pale);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--w,var(--p1));border-radius:9px;transition:width .3s}
+.qh span{flex:none;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}.qh span b{color:var(--ink);font-size:17px}
+.who{display:inline-block;align-self:center;background:var(--w,var(--p1));color:#fff;border-radius:999px;font-size:14px;font-weight:700;padding:3px 16px}
+.qb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 0 6vh}
+.qb h2{font-size:25px;text-align:center;margin:16px 0 26px}
+.opt{display:flex;align-items:center;justify-content:center;min-height:92px;margin:0 0 14px;padding:16px 18px;border-radius:20px;background:#fff;border:2px solid var(--line);font-size:18px;font-weight:700;line-height:1.5;text-wrap:balance;transition:background .12s,border-color .12s}
+.opt.on{background:var(--w,var(--p1));border-color:var(--w,var(--p1));color:#fff}
+@media (hover:hover){.opt:hover{border-color:var(--w,var(--p1))}}
+.qb .small{text-align:center;margin:4px 0 0}
+.center{text-align:center;align-items:stretch;justify-content:center}
+.center .art{width:200px;margin:0 auto 12px}
+
+/* 名前・好きなもの */
+.field{display:block;margin:0 0 16px;font-weight:700;font-size:15px}
+.field input{display:block;width:100%;font:inherit;font-weight:500;font-size:17px;margin-top:6px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.field input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.chip{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:6px 4px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:14px;font-weight:500;line-height:1.3}
+.chip.on{background:var(--dk);border-color:var(--dk);color:#fff;font-weight:700}
+@media(max-width:340px){.chip{font-size:12.5px}}
+.dock{position:sticky;bottom:0;margin:0 -20px;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}.dock button{margin:0}
+
+/* 結果 */
+.duo{padding:26px 20px 24px;margin:0 -20px;background:linear-gradient(90deg,#E4F0F6,#FBEDEF);text-align:center}
+.duo>.small{margin:0 0 2px;color:var(--ink)}
+.duo h1{font-size:27px;margin:0 0 14px;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.per{min-height:0;margin:0;padding:10px 10px 12px;border-radius:20px;background:#fff;font-weight:500;font-size:14px;line-height:1.5}
+.per .nm{display:block;color:var(--w);font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.per b{font-size:16px;line-height:26px}
+.per u{display:block;font-size:13px;color:var(--sub);text-underline-offset:3px;margin-top:4px}
+.score{display:flex;align-items:center;gap:14px;margin:18px 0 0;text-align:left}
+.score strong{flex:none;font:600 54px/1 "Cormorant Garamond",serif;color:var(--ink)}.score strong small{font-size:28px}
+.score div{flex:1;font-size:14px;font-weight:700}
+.score em{display:block;height:12px;border-radius:9px;background:#fff;overflow:hidden;margin-top:4px}.score em i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--p1),var(--p2))}
+.sec{padding:30px 0 0}
+.sec h2{margin:0 0 10px}
+.say{font-size:17px;line-height:1.8;margin:0}
+.scene{list-style:none;margin:14px 0 0;padding:0}
+.scene li{position:relative;margin:0 0 10px;padding:14px 16px;border-radius:16px;background:var(--bg);line-height:1.7}
+.ax{margin:0 0 20px}
+.ax p{display:flex;justify-content:space-between;margin:0 0 6px;font-size:15px;font-weight:500;line-height:1.4;color:var(--sub)}.ax p .on{color:var(--ink);font-weight:700}
+.ax em{display:block;position:relative;height:8px;border-radius:9px;background:var(--pale)}
+.ax em::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;background:#B9CEDA}
+.ax i{position:absolute;z-index:1;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;background:var(--w);box-shadow:0 1px 4px rgba(31,46,58,.3)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 16px;font-size:14px}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--w);margin-right:6px}
+.care{margin:0 0 16px;border:1.5px solid var(--line);border-radius:20px;overflow:hidden}
+.care header{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;background:var(--t);font-weight:700;font-size:17px;line-height:1.4}
+.care header .art{width:72px;flex:none}.care header small{display:block;font-size:14px;font-weight:500}
+.care dl{margin:0;padding:4px 16px 14px}
+.care dt{margin:14px 0 4px;font-weight:700;font-size:15px;color:var(--w)}
+.care dd{margin:0;line-height:1.7}
+.care dd+dd{margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--bg)}
+.care dd small{display:block;font-size:13px;font-weight:700;color:var(--sub)}
+.solo{padding:22px 20px 24px;margin:0 -20px;text-align:center;background:var(--t)}
+.solo .art{width:240px;max-width:68vw;margin:0 auto 6px}
+.solo h1{font-size:28px;margin:0 0 6px}
+.solo p{margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.tags span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 13px;font-size:14px;font-weight:500}
+h3{font-size:17px;margin:24px 0 6px;line-height:1.5}
+.ul{margin:0;padding:0;list-style:none}.ul li{position:relative;padding-left:20px;margin:0 0 6px;line-height:1.7}.ul li::before{content:"";position:absolute;left:3px;top:.72em;width:8px;height:8px;border-radius:50%;background:var(--w,var(--blue))}
+
+/* 好きを叶えるなら */
+.wish{border-top:1px solid var(--line);margin-top:34px}
+.plan{border-radius:20px;background:var(--bg);padding:18px;margin:14px 0}
+.plan>b{font-size:19px;line-height:1.5}
+.plan dl{display:grid;grid-template-columns:3.4em 1fr;gap:12px 6px;margin:12px 0}
+.plan dt{font-weight:700;font-size:15px;color:var(--dk)}.plan dd{margin:0;line-height:1.6}.plan dd span{display:block;margin:0 0 4px}
+.plan p{margin:0;padding-top:12px;border-top:1px solid var(--line)}
+.pgal h3{margin-top:22px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 8px;scroll-padding:20px}
+.strip figure{flex:none;margin:0;scroll-snap-align:start}
+.strip img{display:block;height:200px;width:auto;max-width:none;border-radius:14px;cursor:zoom-in}
+.strip figcaption{font-size:13.5px;color:var(--sub);margin-top:6px;white-space:nowrap}
+.strip.all{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.strip.all img{width:100%;height:auto;max-width:100%}.strip.all figcaption{white-space:normal;line-height:1.5}
+.gift{border-radius:20px;background:#FFF7E8;padding:18px;margin:24px 0 14px}
+.lbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.lbox img{max-width:96vw;max-height:90vh;object-fit:contain}
+
+/* 16タイプ一覧・くわしく・ご宴会 */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tcell{margin:0;padding:10px 10px 14px;border-radius:20px;background:var(--t);font-size:14px;line-height:1.5;min-height:0}
+.tcell small{display:block;font-weight:500;font-size:13px;color:var(--sub)}
+#sheet{position:fixed;inset:0;background:rgba(15,25,32,.55);display:none;justify-content:center;z-index:9}#sheet.open{display:flex}
+.sh{background:#fff;width:100%;max-width:520px;height:100%;overflow-y:auto;outline:none;overscroll-behavior:contain}
+.sh .x{position:sticky;top:0;z-index:2;height:0}.sh .x button{position:absolute;right:10px;top:10px;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;background:#fff;color:var(--ink);font-size:24px;line-height:1;box-shadow:0 1px 6px rgba(31,46,58,.25)}
+.sh .solo{margin:0}
+.res{border-radius:20px;overflow:hidden;margin:0 0 16px;background:var(--bg)}
+.res .top{padding:18px 18px 16px;color:#fff;line-height:1.5}.res .top b{display:block;font-size:21px;line-height:1.4}
+.res .body{padding:16px 18px}
+@media (prefers-reduced-motion:reduce){.in{animation:none}.bar i,.opt{transition:none}}
+@media(max-width:350px){.two{gap:8px;margin:0 -10px}.per{padding:8px 5px 10px}.per b{font-size:14px;letter-spacing:-.03em}}
+@media(max-width:350px){.tcell{padding:8px 5px 12px;font-size:13.5px;letter-spacing:-.03em}}
+@media(max-width:350px){.tcell .fit{white-space:normal;font-size:13px}}
 </style>
 </head>
 <body>
@@ -81,7 +151,6 @@ const AX=[
  {a:'L',b:'G',an:'論理派',bn:'共感派',ad:'筋道を立てて考えて決める',bd:'人の気持ちを大切にして決める'},
  {a:'F',b:'E',an:'自由派',bn:'計画派',ad:'その場の流れを楽しむ',bd:'計画を立ててきちんと進める'}
 ];
-const COL={AL:'#6B6FB0',AG:'#C8643B',CL:'#5E9FC2',CG:'#B9862E'};
 const TC={"WALF": "#C64C39", "WAGE": "#A06522", "WCGF": "#877222", "WCLF": "#976A49", "WALE": "#37815C", "HALE": "#327E85", "WCGE": "#3C78B4", "HCGE": "#5C7E44", "HCGF": "#AC6039", "HAGE": "#447E74", "HAGF": "#BC4E72", "WCLE": "#AE5689", "HALF": "#7B65BD", "WAGF": "#955DB1", "HCLE": "#636FAB", "HCLF": "#A16363"};
 const tc=k=>TC[k]||'#1F2E3A';
 const T={
@@ -184,49 +253,77 @@ function save(){try{localStorage.setItem('vm-shindan2',JSON.stringify(S));if(S.s
 function last(){try{const d=JSON.parse(localStorage.getItem('vm-shindan-last'));return d&&d.step==='res'?d:null}catch(e){return null}}
 function load(){try{const d=JSON.parse(localStorage.getItem('vm-shindan2')||sessionStorage.getItem('vm-shindan2'));if(d&&d.step)Object.assign(S,d)}catch(e){}}
 
+// 16タイプの動物(絵は types/<タイプ>.webp)
+const AN={WALF:'きつね',WALE:'とら',WAGF:'うさぎ',WAGE:'ライオン',WCLF:'さる',WCLE:'ペンギン',WCGF:'くま',WCGE:'しか',HALF:'ねこ',HALE:'ふくろう',HAGF:'はりねずみ',HAGE:'ひつじ',HCLF:'ビーバー',HCLE:'しば犬',HCGF:'コアラ',HCGE:'カピバラ'};
+const art=(k,alt)=>`<img class="art" src="types/${k}.webp" width="480" height="480" alt="${alt?AN[k]+'のイラスト':''}">`;
+const tint=k=>'#'+tc(k).slice(1).match(/../g).map(h=>Math.round(255-(255-parseInt(h,16))*.14).toString(16).padStart(2,'0')).join('');
+const one=t=>t.replace(/ふたり$/,'人');
+const tags=k=>`<div class="tags">${[...k].map((c,i)=>`<span>${c===AX[i].a?AX[i].an:AX[i].bn}</span>`).join('')}</div>`;
+const PW=['--w:var(--p1);--t:#E4F0F6','--w:var(--p2);--t:var(--p2b)'];
+let warm=0;
+function preload(){if(warm)return;warm=1;ORD.forEach(k=>{new Image().src=`types/${k}.webp`})}
+
 function render(){
  save();scrollTo(0,0);
- const V={top,names,q:question,swap,res:result,enkai,likes};(V[S.step]||top)();
+ const V={top,names,q:question,swap,res:result,enkai,likes,types};(V[S.step]||top)();
+ requestAnimationFrame(()=>fitAll(app));
 }
 function top(){
+ const L=last();
  app.innerHTML=`<div class="hero"><img src="hero.jpg" alt="ヴィラ・エステリオの入口とガーデン"></div>
- <div class="pad"><h1>ふたりの<br>相性診断</h1>
- <p class="kick en">VILLA Marché × VILLA ESTERIO</p>
- <p class="catch">ふたりのこと、<wbr>もっとわかる。<br><span>2択の質問12問で、<wbr>16タイプの性格と、<wbr>ふたりの相性がわかります。<wbr>2分ほどで終わります。</span></p>
- <p class="small">おまけに、ふたりの好きなものを叶えた披露宴の実例も、参考にご紹介します。</p>
- ${last()?`<button class="dark" id="last">前回の診断結果を見る</button>`:''}
- <button class="pri" data-m="2">${last()?'もう一度、':''}ふたりで答える(相性がわかる)</button>
+ <div class="pad"><div class="cast">${['WAGF','WALF','HCLE','HCGE'].map(k=>art(k)).join('')}</div>
+ <h1>ふたりの相性診断</h1>
+ <p class="lead">2択の質問に答えるだけで、<wbr>ふたりの性格と相性が<wbr>わかります。</p>
+ <div class="facts"><span><b>12問</b>ひとりずつ</span><span><b>約2分</b>で終わる</span><span><b>16タイプ</b>の性格</span></div>
+ <button class="pri" data-m="2">ふたりで答える</button>
  <button class="ghost" data-m="1">ひとりで答える(タイプだけ)</button>
- <button class="dark" id="enk">ご家族のお祝い・ご宴会のご提案を見る</button></div>`;
+ ${L?`<button class="link" id="last">前回の診断結果を見る</button>`:''}
+ <button class="link" id="typ">16タイプの一覧を見る</button>
+ <p class="small" style="margin:14px 0 6px">おまけに、ふたりの好きなものを叶えた披露宴の実例も、参考にご紹介します。</p>
+ <button class="link" id="enk">ご家族のお祝い・ご宴会のご提案を見る</button></div>`;
  document.getElementById('enk').onclick=()=>{S.step='enkai';render()};
+ document.getElementById('typ').onclick=()=>{S.step='types';render()};
  const lb=document.getElementById('last');if(lb)lb.onclick=()=>{Object.assign(S,last());S.step='res';render()};
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;S.ans=[[],[]];S.likes=[];S.who=0;S.step=S.mode===2?'names':'q';render()});
 }
+function types(){
+ app.innerHTML=`<div class="pad in" style="padding-top:26px"><h2>16タイプの一覧</h2>
+ <p class="small">気になるタイプを押すと、くわしく見られます。</p>
+ <div class="tgrid">${ORD.map(k=>`<button class="tcell" style="--t:${tint(k)}" data-type="${k}">${art(k)}<b class="fit">${T[k].n}</b><small>${AN[k]}</small></button>`).join('')}</div>
+ <button class="ghost" id="back" style="margin-top:22px">相性診断にもどる</button></div>`;
+ document.getElementById('back').onclick=()=>{S.step='top';render()};
+}
 function names(){
- app.innerHTML=`<div class="pad" style="padding-top:28px"><h2>ふたりのお名前(ニックネームでOK)</h2>
- <label class="field">ひとりめ<input id="n0" maxlength="12" value="${esc(S.names[0])}" placeholder="例: たろう"></label>
- <label class="field">ふたりめ<input id="n1" maxlength="12" value="${esc(S.names[1])}" placeholder="例: はなこ"></label>
- <p class="small">ひとりずつ交代で答えます。相手の答えは最後まで見ないでくださいね。</p>
- <button class="pri" id="go">はじめる</button><button class="ghost" id="back">もどる</button></div>`;
- document.getElementById('go').onclick=()=>{S.names=[n0.value.trim(),n1.value.trim()];S.step='q';render()};
+ app.innerHTML=`<div class="pad full in"><div class="qh"><button class="bk" id="back" aria-label="もどる">‹</button></div>
+ <div class="qb"><h2 style="margin-top:0">ふたりのお名前は?</h2>
+ <label class="field">ひとりめ<input id="n0" maxlength="12" value="${esc(S.names[0])}" placeholder="例: たろう" autocomplete="off"></label>
+ <label class="field">ふたりめ<input id="n1" maxlength="12" value="${esc(S.names[1])}" placeholder="例: はなこ" autocomplete="off"></label>
+ <button class="pri" id="go">はじめる</button>
+ <p class="small" style="margin-top:10px">ニックネームでOK。ひとりずつ交代で答えます。<br>相手の答えは、最後まで見ないでくださいね。</p></div></div>`;
+ const v=i=>document.getElementById('n'+i).value.trim();
+ document.getElementById('go').onclick=()=>{S.names=[v(0),v(1)];S.step='q';render()};
  document.getElementById('back').onclick=()=>{S.step='top';render()};
 }
 function question(){
+ preload();
  const i=S.ans[S.who].length,q=Q[i];
- app.innerHTML=`<div class="pad" style="padding-top:8px">
- <div class="bar"><i style="width:${(i/Q.length)*100}%"></i></div>
- ${S.mode===2?`<span class="who">${nm(S.who)}さんの番</span>`:''}
- <p class="small">質問 ${i+1} / ${Q.length}</p><h2>${q.q}</h2>
+ app.innerHTML=`<div class="pad full" style="${PW[S.who]}">
+ <div class="qh"><button class="bk" id="back" aria-label="ひとつもどる">‹</button><div class="bar"><i style="width:${((i+1)/Q.length)*100}%"></i></div><span><b>${i+1}</b> / ${Q.length}</span></div>
+ <div class="qb in">${S.mode===2?`<span class="who">${nm(S.who)}さんの番</span>`:''}
+ <h2>${q.q}</h2>
  ${q.a.map((a,j)=>`<button class="opt" data-j="${j}">${a}</button>`).join('')}
- <p class="small">迷ったら、どちらかといえば近いほうを。</p>
- <button class="ghost" id="back">ひとつもどる</button></div>`;
+ <p class="small">迷ったら、どちらかといえば近いほうを。</p></div></div>`;
+ let done=0;
  app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
-  S.ans[S.who].push(+b.dataset.j);
-  if(S.ans[S.who].length<Q.length)return render();
-  if(S.mode===2&&S.who===0){S.step='swap';return render()}
-  S.step='likes';render();
+  if(done)return;done=1;b.classList.add('on');
+  setTimeout(()=>{
+   S.ans[S.who].push(+b.dataset.j);
+   if(S.ans[S.who].length<Q.length)return render();
+   S.step=S.mode===2&&S.who===0?'swap':'likes';render();
+  },180);
  });
  document.getElementById('back').onclick=()=>{
+  if(done)return;
   if(i>0)S.ans[S.who].pop();
   else if(S.who===1){S.who=0;S.ans[0].pop()}
   else S.step=S.mode===2?'names':'top';
@@ -234,19 +331,21 @@ function question(){
  };
 }
 function swap(){
- app.innerHTML=`<div class="pad" style="padding-top:60px;text-align:center"><h2>${nm(0)}さん、おつかれさま!</h2>
- <p>スマホを ${nm(1)}さんに渡してください。</p>
- <button class="pri" id="go">${nm(1)}さん、はじめる</button></div>`;
+ app.innerHTML=`<div class="pad full in" style="${PW[1]}"><div class="qb center">${art('WAGF')}<h2 style="margin:0 0 8px">${nm(0)}さん、おつかれさま!</h2>
+ <p style="margin-bottom:22px">スマホを${nm(1)}さんに渡してください。</p>
+ <button class="pri" id="go" style="background:var(--w)">${nm(1)}さん、はじめる</button></div></div>`;
  document.getElementById('go').onclick=()=>{S.who=1;S.step='q';render()};
 }
-function card(k,solo){
- const t=T[k],col=tc(k),c=solo?t.c.replace(/ふたり$/,'人'):t.c;
- return `<div class="res"><div class="top" style="background:${col}"><div class="en">TYPE ${k}</div><b class="fit">${t.n}</b>${c}<button class="more" data-type="${k}">このタイプをくわしく見る ›</button></div>
- <div class="body"><p style="margin:0">${t.d}</p></div></div>`;
+// 4つのバランス: 1本の線の上に、ひとりなら1つ、ふたりなら2つの丸を置く
+function gauge(rs){
+ return `<div>${AX.map((a,x)=>{const A=rs.some(r=>r[x]>=.5),B=rs.some(r=>r[x]<.5);let p=rs.map(r=>(1-r[x])*92+4);
+  if(p.length===2&&Math.abs(p[0]-p[1])<1){const c=Math.min(94,Math.max(6,p[0]));p=[c-3.5,c+3.5]}
+  return `<div class="ax"><p><span${A?' class="on"':''}>${a.an}</span><span${B?' class="on"':''}>${a.bn}</span></p><em>${p.map((v,i)=>`<i style="left:${v}%;--w:var(--p${i+1})"></i>`).join('')}</em></div>`}).join('')}</div>`;
 }
-function gauge(r){
- return `<div class="axes">${AX.map((a,x)=>{const p=Math.round(r[x]*100);return `<div class="ax"><span${p>=50?' class="on"':''}>${a.an} ${p}%</span><em><i style="width:${p}%"></i></em><span${p<50?' class="on"':''}>${100-p}% ${a.bn}</span></div>`}).join('')}</div>`;
-}
+const about=k=>{const L=[...k];return `<h3>得意なこと</h3><ul class="ul">${L.map(c=>`<li>${TR[c].s}</li>`).join('')}</ul>
+ <h3>ちょっと苦手なこと</h3><ul class="ul">${L.map(c=>`<li>${TR[c].w}</li>`).join('')}</ul>
+ <h3>恋愛・結婚では</h3><p>${L.map(c=>TR[c].l).join('')}</p>`};
+const face=k=>`<div class="solo" style="--t:${tint(k)}">${art(k,1)}<h1 class="fit">${T[k].n}</h1><p>${one(T[k].c)}</p>${tags(k)}</div>`;
 const MS={W:['にぎやかなのが好き','ゲストも演出もどんどん増えがち','「これだけは」を3つにしぼる'],H:['落ちついた時間が好き','どちらも遠慮して、決めるのが後回しに','決める日を先に決めておく'],A:['人と同じはつまらない派','アイデアが広がりすぎて決まらない','テーマを1つ決めて、そこから選ぶ'],C:['きちんとした王道が好き','無難にまとまりすぎることも','1か所だけ「ふたりらしさ」を入れる'],L:['筋道を立てて決めたい','理由が気になって、決めるのに時間がかかる','決める基準を先にふたりで決める'],G:['人の気持ちを大切にしたい','ゲスト優先で、ふたりのやりたいことが後回しに','ふたりのための時間も1つ入れる'],F:['その場の流れを楽しみたい','準備がぎりぎりになりがち','しめきりだけは先に決めておく'],E:['計画どおりに進めたい','予定を詰めこみすぎて、当日も気が休まらない','進行は人にまかせて、当日は楽しむ']};
 const MD=[[(p,q)=>`${p}さんが場を盛り上げ、${q}さんがゲスト一人ひとりに目を配れる`,'ゲストの人数や演出の量','にぎやかな時間とゆっくり話す時間を、前半と後半で分ける'],[(p,q)=>`${p}さんのアイデアを、${q}さんが形にまとめられる`,'「変わったことをしたい」と「定番がいい」','流れは定番にして、テーマや料理で個性を出す'],[(p,q)=>`${p}さんの冷静さと、${q}さんのやさしさで、ふたりもゲストも納得できる`,'決め方','理由と気持ち、両方を言葉にしてから決める'],[(p,q)=>`${p}さんの身軽さと、${q}さんの計画力で、準備も当日もうまく回る`,'準備の進め方','しめきりだけ決めて、進め方はおたがいにまかせる']];
 const SC=[
@@ -269,9 +368,9 @@ const CR=[
  ['旅行の計画を立てるとき',{FF:'{P}さんも決めすぎたくない派。宿だけ決めて、あとは現地で楽しもう',FE:'{P}さんは決めすぎたくない派。予定に「自由時間」をたっぷり入れてあげて',EE:'{P}さんも計画を立てたい派。ふたりでしおりを作る時間も楽しもう',EF:'{P}さんは計画を立てたい派。行き先と時間だけは、早めに一緒に決めてあげて'}],
  ['しめきりがあるとき',{FF:'{P}さんも直前に本気を出す派。前日はおたがい予定を空けておこう',FE:'{P}さんは直前に本気を出す派。急かすより「手伝えることある?」と声をかけて',EE:'{P}さんも早めに終わらせたい派。ふたりで予定表を共有しておこう',EF:'{P}さんは早めに終わらせたい派。返事や相談は、ぎりぎりまでためずに早めに'}]]];
 const HN={W:['ひとりで休むより、だれかといるほうが回復する','聞いてほしくて、うずうずしている','家にいると、少しそわそわしている'],H:['話しかけられるのも、少ししんどい','まだ自分の中で整理している最中','何も予定がない日が、いちばんのごほうび'],A:['答えはもう決まっていて、背中を押してほしいだけ','話しながら、どんどんワクワクしている','去年と同じだと、少しものたりない'],C:['失敗しないかが、ちょっと心配','先のことが見えないと、少し不安','いつものお決まりが、いちばんうれしい'],L:['ほしいのは、なぐさめより次の一手','「どこがよかったか」まで言われると、いちばんうれしい','ほしいものは、もう決まっている'],G:['答えより、わかってもらえることがうれしい','気づいてもらえるだけで、十分うれしい','何をもらうかより、選んでくれた時間がうれしい'],F:['予定が変わって、むしろちょっと楽しんでいる','きっちり決まった予定を見ると、少し息がつまる','追いこまれてからのほうが、実は集中できる'],E:['頭の中で段取りを組み直していて、余裕がない','予定が決まると、それだけで安心できる','終わっていないことがあると、ずっと気になっている']};
-function careFor(P,Q,pk,qk,pr,qr,seed){
+function careFor(P,Q,pk,qk,pr,qr,seed,w){
  const ord=AX.map((x,i)=>[(pk[i]!==qk[i]?1+Math.abs(pr[i]-qr[i]):0)+Math.abs(pr[i]-.5)+(3-i)*.001,i]).sort((m,n)=>n[0]-m[0]).slice(0,2).map(r=>r[1]);
- return `<div class="care"><b>${P}さんのこと、${Q}さんへ</b>${ord.map(x=>{const n=(seed+x)%3,[h,m]=CR[x][n];let t=m[pk[x]+qk[x]].split('{P}').join(P);const f=t.split('。');if(f.length>1&&f[0].includes('派'))t=f.slice(1).join('。');return `<p class="pit"><span>${h}</span>${P}さんは実は、${HN[pk[x]][n]}。<br><span class="do">${Q}さんは</span>${t}</p>`}).join('')}</div>`}
+ return `<div class="care" style="${PW[w]}"><header>${art(pk)}<span>${P}さんのこと<small>${Q}さんへ</small></span></header><dl>${ord.map(x=>{const n=(seed+x)%3,[h,m]=CR[x][n];let t=m[pk[x]+qk[x]].split('{P}').join(P);const f=t.split('。');if(f.length>1&&f[0].includes('派'))t=f.slice(1).join('。');return `<dt>${h}</dt><dd>実は、${HN[pk[x]][n].replace('実は','')}。</dd><dd><small>${Q}さんができること</small>${t.replace(/。?$/,'。')}</dd>`}).join('')}</dl></div>`}
 const PT=[
 {aa:[['ふたりともにぎやか好きで「あの人も呼ぼう」が止まらず、招待客がどんどん増える','呼ぶ人のルールを、先にふたりで1つ決める'],['ふたりとも盛り上げたくて余興を詰めこみ、ゆっくり話す時間がなくなる','歓談の時間を、先に30分とっておく']],
  bb:[['ふたりとも人前が苦手で「目立つ演出はいいよね…」とゆずり合い、何も決まらない','高砂なしで、テーブルを回る形も考えてみる'],['ふたりとも遠慮がちで、スピーチや受付を頼めず、ぎりぎりまで悩む','お願いしたい人を、1人ずつ書き出してみる']]},
@@ -286,86 +385,82 @@ const PD=[
 [(p,q)=>[`${p}さんの「どうせなら変わったことしようよ」に、${q}さんは「…それ、大丈夫?」`,'変わったことは1つだけ、と決めて楽しむ'],(p,q)=>[`${q}さんの「ふつうはこうだよ」に、${p}さんはちょっとムッ`,'「ふつう」より「ふたりがどうしたいか」で話す']],
 [(p,q)=>[`こだわりたい${p}さんに、${q}さんが「適当でいいんじゃない?」と言って、イラッとされる`,'こだわる所は相手にまかせて、「いいね」と言う'],(p,q)=>[`${q}さんの「ゲストはどう思うかな」に、${p}さんは「まず自分たちでしょ」`,'ふたりの分とゲストの分、こだわりを1つずつ']],
 [(p,q)=>[`${q}さんの手紙の話に、${p}さんが「泣かせにくるじゃん」と茶化して、ムッとされる`,'手紙の時間だけは、まじめに聞く'],(p,q)=>[`${p}さんの「余興はおもしろいほうがいいでしょ」に、${q}さんは「…感動もほしい」`,'前半は笑い、最後は感動。両方入れていい']]];
+// 性格のちがいから出す「こんなふたり」(2つ)と、おたがいにできること
 function match(a,b,ra,rb){
- const sm=[],df=[],pit=[];
- AX.forEach((x,i)=>{if(a[i]===b[i]){sm.push(MS[a[i]][0]);}else{const p=a[i]===x.a?nm(0):nm(1),q=a[i]===x.a?nm(1):nm(0);df.push(MD[i][0](p,q));pit.push([`${MD[i][1]}で意見が分かれそう`,MD[i][2]])}});
- AX.forEach((x,i)=>{if(a[i]===b[i])pit.push([MS[a[i]][1],MS[a[i]][2]])});
- const li=v=>`<ul>${v.map(t=>`<li>${t}</li>`).join('')}</ul>`;
  const rank=AX.map((x,i)=>[(a[i]!==b[i]?Math.abs(ra[i]-rb[i])+.5:Math.min(Math.abs(ra[i]-.5),Math.abs(rb[i]-.5))*2)+(3-i)*.001,i]).sort((m,n)=>n[0]-m[0]).map(r=>r[1]);
  const cs=[...S.ans[0],...S.ans[1]].reduce((t,c,i)=>(t*3+c+i)%9973,7),v=cs%3;
  const sc=rank.slice(0,2).map(i=>{const x=AX[i];if(a[i]!==b[i]){const p=a[i]===x.a?nm(0):nm(1),q=a[i]===x.a?nm(1):nm(0);return SC[i].m[v](p,q)}return SC[i][a[i]===x.a?'a':'b'][v]});
- return `<div class="match"><h3>こんなふたり</h3>${li(sc)}<h3>おたがいの「実は…」と、できること</h3>${careFor(nm(0),nm(1),a,b,ra,rb,cs)}${careFor(nm(1),nm(0),b,a,rb,ra,cs+1)}</div>`;
+ return {scene:`<ul class="scene">${sc.map(t=>`<li>${t}</li>`).join('')}</ul>`,
+  care:careFor(nm(0),nm(1),a,b,ra,rb,cs,0)+careFor(nm(1),nm(0),b,a,rb,ra,cs+1,1)};
 }
 function result(){
- let html='<div class="pad" style="padding-top:28px">';
+ let html='<div class="pad in">';
  if(S.mode===1){
   const r=axes([S.ans[0]]),k=code(r);S.type=k;save();
-  html+=`<p class="small">診断結果</p>${card(k,1)}<p style="margin:0"><b>あなたの4つのバランス</b></p>${gauge(r)}${ideas([...k],T[k].n,tc(k))}`+cta(T[k].n);
+  html+=`${face(k)}<div class="sec" style="--w:${tc(k)}"><h2>どんな人?</h2><p class="say">${T[k].d}</p>${about(k)}</div>
+  <div class="sec"><h2>あなたの4つのバランス</h2>${gauge([r])}</div>${ideas([...k],T[k].n)}`+cta();
  }else{
   const ra=axes([S.ans[0]]),rb=axes([S.ans[1]]),r=axes([S.ans[0],S.ans[1]]);
   const a=code(ra),b=code(rb),k=code(r);S.type=k;save();
   const c=CP[cpKey(a,b)],st=AX.map((_,x)=>a[x]===b[x]?a[x]:'M');
-  const same=AX.filter((_,x)=>a[x]===b[x]).length;
-  const diff=AX.filter((_,x)=>a[x]!==b[x]);
   const pct=Math.round(100-AX.reduce((s,_,x)=>s+Math.abs(ra[x]-rb[x]),0)/4*40);
-  let msg;
-  if(same===4)msg='ふたりのタイプはまったく同じ。やりたいことがそろっているので、準備もすいすい進みそうです。';
-  else if(same===3)msg=`ほとんど同じタイプのふたり。ちがうのは「${diff[0].an}」と「${diff[0].bn}」だけ。そこを両方入れると、もっとふたりらしい披露宴になります。`;
-  else msg=`${diff.map(d=>`「${d.an}」と「${d.bn}」`).join('、')}で、ちがう良さを持ち寄れるふたりです。おたがいの好みを組み合わせた披露宴を、ふたりで考えてみませんか。`;
-  html+=`<p class="small">${nm(0)}さんと${nm(1)}さんの診断結果</p>
-  <div class="mix"><button style="background:${tc(a)}" data-type="${a}">${nm(0)}さん<b class="fit">${T[a].n}</b><u>くわしく ›</u></button><button style="background:${tc(b)}" data-type="${b}">${nm(1)}さん<b class="fit">${T[b].n}</b><u>くわしく ›</u></button></div>
-  <h2>ふたりの相性 <span class="en" style="font-size:34px;color:var(--blue)">${pct}%</span></h2><div class="res"><div class="top" style="background:#1F2E3A"><div class="en">COUPLE TYPE</div><b class="fit">${c[0]}</b><div class="cpn">${(T[a].n+' × '+T[b].n).split('、').map((t,i,x)=>t+(i<x.length-1?'、':'')).flatMap(t=>t.length>17&&t.includes(' × ')?t.split(' × ').map((u,j)=>j?'× '+u:u):[t]).map(t=>`<span class="fit">${t}</span>`).join('')}</div></div><div class="body"><p style="margin:0">${c[1]}</p></div></div><p style="margin:0"><b>ふたりの4つのバランス</b></p>${gauge(r)}${match(a,b,ra,rb)}
-  ${ideas(st,c[0],"#1F2E3A")}`+cta(c[0]);
+  const m=match(a,b,ra,rb),per=(i,t)=>`<button class="per" style="${PW[i]}" data-type="${t}">${art(t,1)}<span class="nm">${nm(i)}さん</span><b class="fit">${T[t].n}</b><u>くわしく見る</u></button>`;
+  html+=`<div class="duo"><p class="small">${nm(0)}さんと${nm(1)}さんは</p><h1 class="fit">${c[0]}</h1>
+  <div class="two">${per(0,a)}${per(1,b)}</div>
+  <div class="score"><strong>${pct}<small>%</small></strong><div>ふたりの相性<em><i style="width:${pct}%"></i></em></div></div></div>
+  <div class="sec"><h2>こんなふたり</h2><p class="say">${c[1]}</p>${m.scene}</div>
+  <div class="sec"><h2>似ているところ、ちがうところ</h2><div class="key"><span style="${PW[0]}">${nm(0)}さん</span><span style="${PW[1]}">${nm(1)}さん</span></div>${gauge([ra,rb])}</div>
+  <div class="sec"><h2>おたがいの「実は…」</h2>${m.care}</div>
+  ${ideas(st,c[0])}`+cta();
  }
- html+=`<p class="small">お遊びの診断です。提案は一例で、ヴィラ・エステリオではふたりの趣味に合わせてテーマを自由に考える披露宴ができます。結果にかかわらず、なんでもご相談ください。</p>
- <button class="ghost" id="again">もう一度やる</button></div>`;
- app.innerHTML=html;requestAnimationFrame(()=>fitAll(app));initGal();
+ html+=`<button class="pri" id="again">もう一度やる</button>
+ <button class="link" data-enk="1">ご家族のお祝い・ご宴会のご提案も見る</button>
+ <button class="link" id="typ">16タイプの一覧を見る</button>
+ <p class="small" style="margin-top:14px">お遊びの診断です。提案は一例で、ヴィラ・エステリオではふたりの趣味に合わせてテーマを自由に考える披露宴ができます。結果にかかわらず、なんでもご相談ください。</p></div>`;
+ app.innerHTML=html;initGal();
  document.getElementById('again').onclick=()=>{S.step='top';S.ans=[[],[]];S.likes=[];S.who=0;render()};
+ document.getElementById('typ').onclick=()=>{S.step='types';render()};
  app.querySelector('[data-enk]').onclick=()=>{S.step='enkai';render()};
 }
 function mig(a){return [...new Set((a||[]).map(id=>id==='tvgame'||id==='analog'?'game':id))].filter(id=>LK.some(l=>l.id===id))}
 function likes(){
  S.likes=mig(S.likes).slice(0,3);
- app.innerHTML=`<div class="pad" style="padding-top:8px"><div class="bar"><i style="width:100%"></i></div>
- <p class="small">さいごの質問</p>
- <h2>${S.mode===2?'ふたりで相談して、好きなものを3つまで選んでください':'好きなものを3つまで選んでください'}</h2>
- <p>ふたりの「好き」が、どんな披露宴になるかをお見せします。</p>
- <div class="lgrid">${LK.map(l=>`<button class="chip${S.likes.includes(l.id)?' on':''}" data-id="${l.id}" aria-pressed="${S.likes.includes(l.id)}">${l.n}${l.ex?`<small>${l.ex}</small>`:''}</button>`).join('')}</div>
- <p class="small">${S.likes.length} / 3 選択中</p>
- <button class="pri" id="go"${S.likes.length?'':' disabled'}>結果を見る</button>
- <button class="ghost" id="back">ひとつもどる</button></div>`;
+ const n=S.likes.length;
+ app.innerHTML=`<div class="pad" style="padding-bottom:0"><div class="qh"><button class="bk" id="back" aria-label="ひとつもどる">‹</button><div class="bar"><i style="width:100%"></i></div><span>さいごの質問</span></div>
+ <h2 style="margin-top:10px">${S.mode===2?'ふたりの好きなものを、3つまで選んでください':'好きなものを3つまで選んでください'}</h2>
+ <p class="small">${S.mode===2?'ふたりで相談してどうぞ。':''}選んだ「好き」が、どんな披露宴になるかをお見せします。</p>
+ <div class="lgrid">${LK.map(l=>{const on=S.likes.includes(l.id);return `<button class="chip${on?' on':''}" data-id="${l.id}" aria-pressed="${on}"${n===3&&!on?' disabled':''}>${l.n}</button>`}).join('')}</div>
+ <div class="dock"><button class="pri" id="go"${n?'':' disabled'}>${n?`結果を見る(${n} / 3)`:'1つ以上選んでください'}</button></div></div>`;
  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.id,i=S.likes.indexOf(id);
   if(i>=0)S.likes.splice(i,1);else if(S.likes.length<3)S.likes.push(id);
   likes();save();
+  const f=app.querySelector(`[data-id="${id}"]`);if(f)f.focus({preventScroll:true});
  });
  document.getElementById('go').onclick=()=>{if(S.likes.length){S.step='res';render()}};
  document.getElementById('back').onclick=()=>{S.ans[S.who].pop();S.step='q';render()};
 }
-function ideas(st,name,col){
+function ideas(st,name){
  S.likes=mig(S.likes);
  const ls=S.likes.map(id=>LK.find(l=>l.id===id)).filter(Boolean);
  const k=S.type||'WCGE',pick=i=>st[i]==='M'?k[i]:st[i];
  const th=pick(1),sh=pick(0),tone=pick(3),k4=[0,1,2,3].map(pick).join('');
- const cut=t=>t.split('。')[0];
  // 最初の横スライドは合計6枚: 選んだ好きなものから順番に1枚ずつ(3つなら2枚ずつ、性格に合う順)。最大6枚。足りないときは性格に4軸ぴったりの写真だけで補い、それでも足りなければ6枚未満でよい(本人)
  const why={},galMain=(()=>{const L=ls.map(l=>gal(l.id,k4)),out=[];
   for(let i=0;out.length<6&&L.some(a=>a.length>i);i++)for(const [j,a] of L.entries()){const f=a[i];if(f&&!out.includes(f)&&out.length<6){out.push(f);why[f]=ls[j].id}}
   return out.concat(galType(k4,out).slice(0,6-out.length))})();
  const galRest=Object.keys(TAG).filter(f=>!galMain.includes(f)&&ls.some(l=>TAG[f].includes(l.id))).sort((a,b)=>fit4(b,k4)-fit4(a,k4));
  galRest.forEach(f=>why[f]=(ls.find(l=>TAG[f][0]===l.id)||ls.find(l=>TAG[f].includes(l.id))).id);
- const row=(h,f)=>`<p style="margin:0 0 4px"><b style="color:${col}">${h}</b></p><ul class="pon">${ls.map(l=>`<li><span class="fit">${f(l)}</span></li>`).join('')}</ul>`;
- return `<h2 style="margin-top:26px;word-break:keep-all">参考に、<wbr>ふたりの「好き」を<wbr>叶えるなら</h2>
- <p class="small" style="margin-top:-4px;word-break:keep-all">ヴィラ・エステリオは、<wbr>ふたりのわがままを<wbr>叶える式場。<wbr>好きなものを、<wbr>そのまま披露宴にできます。</p>
- <div class="res"><div class="top" style="background:${col}"><b class="fit">${ls.map(l=>l.rn||l.n).join(' × ')}</b><span style="word-break:keep-all">「${name}」<wbr>のふたりへの提案</span></div><div class="body">
-  
-  ${row('テーマ',l=>th==='A'?l.s[0]:l.s[1])}${row('料理',l=>l.s[2])}${row('演出',l=>sh==='W'?l.s[3]:l.s[4])}
-  <p style="margin:0">${tone==='F'?'台本どおりより、その場の盛り上がりを大切にした1日に。':'最後は、ふたりの「好き」にちなんだ手紙やムービーで、じんわりと。'}</p></div></div>
- <div class="pgal" hidden><h3>参考事例</h3><p class="small" style="margin:-4px 0 8px">ヴィラ・エステリオで、<wbr>ふたりの「好き」を<wbr>形にしてきた披露宴の一部です。</p><div class="strip">${galMain.map(f=>fig(f,why[f])).join('')}</div>${galRest.length?`<button class="ghost galmore" data-rest="${galRest.map(f=>f+':'+why[f]).join(' ')}" style="margin-top:8px">すべての写真を見る(あと${galRest.length}枚)</button>`:''}</div>`;
+ const row=(h,f)=>`<dt>${h}</dt><dd>${ls.map(l=>`<span>${f(l)}</span>`).join('')}</dd>`;
+ return `<div class="sec wish"><h2 class="ka">参考に、<wbr>ふたりの「好き」を<wbr>叶えるなら</h2>
+ <p class="small">ヴィラ・エステリオは、ふたりのわがままを叶える式場。好きなものを、そのまま披露宴にできます。</p>
+ <div class="plan"><b class="fit">${ls.map(l=>l.rn||l.n).join(' × ')}</b><span class="small">「${name}」のふたりへの提案</span>
+ <dl>${row('テーマ',l=>th==='A'?l.s[0]:l.s[1])}${row('料理',l=>l.s[2])}${row('演出',l=>sh==='W'?l.s[3]:l.s[4])}</dl>
+ <p>${tone==='F'?'台本どおりより、その場の盛り上がりを大切にした1日に。':'最後は、ふたりの「好き」にちなんだ手紙やムービーで、じんわりと。'}</p></div>
+ <div class="pgal" hidden><h3>参考事例</h3><p class="small">ヴィラ・エステリオで、ふたりの「好き」を形にしてきた披露宴の一部です。</p><div class="strip">${galMain.map(f=>fig(f,why[f])).join('')}</div>${galRest.length?`<button class="ghost galmore" data-rest="${galRest.map(f=>f+':'+why[f]).join(' ')}">すべての写真を見る(あと${galRest.length}枚)</button>`:''}</div></div>`;
 }
-function cta(name){
- return `<div class="gift">ほかの実例も見てみたくなったら、<wbr>チャペルの花嫁フェス会場へ。<wbr>パンフレットだけでも、<wbr>どうぞお気軽に。</div>
- <button class="ghost" data-enk="1">ご家族のお祝い・ご宴会のご提案も見る</button>`;
+function cta(){
+ return `<div class="gift">ほかの実例も見てみたくなったら、チャペルの花嫁フェス会場へ。パンフレットだけでも、どうぞお気軽に。</div>`;
 }
 
 const E=[
@@ -383,11 +478,11 @@ const E=[
   pts:['着席は最大130名、立食は最大200名まで','貸切だから、まわりを気にせず楽しめます']}
 ];
 function enkai(){
- app.innerHTML=`<div class="pad" style="padding-top:28px"><p class="kick en">Party & Dining</p>
+ app.innerHTML=`<div class="pad in" style="padding-top:26px">
  <h2>ご家族のお祝い・ご宴会のご提案</h2>
  <p>結婚式場のお料理と会場で、大切な日のお食事会を。こんなご利用はいかがですか。</p><p class="small">いずれも提案例です。人数やご予算に合わせてご相談ください。</p>
- ${E.map(e=>`<div class="res"><div class="top" style="background:${e.color}"><div class="en">${e.en}</div><b>${e.name}</b>${e.who}</div>
- <div class="body"><p>${e.idea}</p><ul>${e.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}
+ ${E.map(e=>`<div class="res" style="--w:${e.color}"><div class="top" style="background:${e.color}"><b>${e.name}</b>${e.who}</div>
+ <div class="body"><p>${e.idea}</p><ul class="ul">${e.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}
  <div class="gift"><b>マルシェ当日のご相談</b><br>気になるご宴会があれば、この画面をエステリオブースで見せてください。日程やお料理、ご予算をご案内します。</div>
  <button class="ghost" id="back">相性診断にもどる</button></div>`;
  document.getElementById('back').onclick=()=>{S.step='top';render()};
@@ -404,17 +499,13 @@ const TR={
 };
 const flip=(k,i)=>{const x=AX[i];return k.slice(0,i)+(k[i]===x.a?x.b:x.a)+k.slice(i+1)};
 function detail(k){
- const t=T[k],col=tc(k),L=[...k];
  // 相性のいいタイプ欄は本人の判断で削除(12/22)
- return `<div class="x"><button id="close2" aria-label="とじる">×</button></div><div class="top" style="background:${col};padding:22px 64px 22px 20px;color:#fff"><div class="en">TYPE ${k}</div><b class="fit" style="display:block;font-size:26px;line-height:1.3;margin:2px 0 6px">${t.n}</b>${t.c}</div>
- <div style="padding:18px 20px">
- <div class="tags">${L.map((c,i)=>`<span>${c===AX[i].a?AX[i].an:AX[i].bn}</span>`).join('')}</div>
- <h3>どんな人?</h3><p>${t.d}</p>
- <h3>得意なこと</h3><ul>${L.map(c=>`<li>${TR[c].s}</li>`).join('')}</ul>
- <h3>ちょっと苦手なこと</h3><ul>${L.map(c=>`<li>${TR[c].w}</li>`).join('')}</ul>
- <h3>恋愛・結婚では</h3><p>${L.map(c=>TR[c].l).join('')}</p>
- <button class="pri" id="close">とじる</button></div>`;
+ return `<div class="x"><button id="close2" aria-label="とじる">×</button></div>${face(k)}
+ <div class="pad" style="--w:${tc(k)}"><p class="small" style="margin:14px 0 0;text-align:center">動物にたとえると、${AN[k]}</p>
+ <h3>どんな人?</h3><p>${T[k].d}</p>${about(k)}
+ <button class="pri" id="close" style="margin-top:22px">とじる</button></div>`;
 }
+
 const sheet=document.createElement('div');sheet.id='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.innerHTML='<div class="sh" tabindex="-1"></div>';document.body.appendChild(sheet);
 const CAP={"out-1": "紙吹雪が舞うガーデン", "out-2": "ガーデンにキャンプコーナー", "out-3": "夜はたき火を囲んで", "out-4": "夜のガーデンパーティー", "sports-1": "ガーデンでキック対決", "sports-2": "ピッチングゲームで勝負", "sports-3": "50m走でゴールテープ", "watch-1": "野球場のウエディングケーキ", "anime-1": "会場でヒーローショー", "anime-2": "魔法の世界のチョコレート", "anime-3": "好きな作品の旗で会場を", "music-1": "新郎のギター弾き語り", "music-2": "レコードをモチーフに", "music-3": "フェスタオルで飾った受付", "oshi-1": "推しモチーフの飾り", "oshi-2": "推しのグッズを並べた受付", "oshi-3": "ライブTシャツを展示", "food-1": "青りんごのタワー", "food-2": "屋台のおでんでおもてなし", "food-3": "骨付きの巨大肉が登場", "drink-1": "ビールサーバーを背負って", "drink-2": "デニムで乾杯しながら入場", "amekaji-1": "おそろいのデニムで", "nature-1": "夜のガーデンの木の下で", "photo-1": "モノクロ写真の展示", "photo-2": "写真のメッセージパネル", "photo-3": "思い出の写真がずらり", "photo-4": "モノクロの集合写真の壁", "tvgame-1": "大画面でゲーム大会", "other-1": "サンタが集合したクリスマス婚", "other-2": "サンタと一緒にケーキ入刀", "cafe-1": "ツリーのかたちのタルト", "cafe-2": "縁日みたいなチョコバナナ", "watch-2": "好きなチームのユニフォームで", "food-4": "巨大海鮮丼が登場", "food-5": "具だくさんの巨大海鮮丼", "food-6": "ローストビーフのケーキ入刀", "sports-4": "ガーデンでタイヤ引き", "ride-1": "赤いジープで退場", "ride-2": "バイクに乗って入場", "craft-1": "手づくりのマクラメの飾り", "analog-1": "けん玉でゲスト参加", "out-5": "夜のガーデンでパーティー", "nature-2": "板壁とライトのガーデン装飾", "analog-3": "会場でミニゴルフ", "analog-4": "玉入れゲームに挑戦", "other-3": "テーブルクロス引きに挑戦", "gamble-1": "ルーレットでカジノ気分(賭けません)", "gamble-2": "本格ルーレットのテーブル", "gamble-3": "おもちゃのお札でカジノ遊び", "gamble-4": "トランプとおもちゃのお札", "sports-7": "ピッチングで的あて", "food-7": "巨大バーガータワーに入刀", "sports-8": "新郎がバットでひと振り", "sports-9": "三輪車レースで本気の勝負", "out-6": "ガーデンでBBQ", "sports-10": "バスケのシュート対決", "sports-11": "ガーデンでバスケ", "pet-1": "うちの子と一緒に", "drink-3": "みんなでシャンパンタワー", "music-4": "レーザーの光で盛り上がる", "music-5": "会場がライブのように", "music-6": "DJブースで音楽を", "food-8": "会場にラーメン屋台", "food-9": "炭火で焼くステーキ", "out-7": "テントとたき火でキャンプ気分", "music-7": "ピアノの連弾", "craft-2": "ゲストみんなでパズル", "amekaji-2": "傘で彩った天井", "photo-5": "額に入れた写真の壁", "craft-3": "みんなで葉っぱを貼って", "watch-3": "応援旗を振って大盛り上がり", "other-4": "夜空に打ち上げ花火", "drink-4": "和装で鏡開き", "drink-5": "和装でお酒をふるまう", "food-10": "夜のBBQビュッフェ", "cafe-3": "巨大わたあめをふたりで", "ride-4": "バイクとドレスで", "park-1": "テーマパーク気分の雑誌風プログラム", "amekaji-3": "靴下のエスコートカード", "craft-4": "席札マグネットを並べて", "cafe-4": "ドーナツタワー", "photo-6": "洗濯ばさみで写真を展示", "amekaji-4": "ベストドレッサー賞を発表", "out-9": "夜のテントでふたり", "analog-6": "巨大ジェンガに挑戦", "sports-12": "グローブを持って記念撮影", "out-10": "たき火でマシュマロ", "craft-5": "植木鉢に色をぬって", "pet-2": "大きなワンちゃんと一緒に", "music-8": "ふたりでピアノ演奏", "ride-5": "ジープの前でふたり", "out-11": "白いテントの会場", "food-11": "巨大パエリアと大きなミル", "anime-4": "映画館風のお菓子コーナー", "drink-6": "ウイスキーのボトルを展示"};
 const TAG={"music-1": ["music"], "music-7": ["music"], "drink-1": ["drink", "watch", "other"], "amekaji-1": ["amekaji"], "drink-2": ["drink", "out", "other"], "nature-2": ["nature", "amekaji", "cafe", "out", "craft"], "photo-1": ["photo", "amekaji", "cafe"], "music-6": ["music", "amekaji", "cafe"], "music-2": ["music", "amekaji", "cafe"], "out-1": ["music", "watch"], "out-7": ["out", "nature", "travel"], "out-3": ["out", "nature"], "out-6": ["out", "food", "drink"], "out-4": ["out", "nature", "drink"], "out-5": ["out", "drink", "music"], "sports-1": ["sports", "game", "watch"], "sports-2": ["sports", "game", "watch"], "sports-4": ["sports", "other", "game"], "sports-9": ["sports", "ride", "game", "other"], "sports-10": ["sports", "game", "watch"], "sports-11": ["sports", "out", "game"], "sports-7": ["sports", "game"], "watch-1": ["sports", "watch", "food"], "sports-8": ["watch", "sports"], "tvgame-1": ["game", "anime"], "analog-6": ["game", "gamble"], "analog-1": ["game", "sports"], "craft-1": ["craft", "nature", "amekaji"], "craft-2": ["game", "craft", "photo"], "other-3": ["game", "other", "gamble"], "analog-3": ["game", "sports"], "gamble-4": ["game", "gamble"], "analog-4": ["game", "sports"], "anime-2": ["anime", "park", "cafe", "food"], "anime-3": ["anime", "oshi", "park", "craft"], "music-4": ["music", "oshi", "other"], "music-3": ["music", "oshi", "craft"], "music-5": ["music", "oshi", "other", "gamble"], "oshi-1": ["oshi", "craft", "cafe"], "oshi-2": ["oshi", "music", "watch", "craft"], "oshi-3": ["oshi", "music", "amekaji"], "food-1": ["food", "cafe", "oshi"], "food-4": ["food", "other", "drink"], "food-7": ["food", "other", "drink", "cafe"], "food-8": ["food", "travel", "drink"], "food-3": ["food", "other", "out"], "food-6": ["food", "other", "drink"], "food-2": ["food", "travel", "drink", "other"], "food-5": ["food", "other"], "food-9": ["food", "out"], "cafe-1": ["cafe", "food"], "cafe-2": ["cafe", "food", "park"], "drink-3": ["drink", "other", "gamble"], "nature-1": ["nature", "out"], "photo-2": ["photo", "craft"], "photo-3": ["photo", "craft"], "photo-4": ["photo", "amekaji", "cafe"], "ride-1": ["ride", "out", "travel"], "ride-2": ["ride"], "pet-1": ["pet"], "gamble-1": ["gamble", "game", "park"], "gamble-2": ["gamble", "game", "park"], "gamble-3": ["gamble", "game"], "amekaji-2": ["amekaji", "photo"], "photo-5": ["photo", "craft", "amekaji"], "craft-3": ["craft", "nature", "amekaji"], "watch-3": ["watch", "oshi", "sports"], "drink-4": ["drink"], "drink-5": ["drink"], "food-10": ["food", "out", "drink"], "cafe-3": ["cafe", "food", "park"], "ride-4": ["ride", "amekaji"], "park-1": ["park", "photo", "oshi", "amekaji"], "amekaji-3": ["amekaji", "craft"], "craft-4": ["craft"], "cafe-4": ["cafe", "food"], "photo-6": ["photo", "craft"], "amekaji-4": ["amekaji", "game"], "out-9": ["out", "travel", "nature"], "out-10": ["out", "food", "cafe"], "craft-5": ["craft", "nature"], "pet-2": ["pet"], "music-8": ["music"], "ride-5": ["ride", "travel", "out"], "out-11": ["out", "amekaji", "nature"], "food-11": ["food", "other", "travel"], "anime-4": ["anime", "cafe", "food"], "drink-6": ["drink"], "craft-6": ["craft", "nature"], "food-12": ["food", "cafe"], "food-13": ["food", "out", "drink"], "amekaji-5": ["amekaji"], "pet-3": ["pet"], "pet-4": ["pet"], "pet-5": ["pet"], "cafe-5": ["cafe", "food", "oshi", "park"], "park-2": ["park"], "other-5": ["other"], "park-3": ["park", "oshi", "anime"], "park-4": ["park", "food", "oshi"], "anime-5": ["anime", "oshi"], "anime-6": ["anime", "oshi"], "travel-1": ["travel", "nature"], "travel-2": ["travel", "nature", "photo"], "travel-3": ["travel", "amekaji", "other"], "travel-4": ["travel", "nature"], "out-8": ["out", "travel"], "out-12": ["out", "travel", "nature"], "amekaji-6": ["amekaji", "photo"], "photo-7": ["photo"], "photo-8": ["photo"], "photo-9": ["photo"], "photo-10": ["photo"], "other-6": ["other"], "watch-4": ["watch", "sports"], "watch-5": ["watch", "sports", "photo"], "watch-6": ["watch", "drink", "oshi"], "watch-7": ["watch", "sports", "other"], "food-14": ["food"], "craft-7": ["craft", "nature", "amekaji"], "craft-8": ["craft", "nature"], "nature-3": ["nature", "amekaji"], "nature-4": ["nature", "photo", "amekaji"], "photo-11": ["photo", "nature"], "drink-7": ["drink"], "nature-5": ["nature", "amekaji"]};
@@ -435,8 +526,9 @@ function initGal(){const g=app.querySelector('.pgal');if(!g)return;const mb=g.qu
  g.querySelectorAll('img[data-src]:not([src])').forEach(im=>{im.addEventListener('load',()=>{g.hidden=false});im.addEventListener('error',()=>im.parentNode.remove());im.addEventListener('click',()=>{const v=document.createElement('div');v.className='lbox';const b=document.createElement('img');b.src=im.src;b.alt=im.alt;v.appendChild(b);v.addEventListener('click',()=>v.remove());document.body.appendChild(v)});im.src=im.dataset.src})}
 function fitAll(root){(root||document).querySelectorAll('.fit').forEach(e=>{if(e.dataset.fs===undefined)e.dataset.fs=e.style.fontSize;e.style.fontSize=e.dataset.fs;let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>11){f-=.5;e.style.fontSize=f+'px'}})}
 addEventListener('resize',()=>fitAll());
-function openType(k){const sh=sheet.firstChild;sh.innerHTML=detail(k);sheet.classList.add('open');fitAll(sh);sh.scrollTop=0;sh.focus({preventScroll:true});requestAnimationFrame(()=>{sh.scrollTop=0})}
-function closeSheet(){sheet.classList.remove('open')}
+function openType(k){back=document.activeElement;const sh=sheet.firstChild;sh.innerHTML=detail(k);sheet.classList.add('open');fitAll(sh);sh.scrollTop=0;sh.focus({preventScroll:true});requestAnimationFrame(()=>{sh.scrollTop=0})}
+let back=null;
+function closeSheet(){sheet.classList.remove('open');if(back&&back.isConnected)back.focus({preventScroll:true})}
 sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.id==='close'||e.target.id==='close2')return closeSheet();const b=e.target.closest('[data-type]');if(b)openType(b.dataset.type)});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(b)openType(b.dataset.type)});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
