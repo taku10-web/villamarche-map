@@ -711,63 +711,119 @@ function placeSheet(p) {
 }
 
 /* --- 出店者一覧の紹介画像を大きく見る(本人 12/31) ---
-   開くときに履歴を1つ足すので、スマホの「戻る」でも閉じる。一覧は後ろに残したままなので、見ていた位置も絞り込みも変わらない */
-var zv = document.getElementById('zv'), zst = document.getElementById('zst');
-var Z = { s: 1, x: 0, y: 0 }, zFrom = null;
+   開くときに履歴を1つ足すので、スマホの「戻る」でも閉じる。一覧は後ろに残したままなので、見ていた位置も絞り込みも変わらない。
+   左右のスワイプと下のボタンで、一覧の並び順のまま前後のお店へ移れる */
+var zv = document.getElementById('zv'), zst = document.getElementById('zst'), ztr = document.getElementById('ztr');
+var Z = { s: 1, x: 0, y: 0, d: 0 }, zCode = null, zIdx = 0, zEl = {}, zEnd = null; // d: 前後のお店へ動かしている量
+function zCards() { return [].slice.call(document.querySelectorAll('#sld img[data-zv]')); }
+function zMx() { var p = zEl[0].firstElementChild; return Math.max(0, (p.offsetWidth * Z.s - zst.clientWidth) / 2); }
 function zApply(an) {
-  var p = zst.firstElementChild; if (!p) return;
+  var p = zEl[0] && zEl[0].firstElementChild; if (!p) return;
   // 画像の端より外へは動かさない(offsetWidth は拡大前の大きさ)
-  var mx = Math.max(0, (p.offsetWidth * Z.s - zst.clientWidth) / 2), my = Math.max(0, (p.offsetHeight * Z.s - zst.clientHeight) / 2);
+  var mx = zMx(), my = Math.max(0, (p.offsetHeight * Z.s - zst.clientHeight) / 2);
   Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));
   p.style.transition = an ? 'transform .2s' : 'none';
   p.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')';
 }
+function zTrack(x, an) { ztr.style.transition = an ? 'transform .22s ease-out' : 'none'; ztr.style.transform = x ? 'translateX(' + x + 'px)' : ''; }
 // 画面の (cx, cy) にある所を動かさずに、倍率を s にする
 function zTo(s, cx, cy, an) {
   var r = zst.getBoundingClientRect(), k; s = Math.max(1, Math.min(4, s)); k = s / Z.s;
   cx -= r.left + r.width / 2; cy -= r.top + r.height / 2;
   Z.x = cx - (cx - Z.x) * k; Z.y = cy - (cy - Z.y) * k; Z.s = s; zApply(an);
 }
-function zShow(s) {
-  zst.innerHTML = '<div class="zp" style="' + gv(s.g) + '"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440" draggable="false">' + igHit(s) + mapHit(s) + favHit(s) + '</div>';
-  Z = { s: 1, x: 0, y: 0 }; zv.setAttribute('aria-label', s.name + 'の紹介画像'); zv.classList.add('on');
+function zMake(code) {
+  var s = byCode[code], d = document.createElement('div'); d.className = 'zs'; d.dataset.c = code;
+  d.innerHTML = '<div class="zp" style="' + gv(s.g) + '"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440" draggable="false">' + igHit(s) + mapHit(s) + favHit(s) + '</div>';
+  return d;
 }
+// 今のお店を真ん中に、一覧での前後のお店を左右に並べる。もう並んでいる画像は作り直さない(ちらつき防止)
+function zBuild() {
+  var L = zCards().map(function (x) { return x.dataset.zv; }), i = L.indexOf(zCode), here = i >= 0;
+  if (here) zIdx = i; else i = Math.min(zIdx, L.length); // お気に入りだけの一覧で♥を外したときは、もとの順番の所から続ける
+  var want = { '-1': L[i - 1], 0: zCode, 1: L[here ? i + 1 : i] }, old = [].slice.call(ztr.children);
+  zEl = {};
+  [0, -1, 1].forEach(function (k) {
+    if (!want[k]) return;
+    var j = old.findIndex(function (e) { return e.dataset.c === want[k]; }), e = j >= 0 ? old.splice(j, 1)[0] : ztr.appendChild(zMake(want[k]));
+    zEl[k] = e; e.style.left = k * 100 + '%'; e.classList.toggle('cur', k === 0); e.inert = k !== 0;
+    if (k) e.firstElementChild.style.transform = '';
+  });
+  old.forEach(function (e) { e.remove(); });
+  document.getElementById('zprev').disabled = !zEl[-1]; document.getElementById('znext').disabled = !zEl[1];
+  document.getElementById('zn').textContent = here ? (i + 1) + ' / ' + L.length : '';
+  zv.setAttribute('aria-label', byCode[zCode].name + 'の紹介画像');
+}
+function zShow(s) {
+  if (zEnd) zEnd();
+  if (zCode !== s.code) ztr.innerHTML = '';
+  zCode = s.code; Z = { s: 1, x: 0, y: 0, d: 0 }; zTrack(0); zBuild(); zApply(); zv.classList.add('on');
+}
+// 前(-1)・次(1)のお店へ。後ろの一覧も同じお店まで動かすので、戻ると今見ていたお店が出る
+function zGo(k) {
+  if (zEnd) zEnd();
+  if (!zv.classList.contains('on') || zv.dataset.c || !zEl[k]) { Z.d = 0; zTrack(0, true); return; }
+  var t = setTimeout(function () { zEnd(); }, 230);
+  zEnd = function () {
+    clearTimeout(t); zEnd = null;
+    if (!zEl[k] || !zv.classList.contains('on')) return;
+    zCode = zEl[k].dataset.c; Z = { s: 1, x: 0, y: 0, d: 0 }; zBuild(); zTrack(0); zApply();
+    if (history.state && history.state.zv) history.replaceState({ zv: zCode }, '');
+    var c = zCards()[zIdx], sl = document.getElementById('sld');
+    if (c && c.dataset.zv === zCode) { c = c.closest('.sc'); sl.scrollLeft = c.offsetLeft - sl.offsetLeft - (sl.clientWidth - c.offsetWidth) / 2; }
+  };
+  zTrack(-k * zst.clientWidth, true);
+}
+document.getElementById('zprev').onclick = function () { zGo(-1); };
+document.getElementById('znext').onclick = function () { zGo(1); };
 function zSync() { // 履歴の状態に合わせて開け閉めする
   var s = history.state && history.state.zv && byCode[history.state.zv];
   if (s) { zShow(s); return; }
   if (!zv.classList.contains('on')) return;
+  if (zEnd) zEnd();
   zv.classList.remove('on');
-  if (zFrom && document.body.contains(zFrom)) zFrom.focus({ preventScroll: true });
-  zFrom = null;
+  var c = zCards().filter(function (x) { return x.dataset.zv === zCode; })[0]; if (c) c.focus({ preventScroll: true });
 }
 function zOpen(el) {
   if (zv.classList.contains('on')) return;
-  zFrom = el; history.pushState({ zv: el.dataset.zv }, ''); zSync(); document.getElementById('zx').focus({ preventScroll: true });
+  history.pushState({ zv: el.dataset.zv }, ''); zSync(); document.getElementById('zx').focus({ preventScroll: true });
 }
 function zClose() { if (zv.classList.contains('on') && !zv.dataset.c) { zv.dataset.c = '1'; history.back(); } }
 window.addEventListener('popstate', function () { delete zv.dataset.c; zSync(); });
 document.getElementById('zx').onclick = zClose;
 (function () {
-  var P = {}, last = null, moved = false, tap = null;
+  var P = {}, last = null, moved = false, tap = null, lock = false, t0 = 0;
   function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
   function mid() { var a = pts(), b = a[1] || a[0]; return { x: (a[0].x + b.x) / 2, y: (a[0].y + b.y) / 2, d: a[1] ? Math.hypot(a[0].x - b.x, a[0].y - b.y) : 0 }; }
   zst.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button) return;
-    if (e.isPrimary) { P = {}; moved = false; }
+    if (zEnd) zEnd();
+    if (e.isPrimary) { P = {}; moved = false; lock = false; t0 = Date.now(); }
     P[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
-    if (pts().length > 1) moved = true;
+    if (pts().length > 1) { moved = true; Z.d = 0; zTrack(0); }
     last = mid();
   });
   window.addEventListener('pointermove', function (e) {
     var p = P[e.pointerId]; if (!p) return;
     p.x = e.clientX; p.y = e.clientY;
     if (!moved && Math.hypot(p.x - p.x0, p.y - p.y0) < 8) return;
+    if (!moved) lock = Z.s < 1.02 && Math.abs(p.y - p.y0) > Math.abs(p.x - p.x0); // 縦の動きでは前後へ動かさない
     moved = true;
-    var m = mid(); Z.x += m.x - last.x; Z.y += m.y - last.y;
-    if (m.d && last.d) zTo(Z.s * m.d / last.d, m.x, m.y); else zApply();
+    var m = mid(); Z.y += m.y - last.y;
+    if (m.d && last.d) { Z.x += m.x - last.x; zTo(Z.s * m.d / last.d, m.x, m.y); }
+    else if (!lock) { // 画像の端まで来たら、残りの動きで前後のお店を引き出す
+      var x = Z.x + Z.d + m.x - last.x, mx = zMx(); Z.x = Math.max(-mx, Math.min(mx, x)); Z.d = x - Z.x;
+      zApply(); zTrack(Z.d * (zEl[Z.d < 0 ? 1 : -1] ? 1 : 0.25));
+    }
     last = m;
   });
-  function up(e) { if (!P[e.pointerId]) return; delete P[e.pointerId]; if (pts().length) last = mid(); }
+  function up(e) {
+    if (!P[e.pointerId]) return; delete P[e.pointerId];
+    if (pts().length) { last = mid(); return; }
+    if (!Z.d) return;
+    var d = Z.d, a = Math.abs(d), fast = Z.s < 1.02 && a > 24 && a / Math.max(1, Date.now() - t0) > 0.3; Z.d = 0;
+    if (e.type === 'pointerup' && (a > zst.clientWidth * 0.2 || fast)) zGo(d < 0 ? 1 : -1); else zTrack(0, true);
+  }
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   zst.addEventListener('click', function (e) {
     if (moved) { e.preventDefault(); e.stopPropagation(); return; }
@@ -784,6 +840,7 @@ document.getElementById('zx').onclick = zClose;
 })();
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') zClose();
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && zv.classList.contains('on')) { e.preventDefault(); zGo(e.key === 'ArrowLeft' ? -1 : 1); }
   else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.zv) { e.preventDefault(); zOpen(e.target); }
 });
 
@@ -878,6 +935,7 @@ function renderRes() {
     }, { passive: true });
   }
   st.keepScroll = false;
+  if (zv.classList.contains('on')) zBuild(); // 拡大中に一覧が変わったら、前後のお店も合わせる
 }
 
 /* --- 店の詳細 --- */
@@ -1060,7 +1118,7 @@ function mapFilter2() { if (document.getElementById('mapc')) mapFilter(); }
 app.addEventListener('input', function (e) { if (e.target.id === 'q') { st.q = e.target.value; renderRes(); } });
 /* 開いたまま日をまたいだら、選ぶ日を新しい当日に切りかえる(自分で日を選びなおしていても、日が変われば当日に戻す) */
 document.addEventListener('visibilitychange', function () { var a = autoDay(); if (document.hidden || a === AUTO) return; AUTO = st.day = a; route(); });
-window.addEventListener('hashchange', function () { sessionStorage.setItem('vm-nav', '1'); zSync(); route(); });
+window.addEventListener('hashchange', function () { sessionStorage.setItem('vm-nav', '1'); route(); zSync(); });
 
 var first = location.hash.replace(/^#\/?/, '');
 if (!first && !sessionStorage.getItem('vm-splash')) { sessionStorage.setItem('vm-splash', '1'); showSplash(); }
