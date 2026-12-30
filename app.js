@@ -706,6 +706,83 @@ function placeSheet(p) {
   openSheet('<h3 style="margin:4px 40px 10px 0;font-size:18px;color:var(--navy)">' + esc(p.name) + '</h3>' + ph + (p.note ? '<p style="margin:8px 0 0;font-size:13px;color:var(--mut)">' + esc(p.note) + '</p>' : ''));
 }
 
+/* --- 出店者一覧の紹介画像を大きく見る(本人 12/31) ---
+   開くときに履歴を1つ足すので、スマホの「戻る」でも閉じる。一覧は後ろに残したままなので、見ていた位置も絞り込みも変わらない */
+var zv = document.getElementById('zv'), zst = document.getElementById('zst');
+var Z = { s: 1, x: 0, y: 0 }, zFrom = null;
+function zApply(an) {
+  var p = zst.firstElementChild; if (!p) return;
+  // 画像の端より外へは動かさない(offsetWidth は拡大前の大きさ)
+  var mx = Math.max(0, (p.offsetWidth * Z.s - zst.clientWidth) / 2), my = Math.max(0, (p.offsetHeight * Z.s - zst.clientHeight) / 2);
+  Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));
+  p.style.transition = an ? 'transform .2s' : 'none';
+  p.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')';
+}
+// 画面の (cx, cy) にある所を動かさずに、倍率を s にする
+function zTo(s, cx, cy, an) {
+  var r = zst.getBoundingClientRect(), k; s = Math.max(1, Math.min(4, s)); k = s / Z.s;
+  cx -= r.left + r.width / 2; cy -= r.top + r.height / 2;
+  Z.x = cx - (cx - Z.x) * k; Z.y = cy - (cy - Z.y) * k; Z.s = s; zApply(an);
+}
+function zShow(s) {
+  zst.innerHTML = '<div class="zp" style="' + gv(s.g) + '"><img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="1080" height="1440" draggable="false">' + igHit(s) + mapHit(s) + favHit(s) + '</div>';
+  Z = { s: 1, x: 0, y: 0 }; zv.setAttribute('aria-label', s.name + 'の紹介画像'); zv.classList.add('on');
+}
+function zSync() { // 履歴の状態に合わせて開け閉めする
+  var s = history.state && history.state.zv && byCode[history.state.zv];
+  if (s) { zShow(s); return; }
+  if (!zv.classList.contains('on')) return;
+  zv.classList.remove('on');
+  if (zFrom && document.body.contains(zFrom)) zFrom.focus({ preventScroll: true });
+  zFrom = null;
+}
+function zOpen(el) {
+  if (zv.classList.contains('on')) return;
+  zFrom = el; history.pushState({ zv: el.dataset.zv }, ''); zSync(); document.getElementById('zx').focus({ preventScroll: true });
+}
+function zClose() { if (zv.classList.contains('on') && !zv.dataset.c) { zv.dataset.c = '1'; history.back(); } }
+window.addEventListener('popstate', function () { delete zv.dataset.c; zSync(); });
+document.getElementById('zx').onclick = zClose;
+(function () {
+  var P = {}, last = null, moved = false, tap = null;
+  function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
+  function mid() { var a = pts(), b = a[1] || a[0]; return { x: (a[0].x + b.x) / 2, y: (a[0].y + b.y) / 2, d: a[1] ? Math.hypot(a[0].x - b.x, a[0].y - b.y) : 0 }; }
+  zst.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button) return;
+    if (e.isPrimary) { P = {}; moved = false; }
+    P[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+    if (pts().length > 1) moved = true;
+    last = mid();
+  });
+  window.addEventListener('pointermove', function (e) {
+    var p = P[e.pointerId]; if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (!moved && Math.hypot(p.x - p.x0, p.y - p.y0) < 8) return;
+    moved = true;
+    var m = mid(); Z.x += m.x - last.x; Z.y += m.y - last.y;
+    if (m.d && last.d) zTo(Z.s * m.d / last.d, m.x, m.y); else zApply();
+    last = m;
+  });
+  function up(e) { if (!P[e.pointerId]) return; delete P[e.pointerId]; if (pts().length) last = mid(); }
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  zst.addEventListener('click', function (e) {
+    if (moved) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.target.closest('a,button')) return;
+    if (!e.target.closest('.zp')) { zClose(); return; }
+    var n = Date.now(); // 2回続けてタップで拡大・元の大きさ
+    if (tap && n - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40) { tap = null; zTo(Z.s > 1.05 ? 1 : 2.5, e.clientX, e.clientY, true); }
+    else tap = { t: n, x: e.clientX, y: e.clientY };
+  });
+  zv.addEventListener('wheel', function (e) { e.preventDefault(); zTo(Z.s * Math.exp(-e.deltaY * 0.003), e.clientX, e.clientY); }, { passive: false });
+  zv.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  zv.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  window.addEventListener('resize', function () { if (zv.classList.contains('on')) zApply(); });
+})();
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') zClose();
+  else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.zv) { e.preventDefault(); zOpen(e.target); }
+});
+
 /* --- 検索 --- */
 function vSearch() {
   return header('出店者一覧') + '<div class="bar ns"><div class="sbox"><input id="q" type="search" placeholder="店名・食べたいもの・ほしいもので検索" value="' + esc(st.q) + '" enterkeyhint="search" autocomplete="off"></div>' + purBar() + '<div id="fb">' + fBar() + '</div></div><div id="res" class="list"></div>';
@@ -758,9 +835,9 @@ function renderRes() {
   }
   var lh = h; h = '';
   if (L.length) {
-    h += '<div class="sld-h"><span id="sldn">1 / ' + L.length + '</span><span>← スワイプで次のお店 →</span></div><div class="sld" id="sld">' + L.map(function (s) {
+    h += '<div class="sld-h"><span id="sldn">1 / ' + L.length + '</span><span>タップで拡大 ／ スワイプで次のお店 →</span></div><div class="sld" id="sld">' + L.map(function (s) {
       return '<div class="sc" style="' + gv(s.g) + '"><div class="pic">' +
-        (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介" width="900" height="1200" loading="lazy">' + igHit(s) + mapHit(s) + favHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
+        (img(s) ? '<img src="' + img(s) + '" alt="' + esc(s.name) + 'の紹介を大きく見る" width="900" height="1200" loading="lazy" role="button" tabindex="0" data-zv="' + esc(s.code) + '">' + igHit(s) + mapHit(s) + favHit(s) : '<span class="noimg"><b>' + esc(s.name) + '</b><small>' + esc(s.item) + '</small></span>') +
         '</div>' + (img(s) ? '' : '<div class="acts">' + favBtn(s, 1) + '</div>') + '</div>';
     }).join('') + '</div>';
   }
@@ -932,6 +1009,7 @@ app.addEventListener('click', function (e) {
   if ((b = e.target.closest('[data-gl]'))) { GL.loc = b.dataset.gl; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); renderGal(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if ((b = e.target.closest('#gal [data-gp]'))) { galSheet(b.dataset.gp); return; }
   if ((b = e.target.closest('#days button'))) { st.day = b.dataset.d; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); mapFilter2(); renderRes(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if ((b = e.target.closest('[data-zv]'))) { zOpen(b); return; }
   if ((b = e.target.closest('[data-jump]'))) {
     var sl = document.getElementById('sld'), cd = sl && sl.children[+b.dataset.jump];
     if (cd) { e.preventDefault(); sl.scrollTo({ left: cd.offsetLeft - sl.offsetLeft - 16, behavior: 'smooth' }); var y = sl.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: y, behavior: 'smooth' }); return; }
@@ -978,11 +1056,12 @@ function mapFilter2() { if (document.getElementById('mapc')) mapFilter(); }
 app.addEventListener('input', function (e) { if (e.target.id === 'q') { st.q = e.target.value; renderRes(); } });
 /* 開いたまま日をまたいだら、選ぶ日を新しい当日に切りかえる(自分で日を選びなおしていても、日が変われば当日に戻す) */
 document.addEventListener('visibilitychange', function () { var a = autoDay(); if (document.hidden || a === AUTO) return; AUTO = st.day = a; route(); });
-window.addEventListener('hashchange', function () { sessionStorage.setItem('vm-nav', '1'); route(); });
+window.addEventListener('hashchange', function () { sessionStorage.setItem('vm-nav', '1'); zSync(); route(); });
 
 var first = location.hash.replace(/^#\/?/, '');
 if (!first && !sessionStorage.getItem('vm-splash')) { sessionStorage.setItem('vm-splash', '1'); showSplash(); }
 route();
+zSync();
 
 /* 保存ずみの内容ですぐ開き、裏で新しい内容が見つかったら知らせる */
 function newBar() {
