@@ -191,7 +191,7 @@ function vHome() {
     '<nav class="menu">' +
     '<a href="#/map"><span class="ic">⌖</span><b>館内マップ</b><small>出店場所・トイレなど</small></a>' +
     '<a href="#/search"><span class="ic">⌕</span><b>出店者一覧</b><small>ジャンル・販売物で探す</small></a>' +
-    '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
+    '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>' + (VM.flea.soon ? '近日公開' : '会場の区画図を見る') + '</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><span class="tx"><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></span></a>' +
     '<a class="wide" href="#/esterio"><span class="ic">✦</span><span class="tx"><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></span></a>' +
@@ -852,6 +852,7 @@ var OPEN = {};
 /* フリマの出店(番号・販売物だけ。名前は載せない=本人 12/23)。VM.flea.list に {day:'30', no:1, item:'販売物'} を入れると出る */
 function fleaList() { return (VM.flea.list || []).filter(function (f) { return st.day === 'all' || f.day === st.day; }).sort(function (a, b) { return (a.day - b.day) || (a.no - b.no); }); }
 function fleaRows() {
+  if (VM.flea.soon) return '<p class="empty"><b>近日公開</b><br>フリーマーケットの出店情報は、<br>準備ができしだいここに載せます。</p>';
   var L = fleaList(), q = norm(st.q || '');
   if (q) L = L.filter(function (f) { return norm(f.item || '').indexOf(q) >= 0; });
   var h = L.length ? L.map(function (f) {
@@ -981,6 +982,7 @@ function fleaSvg() {
   return s + '</svg>';
 }
 function vFlea() {
+  if (VM.flea.soon) return header('フリーマーケット') + '<div class="flea"><div class="fleainfo" style="margin:10px 0 0;padding:34px 18px;text-align:center;line-height:1.8"><b style="display:block;font-size:22px;letter-spacing:.08em;margin-bottom:8px">近日公開</b>フリーマーケットの出店情報は、<br>準備ができしだいここに載せます。<br><small style="display:block;margin-top:12px;font-size:13px">会場: ' + esc(VM.flea.venue) + '<br>両日 ' + esc(E.hours) + '</small></div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a></div>';
   if (st.day === '30' || st.day === '31') fDay = st.day;
   var tot = VM.flea.layout.length, cnt = function (d) { return (VM.flea.list || []).filter(function (f) { return f.day === d; }).length; };
   var dbar = '<div class="seg fday" role="group" aria-label="日付">' + ['30', '31'].map(function (d) { return '<button type="button" data-fd="' + d + '" class="' + (fDay === d ? 'on' : '') + '" aria-pressed="' + (fDay === d) + '">' + DY[d] + '<small>' + cnt(d) + '/' + tot + '区画</small></button>'; }).join('') + '</div>';
