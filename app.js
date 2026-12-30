@@ -194,7 +194,7 @@ function vHome() {
     '<a href="#/flea"><span class="ic">✿</span><b>フリーマーケット</b><small>会場の区画図を見る</small></a>' +
     '<a href="#/shindan"><span class="ic">❦</span><b>ふたりの相性診断</b><small>12問でふたりの相性がわかる</small></a>' +
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><span class="tx"><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></span></a>' +
-    '<a class="wide" href="#/esterio"><span class="ic">✦</span><span class="tx"><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・フォトウエディング・衣裳・宴会など</small></span></a>' +
+    '<a class="wide" href="#/esterio"><span class="ic">✦</span><span class="tx"><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></span></a>' +
     '</nav>' + infoHtml() + tip +
     '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
@@ -229,7 +229,7 @@ function vEsterio(sub) {
   var D = VM.esterio, br = function (t) { return esc(t).replace(/\n/g, '<br>'); };
   if (sub === 'theme') return vEsterioTheme();
   var K = {}; D.kinds.forEach(function (k) { K[k.id] = k; });
-  var top = function (k) { return '<section class="eh sm" style="background-image:url(' + esc(k.top || k.img) + ')"><small>ヴィラ・エステリオだからできること</small><h3>' + esc(k.t) + '</h3><p>' + esc(k.c) + '</p></section>'; };
+  var top = function (k) { return '<section class="eh sm" style="background-image:url(' + esc(k.img) + ')"><small>ヴィラ・エステリオだからできること</small><h3>' + esc(k.t) + '</h3><p>' + esc(k.c) + '</p></section>'; };
   var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
   if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
     D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
@@ -242,13 +242,6 @@ function vEsterio(sub) {
     '<section class="es-s"><h3>衣裳</h3><p class="es-lead">' + esc(F.costume) + '</p><h3>撮影の流れ</h3><ol class="flow">' +
     F.flow.map(function (x) { return '<li><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</li>'; }).join('') + '</ol>' +
     '<p class="exn">' + esc(F.pnote) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(F.link) + '" target="_blank" rel="noopener">' + esc(F.ltxt) + '</a></section>' + more + '</div>'; }
-  if (sub === 'dress') { var C = D.dress; return header('衣裳', '#/esterio') + '<div class="es">' + top(K.dress) + '<section class="es-s"><p class="es-lead">' + esc(C.lead) + '</p>' +
-    C.kinds.map(function (w, i) {
-      return '<details class="cat"' + (i ? '' : ' open') + '><summary><b>' + esc(w.t) + '</b><span>' + esc(w.c) + '</span></summary><div class="ph tall">' + w.ph.map(function (f) { return '<img src="img/dress/' + esc(f) + '.jpg" alt="" loading="lazy">'; }).join('') +
-        '</div><p class="t">' + esc(w.d) + '</p><p class="tg">' + w.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</p></details>';
-    }).join('') + '<div class="why">' + C.why.map(function (x) { return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join('') + '</div></section>' +
-    '<div class="esend"><b>衣裳展示</b><br>' + esc(C.show) + '</div>' +
-    '<section class="es-s"><p class="exn">' + esc(C.note) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(C.link) + '" target="_blank" rel="noopener">' + esc(C.ltxt) + '</a></section>' + more + '</div>'; }
   if (sub === 'party') return header('宴会・お祝い', '#/esterio') + '<div class="es">' + top(K.party) + '<section class="es-s"><p class="es-lead">' + esc(D.party.lead) + '</p>' +
     D.party.list.map(function (x) { return '<div class="pcard"><b>' + esc(x.t) + '</b><small>' + esc(x.w) + '</small><p>' + esc(x.d) + '</p></div>'; }).join('') +
     '<p class="exn">' + esc(D.party.note) + '</p></section>' + more + '</div>';
