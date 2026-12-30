@@ -231,11 +231,11 @@ function vEsterio(sub) {
   var K = {}; D.kinds.forEach(function (k) { K[k.id] = k; });
   var top = function (k) { return '<section class="eh sm" style="background-image:url(' + esc(k.img) + ')"><small>ヴィラ・エステリオだからできること</small><h3>' + esc(k.t) + '</h3><p>' + esc(k.c) + '</p></section>'; };
   var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
-  if (sub === 'rinen') { var R = D.rinen; return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(R.lead) + '</p><p class="es-lead">' + esc(R.about) + '</p></section>' +
-    '<section class="es-s"><h3>理念ができるまで</h3><ol class="flow">' + R.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol><p class="es-lead">' + esc(R.time) + '</p></section>' +
-    '<section class="es-s"><h3>実際に生まれた理念</h3><p class="rtags">' + R.ex.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p></section>' +
-    '<section class="es-s"><h3>理念式当日の流れ</h3><ol class="rday">' + R.day.map(function (x) { return '<li><b>' + esc(x[0]) + '</b>' + (x[1] ? '<span>' + esc(x[1]) + '</span>' : '') + '</li>'; }).join('') + '</ol></section>' +
-    '<section class="es-s"><h3>話し合いを助けるキットボックス</h3><div class="why">' + R.kit.map(function (x) { return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join('') + '</div>' +
+  if (sub === 'rinen') { var R = D.rinen; return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead rq">' + esc(R.lead) + '</p><p class="es-lead">' + esc(R.about) + '</p></section>' +
+    '<section class="es-s"><h3>なぜ、理念をつくるの?</h3><ol class="flow">' + R.mean.map(function (x) { return '<li><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</li>'; }).join('') + '</ol></section>' +
+    '<section class="es-s"><h3>理念をつくった夫婦の声</h3><ul class="rvoice">' + R.voice.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
+    '<section class="es-s"><h3>たとえば、こんな理念</h3>' + R.ex.map(function (x) { return '<div class="rex"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</section>' +
+    '<section class="es-s"><h3>理念のつくり方と理念式</h3><p class="es-lead">' + esc(R.how) + '</p>' +
     '<p class="exn">' + esc(R.note) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(R.link) + '" target="_blank" rel="noopener">' + esc(R.ltxt) + '</a></section>' + more + '</div>'; }
   if (sub === 'photo') { var F = D.photo; return header('フォトウエディング', '#/esterio') + '<div class="es">' + top(K.photo) + '<div class="ph big">' + F.gal.map(function (f) { return '<img src="img/photo/' + esc(f) + '.jpg" alt="" loading="lazy">'; }).join('') + '</div><p class="exn gn">' + esc(F.galnote) + '</p>' +
     '<section class="es-s"><p class="es-lead">' + esc(F.lead) + '</p></section>' +
