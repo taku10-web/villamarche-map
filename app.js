@@ -231,8 +231,12 @@ function vEsterio(sub) {
   var K = {}; D.kinds.forEach(function (k) { K[k.id] = k; });
   var top = function (k) { return '<section class="eh sm" style="background-image:url(' + esc(k.img) + ')"><small>ヴィラ・エステリオだからできること</small><h3>' + esc(k.t) + '</h3><p>' + esc(k.c) + '</p></section>'; };
   var more = '<p class="esback"><a href="#/esterio">‹ ほかの楽しみ方も見る</a></p>';
-  if (sub === 'rinen') return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead">' + esc(D.rinen.lead) + '</p><ol class="flow">' +
-    D.rinen.steps.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + esc(x.d) + '</li>'; }).join('') + '</ol></section>' + more + '</div>';
+  if (sub === 'rinen') { var R = D.rinen; return header('理念式', '#/esterio') + '<div class="es">' + top(K.rinen) + '<section class="es-s"><p class="es-lead rq">' + esc(R.lead) + '</p><p class="es-lead">' + esc(R.about) + '</p></section>' +
+    '<section class="es-s"><h3>たとえば、こんなことを話します</h3><ul class="rask">' + R.ask.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="exn">' + esc(R.asknote) + '</p></section>' +
+    '<section class="es-s"><h3>理念は、こんなときに効いてくる</h3>' + R.scene.map(function (x) { return '<div class="pcard"><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p><p class="rv"><small>つくった夫婦の声</small>' + esc(x[2]) + '</p></div>'; }).join('') + '</section>' +
+    '<section class="es-s"><h3>実際の理念と、込めた想い</h3>' + R.ex.map(function (x) { return '<div class="rex"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><p><em>ふたりの毎日では</em>' + esc(x[2]) + '</p></div>'; }).join('') + '</section>' +
+    '<section class="es-s"><h3>理念のつくり方と理念式</h3><p class="es-lead">' + esc(R.how) + '</p>' +
+    '<p class="exn">' + esc(R.note) + '</p><a class="btn sub" style="margin-top:14px" href="' + esc(R.link) + '" target="_blank" rel="noopener">' + esc(R.ltxt) + '</a></section>' + more + '</div>'; }
   if (sub === 'photo') { var F = D.photo; return header('フォトウエディング', '#/esterio') + '<div class="es">' + top(K.photo) + '<div class="ph big">' + F.gal.map(function (f) { return '<img src="img/photo/' + esc(f) + '.jpg" alt="" loading="lazy">'; }).join('') + '</div><p class="exn gn">' + esc(F.galnote) + '</p>' +
     '<section class="es-s"><p class="es-lead">' + esc(F.lead) + '</p></section>' +
     '<section class="es-s"><h3>どこで撮る?</h3>' + F.where.map(function (w, i) {
