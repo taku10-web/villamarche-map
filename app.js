@@ -178,11 +178,12 @@ function tourCard(sel) { // お気に入りとインスタのボタンが両方�
   return c && c.querySelector(sel);
 }
 function tourSteps() {
-  return [ // ホーム画面に追加を最初に(本人 1/2)
-    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
-    { h: '#/search', el: function () { return tourCard('.favi'); }, t: '気になるお店は、♡ をタップ', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
+  return [ // ホーム画面に追加は「忘れちゃうから」一番最後(本人 1/2)
+    { h: '#/search', el: function () { return tourCard('.favi'); }, t: '行きたいお店を、先にチェック', d: '♡ のお店を、マップにまとめて出せます', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
     { h: '#/search', el: function () { return tourCard('.ighit'); }, t: 'お店のインスタは、ここから' }, // 案内の途中でアプリから出ないよう、押しても開かずにつぎへ進む
-    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから' } // 押しても「つぎへ」でも、結果のサンプルへ
+    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから' }, // 押しても「つぎへ」でも、結果のサンプルへ
+    { fin: 1 },
+    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() }
   ].filter(Boolean);
 }
 function tourStart() {
@@ -193,12 +194,14 @@ function tourStart() {
   document.body.appendChild(o);
   TY.map(tyImg).concat(WP.map(function (x) { return wpImg(x[0]); })).forEach(function (u) { new Image().src = u; }); // 最後の場面の絵と写真を先に読んでおく
   tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
-  o.addEventListener('touchmove', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
-  o.addEventListener('wheel', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
+  o.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-ts]')) return tourEnd();
-    if (tour.busy) return;
-    if (e.target.closest('[data-tn]')) return tourNext();
+    if (tour.busy || Date.now() - tour.at < 350) return; // 続けて押したとき、次の場面まで進まないように
+    var end = tour.i === tour.s.length - 1;
+    if (e.target.closest('[data-tn]')) return end ? tourShindan() : tourNext();
+    if (end) return;
     var b = tour.el && tour.el.getBoundingClientRect(), s = tour.s[tour.i];
     if (!b || e.target.closest('.tb') || e.clientX < b.left - 8 || e.clientX > b.right + 8 || e.clientY < b.top - 8 || e.clientY > b.bottom + 8) return;
     if (!s.act) return tourNext();
@@ -213,9 +216,11 @@ function tourEnd(stay) {
   if (!stay) window.scrollTo(0, 0);
   if (!stay && location.hash === '#/search') location.replace('#/'); // 途中でやめてもトップに戻す
 }
+function tourShindan() { tourEnd(true); location.hash = '#/shindan'; }
 function tourNext() {
   var me = tour, s = me.s[++me.i];
-  if (!s) return tourFin(me);
+  if (!s) return tourEnd();
+  if (s.fin) return tourFin(me);
   me.busy = true; me.el = null; me.o.classList.add('wait');
   if ((location.hash || '#/') !== s.h) location.replace(s.h);
   var n = 0;
@@ -232,12 +237,14 @@ function tourNext() {
     me.el = el; me.busy = false;
     me.o.querySelector('p').textContent = s.t;
     me.o.querySelector('small').textContent = s.d || ''; me.o.querySelector('small').hidden = !s.d;
-    me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
-    var nx = me.o.querySelector('[data-tn]'); nx.textContent = 'つぎへ';
+    me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return x.fin ? '' : '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
+    var nx = me.o.querySelector('[data-tn]'), end = me.i === me.s.length - 1;
+    nx.textContent = end ? '診断してみる' : 'つぎへ'; me.o.querySelector('.tf [data-ts]').textContent = end ? 'アプリをはじめる' : 'スキップ';
+    me.o.classList.toggle('end', end); me.at = Date.now();
     tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
   })();
 }
-/* 最後に、診断でどこまでわかるかを3枚で見せる(本人 1/2: 「〇〇のふたり」と%はやめて、全16タイプ・「これからのふたりに」・エステリオの実際の結婚式)。
+/* 最後に、診断でどこまでわかるかを3枚、タップで順に見せる(本人 1/2: 「〇〇のふたり」と%はやめて、全16タイプ・「これからのふたりに」・エステリオの実際の結婚式)。
    「これからのふたりに」の文は shindan/ の「おたがいのトリセツ」を短く言いかえたもの、写真は結果に実際に出るもの(くま WCGF と しば犬 HCLE の組み合わせ、写真は選んだ「好き」ごとに出るもの) */
 var TY = 'WALF WALE WAGF WAGE WCLF WCLE WCGF WCGE HALF HALE HAGF HAGE HCLF HCLE HCGF HCGE'.split(' ');
 var WP = [['out-9', 'アウトドア'], ['food-7', '食べること'], ['ride-4', '乗りもの'], ['watch-5', 'スポーツ観戦']];
@@ -252,21 +259,29 @@ function tourFin(me) {
     ['こんな結婚式が合いそう', 'エステリオの実際の結婚式の写真から', '<div class="fw">' + WP.map(function (x) { return '<figure><img src="' + wpImg(x[0]) + '" alt=""><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>']
   ];
   me.o.classList.add('fin');
-  me.o.innerHTML = '<div class="fc"><h3>こんなところまでわかる</h3><div class="fl" tabindex="0" aria-label="診断でわかること">' + S.map(function (x) {
+  var fc = document.createElement('div'), end = me.i === me.s.length - 1; fc.className = 'fc'; me.o.appendChild(fc);
+  fc.innerHTML = '<h3>こんなところまでわかる</h3><div class="fl" aria-live="polite">' + S.map(function (x) {
     return '<section class="fr"><h4>' + x[0] + '</h4>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '<div class="fb">' + x[2] + '</div></section>';
-  }).join('') + '</div><div class="fd">' + S.map(function (x, i) { return '<button type="button" data-fx="' + i + '" aria-label="' + x[0] + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
-    '<a class="btn" href="#/shindan" data-tx>診断してみる</a><button type="button" data-ts>アプリをはじめる</button></div>';
-  var fl = me.o.querySelector('.fl'), ds = me.o.querySelectorAll('[data-fx]');
-  var to = function (i) { var c = fl.children[i]; fl.scrollTo({ left: c.offsetLeft - (fl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); };
-  fl.addEventListener('scroll', function () {
-    var n = Math.round(fl.scrollLeft / (fl.children[1].offsetLeft - fl.children[0].offsetLeft));
-    [].forEach.call(ds, function (d, i) { d.classList.toggle('on', i === n); });
-  }, { passive: true });
-  me.o.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-fx]'), c = e.target.closest('.fr');
-    if (b) to(+b.dataset.fx); else if (c) to([].indexOf.call(fl.children, c)); else if (e.target.closest('[data-tx]')) tourEnd(true);
+  }).join('') + '</div><div class="dots">' + S.map(function () { return '<i></i>'; }).join('') + '</div>' +
+    '<button type="button" class="btn" data-fx></button><button type="button" data-ts></button>';
+  var n = -1, t = 0, fl = fc.querySelector('.fl'), b = fc.querySelector('.btn');
+  var next = function () {
+    if (Date.now() - t < 350) return; // 続けて押したとき、2枚ぶん進んだり診断が開いたりしないように
+    if (n === S.length - 1) {
+      if (end) return tourShindan();
+      fc.remove(); me.o.classList.remove('fin'); return tourNext();
+    }
+    n++; t = Date.now();
+    [fl.children, fc.querySelectorAll('.dots i')].forEach(function (l) { [].forEach.call(l, function (x, i) { x.classList.toggle('on', i === n); }); });
+    var last = end && n === S.length - 1; // ホーム画面のアプリでは、ここが最後の場面
+    b.textContent = last ? '診断してみる' : 'つぎへ'; fc.querySelector('[data-ts]').textContent = last ? 'アプリをはじめる' : 'スキップ';
+  };
+  fc.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ts]')) return;
+    e.stopPropagation();
+    if (e.target.closest('[data-fx]') || (!(end && n === S.length - 1) && e.target.closest('.fl'))) next();
   });
-  me.o.querySelector('.btn').focus({ preventScroll: true });
+  next(); b.focus({ preventScroll: true });
 }
 function tourFollow(me) { // 画像の読みこみや画面の伸び縮みで位置が動いても、枠をボタンに合わせ続ける
   if (me.fol) return; me.fol = 1; var last = '';
