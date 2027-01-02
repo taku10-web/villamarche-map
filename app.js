@@ -191,7 +191,7 @@ function tourStart() {
   var o = document.createElement('div'); o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '使い方');
   o.innerHTML = '<div class="hole"></div><div class="tb"><p aria-live="polite"></p><small></small><div class="tf"><button type="button" data-ts>スキップ</button><span class="dots"></span><button type="button" class="nx" data-tn></button></div></div>';
   document.body.appendChild(o);
-  ['WALF', 'HCGE', 'WCGF', 'HCLE', 'HAGF', 'HCGF'].forEach(function (k) { new Image().src = 'shindan/types/' + k + '.webp'; }); // 最後の場面の絵を先に読んでおく
+  TY.map(tyImg).concat(WP.map(function (x) { return wpImg(x[0]); })).forEach(function (u) { new Image().src = u; }); // 最後の場面の絵と写真を先に読んでおく
   tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
   o.addEventListener('touchmove', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
   o.addEventListener('wheel', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
@@ -237,24 +237,24 @@ function tourNext() {
     tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
   })();
 }
-/* 最後に診断の結果の例を見せる(本人 1/2「どんな人が使ってどんな結果が出て」)。横にめくる3組。
-   実在の人の声に見えないよう「結果の例」と書き、名前は動物にする。組み合わせの名前・タイプ・文は shindan/ の実際の結果のまま、相性の%もその組み合わせで実際に出る値 */
-var EX = [
-  { w: '付き合って1年のふたり', a: ['WALF', 'きつね', 'アイデア全開の<br>お祭り隊長'], b: ['HCGE', 'カピバラ', 'あたたかな<br>おもてなし名人'], c: 'ひらめきとやさしさの名コンビ', p: 80,
-    h: 'こんなふたり', d: '旅行ではカピバラさんが計画を立て、きつねさんが楽しい寄り道を見つけます。' },
-  { w: '結婚準備中のふたり', a: ['WCGF', 'くま', '食べて笑って、<br>宴の主役'], b: ['HCLE', 'しば犬', '誠実な<br>王道派'], c: '明るさと誠実さの名コンビ', p: 83,
-    h: 'くまさんのトリセツ', d: '悩んでいるときは、すぐにアドバイスをせず、まず最後まで話を聞いてあげてください。' },
-  { w: '結婚10年のふたり', a: ['HAGF', 'はりねずみ', 'ふたりの<br>物語作家'], b: ['HCGF', 'コアラ', 'やわらかな感性の<br>持ち主'], c: 'やわらかな感性のコンビ', p: 93,
-    h: '似ているところ、ちがうところ', x: [['わいわい', 'ほっこり', 65, 94], ['個性派', '王道', 35, 65], ['論理派', '共感派', 62, 69], ['自由派', '計画派', 31, 38]] }
-];
+/* 最後に、診断でどこまでわかるかを3枚で見せる(本人 1/2: 「〇〇のふたり」と%はやめて、全16タイプ・ふたりのトリセツ・エステリオの実際の結婚式)。
+   トリセツの文と写真は shindan/ の結果に実際に出るもの(くま WCGF と しば犬 HCLE の組み合わせ、写真は選んだ「好き」ごとに出るもの) */
+var TY = 'WALF WALE WAGF WAGE WCLF WCLE WCGF WCGE HALF HALE HAGF HAGE HCLF HCLE HCGF HCGE'.split(' ');
+var WP = [['out-9', 'アウトドア'], ['food-7', '食べること'], ['ride-4', '乗りもの'], ['watch-5', 'スポーツ観戦']];
+function tyImg(k) { return 'shindan/types/' + k + '.webp'; }
+function wpImg(f) { return 'shindan/photos/' + f + '.jpg'; }
 function tourFin(me) {
   me.el = null; me.busy = true;
-  var an = function (x) { return '<div><img src="shindan/types/' + x[0] + '.webp" alt="" width="120" height="120"><small>' + x[1] + '</small><b>' + x[2] + '</b></div>'; };
+  var tip = function (k, w, d) { return '<div class="ft"><img src="' + tyImg(k) + '" alt="" width="84" height="84"><div><b>' + w + '</b><span>' + d + '</span></div></div>'; };
+  var S = [
+    ['ふたりは、どのタイプ？', '全16タイプの性格', '<div class="f16">' + TY.map(function (k) { return '<img src="' + tyImg(k) + '" alt="" width="64" height="64">'; }).join('') + '</div>'],
+    ['こういう時は、こうするといい', 'ふたりのタイプに合わせたトリセツ', tip('WCGF', '悩んでいるくまさんに', 'すぐにアドバイスをせず、まず最後まで話を聞いてあげてください。') + tip('HCLE', '疲れているしば犬さんに', 'お出かけに誘うのは、元気が戻ってからにしてあげてください。')],
+    ['こんな結婚式が合いそう', 'エステリオの実際の結婚式の写真から', '<div class="fw">' + WP.map(function (x) { return '<figure><img src="' + wpImg(x[0]) + '" alt=""><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>']
+  ];
   me.o.classList.add('fin');
-  me.o.innerHTML = '<div class="fc"><h3>こんなことがわかります</h3><div class="fl" tabindex="0" aria-label="結果の例">' + EX.map(function (e) {
-    return '<section class="fr"><h4>' + e.w + '<small>結果の例</small></h4><div class="fa">' + an(e.a) + an(e.b) + '</div><p>' + e.c + '</p><div class="fs"><span>ふたりの相性</span><em><i style="width:' + e.p + '%"></i></em><strong>' + e.p + '%</strong></div>' +
-      '<div class="fh"><b>' + e.h + '</b>' + (e.d ? '<span>' + e.d + '</span>' : e.x.map(function (x) { return '<div class="fx"><span>' + x[0] + '</span><em><i style="left:' + x[2] + '%"></i><i style="left:' + x[3] + '%"></i></em><span>' + x[1] + '</span></div>'; }).join('')) + '</div></section>';
-  }).join('') + '</div><div class="fd">' + EX.map(function (e, i) { return '<button type="button" data-fx="' + i + '" aria-label="' + e.w + 'の例"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
+  me.o.innerHTML = '<div class="fc"><h3>こんなところまでわかる</h3><div class="fl" tabindex="0" aria-label="診断でわかること">' + S.map(function (x) {
+    return '<section class="fr"><h4>' + x[0] + '</h4><small>' + x[1] + '</small><div class="fb">' + x[2] + '</div></section>';
+  }).join('') + '</div><div class="fd">' + S.map(function (x, i) { return '<button type="button" data-fx="' + i + '" aria-label="' + x[0] + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
     '<a class="btn" href="#/shindan" data-tx>診断してみる</a><button type="button" data-ts>アプリをはじめる</button></div>';
   var fl = me.o.querySelector('.fl'), ds = me.o.querySelectorAll('[data-fx]');
   var to = function (i) { var c = fl.children[i]; fl.scrollTo({ left: c.offsetLeft - (fl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); };
