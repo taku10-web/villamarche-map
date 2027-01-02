@@ -147,10 +147,105 @@ function showSplash() {
   var cd = document.getElementById('cd');
   var tick = function () { cd.innerHTML = cdHtml(); };
   tick(); cdT = setInterval(tick, 1000);
-  var close = function () { splash.classList.add('hide'); clearInterval(cdT); setTimeout(function () { splash.hidden = true; }, 500); };
+  var close = function () { splash.classList.add('hide'); clearInterval(cdT); setTimeout(function () { splash.hidden = true; }, 500); setTimeout(guideFirst, 450); };
   document.getElementById('go').onclick = close;
   splash.addEventListener('click', function (e) { if (e.target === splash) close(); });
 }
+
+/* ---------- はじめての人への案内 ---------- */
+/* 本人 1/2: メニューを見てわかることは書かず、ホーム画面に追加・お気に入り・インスタ・相性診断の4つだけ。離脱されないようできるだけ短く。1画面にまとめる案と見比べて、実際の画面を動かしながら案内する形に決定 */
+function isApp() { return window.matchMedia('(display-mode: standalone)').matches || !!navigator.standalone; }
+function addHow() {
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // インスタやLINEの中で開いた画面では、ホーム画面に追加できない
+  return /Instagram|FBAN|FBAV|Line\//.test(ua) ? (ios ? 'Safari' : 'Chrome') + 'で開くと追加できます' : ios ? '共有ボタン →「ホーム画面に追加」' : '︙ →「ホーム画面に追加」';
+}
+function guideFirst() {
+  // 一度出したら次からは出さない。もう使っている人(お気に入りなどの保存がある人)と、ホーム画面のアプリにも出さない
+  try {
+    if (localStorage.getItem('vm-guide') || localStorage.getItem('vm-fav') || localStorage.getItem('vm-a2hs') || isApp()) return;
+    localStorage.setItem('vm-guide', '1');
+  } catch (e) { return; }
+  if (!location.hash.replace(/^#\/?/, '')) tourStart();
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest('[data-guide]')) tourStart();
+});
+/* 実際のボタンを光らせて順に案内する。光っている所を押すか「つぎへ」で進み、「スキップ」でいつでも閉じる */
+var tour = null;
+function tourCard(sel) { // お気に入りとインスタのボタンが両方ある最初のお店
+  var c = [].filter.call(document.querySelectorAll('#sld .sc'), function (x) { return x.querySelector('.ighit') && x.querySelector('.favi'); })[0];
+  return c && c.querySelector(sel);
+}
+function tourSteps() {
+  return [
+    { h: '#/search', el: function () { return tourCard('.favi'); }, t: '気になるお店は、♡ をタップ', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
+    { h: '#/search', el: function () { return tourCard('.ighit'); }, t: 'お店のインスタは、ここから' }, // 案内の途中でアプリから出ないよう、押しても開かずにつぎへ進む
+    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
+    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから', last: 1, act: function () { location.hash = '#/shindan'; } }
+  ].filter(Boolean);
+}
+function tourStart() {
+  if (tour) return;
+  closeSheet(); st.g = 'all'; st.q = ''; st.pur = '';
+  var o = document.createElement('div'); o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '使い方');
+  o.innerHTML = '<div class="hole"></div><div class="tb"><p aria-live="polite"></p><small></small><div class="tf"><button type="button" data-ts>スキップ</button><span class="dots"></span><button type="button" class="nx" data-tn></button></div></div>';
+  document.body.appendChild(o);
+  tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
+  o.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ts]')) return tourEnd();
+    if (tour.busy) return;
+    if (e.target.closest('[data-tn]')) return tourNext();
+    var b = tour.el && tour.el.getBoundingClientRect(), s = tour.s[tour.i];
+    if (!b || e.target.closest('.tb') || e.clientX < b.left - 8 || e.clientX > b.right + 8 || e.clientY < b.top - 8 || e.clientY > b.bottom + 8) return;
+    if (s.last) { tourEnd(true); return s.act(); }
+    if (!s.act) return tourNext();
+    s.act(tour.el); o.querySelector('p').textContent = s.done; tour.busy = true;
+    var me = tour; setTimeout(function () { if (tour === me) tourNext(); }, 900);
+  });
+  tourNext();
+}
+function tourEnd(stay) {
+  if (!tour) return;
+  tour.o.remove(); tour = null;
+  if (!stay && location.hash === '#/search') location.replace('#/'); // 途中でやめてもトップに戻す
+}
+function tourNext() {
+  var me = tour, s = me.s[++me.i];
+  if (!s) return tourEnd();
+  me.busy = true; me.el = null; me.o.classList.add('wait');
+  if ((location.hash || '#/') !== s.h) location.replace(s.h);
+  var n = 0;
+  (function find() { // 画面が切りかわり、紹介画像が出るまで少し待つ
+    if (tour !== me) return;
+    var el = (location.hash || '#/') === s.h && s.el(), im = el && el.closest('.pic') && el.closest('.pic').querySelector('img');
+    if ((!el || (im && !im.complete)) && n++ < 30) return void setTimeout(find, 100);
+    if (!el) { me.busy = false; return tourNext(); }
+    var r = el.getBoundingClientRect();
+    window.scrollTo(0, Math.max(0, window.scrollY + r.top + r.height / 2 - innerHeight * .42));
+    me.el = el; me.busy = false;
+    me.o.querySelector('p').textContent = s.t;
+    me.o.querySelector('small').textContent = s.d || ''; me.o.querySelector('small').hidden = !s.d;
+    me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
+    me.o.querySelector('[data-ts]').style.visibility = s.last ? 'hidden' : '';
+    var nx = me.o.querySelector('[data-tn]'); nx.textContent = s.last ? 'おわる' : 'つぎへ';
+    tourPlace(); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
+  })();
+}
+function tourPlace() {
+  if (!tour || !tour.el) return;
+  var b = tour.el.getBoundingClientRect(), h = tour.o.querySelector('.hole'), t = tour.o.querySelector('.tb'), g = 7;
+  h.style.cssText = 'left:' + (b.left - g) + 'px;top:' + (b.top - g) + 'px;width:' + (b.width + g * 2) + 'px;height:' + (b.height + g * 2) + 'px';
+  var below = b.bottom + g + 18, fits = below + t.offsetHeight + 12 < innerHeight;
+  t.style.top = (fits ? below : Math.max(12, b.top - g - 18 - t.offsetHeight)) + 'px';
+  t.classList.toggle('up', !fits);
+  t.style.setProperty('--ax', Math.max(24, Math.min(t.offsetWidth - 24, b.left + b.width / 2 - t.offsetLeft)) + 'px');
+}
+window.addEventListener('resize', tourPlace);
+window.addEventListener('keydown', function (e) { if (e.key === 'Escape') tourEnd(); });
+window.addEventListener('popstate', function () { if (tour && (location.hash || '#/') !== tour.s[tour.i].h) tourEnd(true); });
 
 /* ---------- 画面 ---------- */
 var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
@@ -196,7 +291,7 @@ function vHome() {
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><span class="tx"><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></span></a>' +
     '<a class="wide" href="#/esterio"><span class="ic">✦</span><span class="tx"><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></span></a>' +
     '</nav>' + infoHtml() + tip +
-    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
+    '<p class="foot"><button type="button" data-guide>使い方</button> ／ <a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
 
 /* --- フォトギャラリー(結婚式モードと同じ写真 GAL.photos。場所で絞り込み) --- */
