@@ -147,10 +147,38 @@ function showSplash() {
   var cd = document.getElementById('cd');
   var tick = function () { cd.innerHTML = cdHtml(); };
   tick(); cdT = setInterval(tick, 1000);
-  var close = function () { splash.classList.add('hide'); clearInterval(cdT); setTimeout(function () { splash.hidden = true; }, 500); };
+  var close = function () { splash.classList.add('hide'); clearInterval(cdT); setTimeout(function () { splash.hidden = true; }, 500); setTimeout(guideFirst, 450); };
   document.getElementById('go').onclick = close;
   splash.addEventListener('click', function (e) { if (e.target === splash) close(); });
 }
+
+/* ---------- はじめての人への案内 ---------- */
+/* 本人 1/2: メニューを見てわかることは書かず、ホーム画面に追加・お気に入り・インスタ・相性診断の4つだけ。離脱されないよう1画面でできるだけ短く */
+function isApp() { return window.matchMedia('(display-mode: standalone)').matches || !!navigator.standalone; }
+function guideHtml() {
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // インスタやLINEの中で開いた画面では、ホーム画面に追加できない
+  var add = /Instagram|FBAN|FBAV|Line\//.test(ua) ? (ios ? 'Safari' : 'Chrome') + 'で開くと追加できます' : ios ? '共有ボタン →「ホーム画面に追加」' : '︙ →「ホーム画面に追加」';
+  var li = function (pic, t, d) { return '<li><span class="gp">' + pic + '</span><span><b>' + t + '</b><small>' + d + '</small></span></li>'; };
+  return '<div class="guide"><h3>このアプリでできること</h3><ul>' +
+    (isApp() ? '' : li('<img src="img/logo-180.png" alt="" width="52" height="52">', 'ホーム画面に追加', add)) +
+    li('<i class="gf">♡</i>', '気になるお店は ♡', 'お気に入りに保存できます') +
+    li('<i class="gi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".7" fill="currentColor"/></svg></i>', 'お店のインスタへ直行', '紹介画像の @ のボタンを押すだけ') +
+    '<li><a href="#/shindan"><span class="gp"><img src="shindan/types/HALF.webp" alt="" width="52" height="52"></span><span><b>ふたりの相性診断</b><small>12問で、ふたりの動物タイプがわかる</small></span><em>›</em></a></li>' +
+    '</ul><button type="button" class="btn" data-gx>OK</button></div>';
+}
+function guideFirst() {
+  // 一度出したら次からは出さない。もう使っている人(お気に入りなどの保存がある人)と、ホーム画面のアプリにも出さない
+  try {
+    if (localStorage.getItem('vm-guide') || localStorage.getItem('vm-fav') || localStorage.getItem('vm-a2hs') || isApp()) return;
+    localStorage.setItem('vm-guide', '1');
+  } catch (e) { return; }
+  if (!location.hash.replace(/^#\/?/, '')) openSheet(guideHtml());
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest('[data-gx]')) closeSheet();
+  else if (e.target.closest('[data-guide]')) openSheet(guideHtml());
+});
 
 /* ---------- 画面 ---------- */
 var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
@@ -196,7 +224,7 @@ function vHome() {
     '<a class="wide" href="#/booking" style="--navy:#A84A24"><span class="ic">❀</span><span class="tx"><b>甲府花嫁フェス</b><small>2日間だけ・当日限定特典</small></span></a>' +
     '<a class="wide" href="#/esterio"><span class="ic">✦</span><span class="tx"><b>ヴィラ・エステリオだからできること</b><small>テーマ挙式・理念式・フォトウエディング・宴会</small></span></a>' +
     '</nav>' + infoHtml() + tip +
-    '<p class="foot"><a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
+    '<p class="foot"><button type="button" data-guide>使い方</button> ／ <a href="' + esc(E.hp) + '" target="_blank" rel="noopener">公式ホームページ</a> ／ <a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">Instagram</a></p>';
 }
 
 /* --- フォトギャラリー(結婚式モードと同じ写真 GAL.photos。場所で絞り込み) --- */
