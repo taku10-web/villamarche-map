@@ -178,10 +178,10 @@ function tourCard(sel) { // お気に入りとインスタのボタンが両方�
   return c && c.querySelector(sel);
 }
 function tourSteps() {
-  return [
+  return [ // ホーム画面に追加を最初に(本人 1/2)
+    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
     { h: '#/search', el: function () { return tourCard('.favi'); }, t: '気になるお店は、♡ をタップ', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
     { h: '#/search', el: function () { return tourCard('.ighit'); }, t: 'お店のインスタは、ここから' }, // 案内の途中でアプリから出ないよう、押しても開かずにつぎへ進む
-    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
     { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから', last: 1, act: function () { location.hash = '#/shindan'; } }
   ].filter(Boolean);
 }
@@ -220,18 +220,29 @@ function tourNext() {
   var n = 0;
   (function find() { // 画面が切りかわり、紹介画像が出るまで少し待つ
     if (tour !== me) return;
-    var el = (location.hash || '#/') === s.h && s.el(), im = el && el.closest('.pic') && el.closest('.pic').querySelector('img');
-    if ((!el || (im && !im.complete)) && n++ < 30) return void setTimeout(find, 100);
+    var el = (location.hash || '#/') === s.h && s.el(), pic = el && el.closest('.pic'), im = pic && pic.querySelector('img');
+    if (im && im.loading === 'lazy') im.loading = 'eager';
+    if ((!el || (im && !(im.complete && im.naturalWidth))) && n++ < 50) return void setTimeout(find, 100);
     if (!el) { me.busy = false; return tourNext(); }
-    var r = el.getBoundingClientRect();
-    window.scrollTo(0, Math.max(0, window.scrollY + r.top + r.height / 2 - innerHeight * .42));
+    // お店の場面は、紹介画像が上から全部見える位置に合わせる(♡とインスタで後ろの画面を動かさない)。入りきらない低い画面では、ボタンと吹き出しが見えるところまで送る
+    var r = el.getBoundingClientRect(), y = r.top + r.height / 2 - innerHeight * .42;
+    if (pic) { var bar = document.querySelector('.bar'); y = Math.max(pic.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().height + 52 : 52) - 16, r.bottom + 150 - innerHeight); }
+    window.scrollTo(0, Math.max(0, window.scrollY + y));
     me.el = el; me.busy = false;
     me.o.querySelector('p').textContent = s.t;
     me.o.querySelector('small').textContent = s.d || ''; me.o.querySelector('small').hidden = !s.d;
     me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
     me.o.querySelector('[data-ts]').style.visibility = s.last ? 'hidden' : '';
     var nx = me.o.querySelector('[data-tn]'); nx.textContent = s.last ? 'おわる' : 'つぎへ';
-    tourPlace(); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
+    tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
+  })();
+}
+function tourFollow(me) { // 画像の読みこみや画面の伸び縮みで位置が動いても、枠をボタンに合わせ続ける
+  if (me.fol) return; me.fol = 1; var last = '';
+  (function f() {
+    if (tour !== me) return;
+    if (me.el) { var b = me.el.getBoundingClientRect(), k = [b.left, b.top, b.width, b.height, innerHeight].join(); if (k !== last) { last = k; tourPlace(); } }
+    requestAnimationFrame(f);
   })();
 }
 function tourPlace() {
