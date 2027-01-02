@@ -299,7 +299,6 @@ function top(){
  ${M?`<button class="mine" id="mecard">${art(mk)}<span><small>あなたは「${AN[mk]}」タイプ</small>自分の結果を見る</span></button>`:''}
  <button class="pri" data-m="2">ふたりで答える</button>
  <button class="ghost" data-m="1">ひとりで答える</button>
- <p class="small" style="text-align:center;margin:0 0 6px">${M?'ふたりで答えるときも、自分の答え直しはいりません。':'別々に答えて、あとから相性を見ることもできます。'}</p>
  ${L?`<button class="link" id="last">前回の診断結果を見る</button>`:''}
  <button class="link" id="typ">16タイプの一覧を見る</button>
  <p class="small" style="margin:14px 0 6px">おまけに、ふたりの好きなものを叶えた披露宴の実例も、参考にご紹介します。</p>
@@ -320,8 +319,8 @@ function partner(){
  ${M?`<h2>あなたの分は、もう入っています</h2>
  <button class="mine" id="solo">${art(k)}<span>${AN[k]}タイプ<small>好きなもの: ${lkn(M.likes).join('、')}</small></span></button>`:''}
  <h2 style="margin-top:${M?26:6}px">お相手のタイプは?</h2>
- <button class="pri two2" id="done">もう分かっている<small>${M?'16の動物から選ぶだけ':'先にあなたが12問に答えて、動物を選びます'}</small></button>
- <button class="pri two2 re" id="yet">これから答える<small>${M?'お相手だけ、12問に答えます':'ふたりで交代に、12問ずつ答えます'}</small></button>
+ <button class="pri two2" id="done">もう分かっている</button>
+ <button class="pri two2 re" id="yet">これから答える</button>
  ${M?`<div class="nms"><label class="field">あなたの名前<input id="n0" maxlength="12" value="${esc(S.names[0])}" placeholder="なくてもOK" autocomplete="off"></label>
  <label class="field">お相手の名前<input id="n1" maxlength="12" value="${esc(S.names[1])}" placeholder="なくてもOK" autocomplete="off"></label></div>
  <button class="link" id="redo">自分の分をやり直す</button>
@@ -338,7 +337,6 @@ function pair(){
  preload();
  app.innerHTML=`<div class="pad in"><div class="qh"><button class="bk" id="back" aria-label="もどる">‹</button></div>
  <h2>お相手はどのタイプ?</h2>
- <p class="small">お相手の「ひとりで答える」の結果に出ている動物を押してください。次に、お相手の好きなものを選びます。</p>
  <div class="pick">${ORD.map(t=>`<button style="--t:${tint(t)}" data-pick="${t}">${art(t)}${AN[t]}</button>`).join('')}</div></div>`;
  app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{Object.assign(S,{mode:3,pre:0,who:0,pt:b.dataset.pick,step:'likes'},fromMe());render()});
  document.getElementById('back').onclick=()=>{S.step='partner';render()};
@@ -367,7 +365,7 @@ function question(){
  const i=S.ans[S.who].length,q=Q[i];
  app.innerHTML=`<div class="pad full" style="${PW[S.who]}">
  <div class="qh"><button class="bk" id="back" aria-label="ひとつもどる">‹</button><div class="bar"><i style="width:${((i+1)/Q.length)*100}%"></i></div><span><b>${i+1}</b> / ${Q.length}</span></div>
- <div class="qb in">${S.mode===2?`<span class="who">${nm(S.who)}さんの番</span>`:''}
+ <div class="qb in">${S.mode===2?`<span class="who">${nm(S.who)}さんの番</span>`:S.nx?'<span class="who">あなたの番</span>':''}
  <h2>${q.q}</h2>
  ${q.a.map((a,j)=>`<button class="opt" data-j="${j}">${a}</button>`).join('')}
  <p class="small">迷ったら、どちらかといえば近いほうを。</p></div></div>`;
@@ -462,7 +460,7 @@ function result(){
  let html='<div class="pad in">';
  if(S.mode===1){
   const r=axes([S.ans[0]]),k=code(r);S.type=k;save();setMe({ans:[...S.ans[0]],likes:[...S.likes]});
-  html+=`${mycard(k,S.likes)}<div class="pcard"><h2>お相手との相性を見る</h2><p>あなたの分は、もう答え直さなくて大丈夫です。お相手の分を入れると、ふたりの相性が出ます。</p><p class="small">結果はこのスマホに残るので、あとで続きからもできます。</p><button class="pri" id="pairb">お相手の分を入れる</button></div><div class="sec" style="--w:${tc(k)}"><h2>どんな人?</h2><p class="say">${T[k].d}</p>${about(k)}</div>
+  html+=`${mycard(k,S.likes)}<div class="pcard"><h2>お相手との相性を見る</h2><button class="pri" id="pairb">お相手の分を入れる</button></div><div class="sec" style="--w:${tc(k)}"><h2>どんな人?</h2><p class="say">${T[k].d}</p>${about(k)}</div>
   <div class="sec"><h2>あなたの4つのバランス</h2>${gauge([r])}</div>${ideas([...k],T[k].n)}`+cta();
  }else{
   // タイプだけのときは、そのタイプの平均の位置(同じ側どうしの差の平均0.125、反対側どうし0.5)で計算する
@@ -474,9 +472,9 @@ function result(){
   const m=match(a,b,ra,rb,ty),per=(i,t)=>`<button class="per" style="${PW[i]}" data-type="${t}">${art(t,1)}<span class="nm">${nm(i)}さん</span><b class="fit">${T[t].n}</b><u>くわしく見る</u></button>`;
   html+=`<div class="duo"><p class="small">${nm(0)}さんと${nm(1)}さんは</p><h1 class="fit">${c[0]}</h1>
   <div class="two">${per(0,a)}${per(1,b)}</div>
-  <div class="score"><strong>${pct}<small>%</small></strong><div>ふたりの相性<em><i style="width:${pct}%"></i></em></div></div>${ty?'<p class="small" style="margin:8px 0 0;text-align:left">タイプどうしの相性です。ふたりで12問ずつ答えると、もっと細かく出ます。</p>':''}</div>
+  <div class="score"><strong>${pct}<small>%</small></strong><div>ふたりの相性<em><i style="width:${pct}%"></i></em></div></div></div>
   <div class="sec"><h2>こんなふたり</h2><p class="say">${c[1]}</p>${m.scene}</div>
-  <div class="sec"><h2>似ているところ、ちがうところ</h2><div class="key"><span style="${PW[0]}">${nm(0)}さん</span><span style="${PW[1]}">${nm(1)}さん</span></div>${gauge([my,rb],ty)}${ty?`<p class="small">${nm(1)}さんは、タイプから分かる範囲を色の帯で示しています。</p>`:''}</div>
+  <div class="sec"><h2>似ているところ、ちがうところ</h2><div class="key"><span style="${PW[0]}">${nm(0)}さん</span><span style="${PW[1]}">${nm(1)}さん</span></div>${gauge([my,rb],ty)}</div>
   <div class="sec"><h2>おたがいのトリセツ</h2><p class="small">相手ともっと仲よくなれる、ちょっとしたコツです。</p>${m.care}</div>
   ${ideas(st,c[0])}`+cta()+(ty?'<button class="ghost" id="pairb">ほかのタイプとの相性を見る</button>':'');
  }
@@ -496,7 +494,7 @@ function likes(){
  const n=S.likes.length;
  app.innerHTML=`<div class="pad" style="padding-bottom:0"><div class="qh"><button class="bk" id="back" aria-label="ひとつもどる">‹</button><div class="bar"><i style="width:100%"></i></div><span>さいごの質問</span></div>
  <h2 style="margin-top:10px">${S.mode===3||S.pre?`${nm(1)}さんの好きなものを、<br>3つまで選んでください`:S.mode===2?'ふたりの好きなものを、3つまで選んでください':'好きなものを3つまで選んでください'}</h2>
- <p class="small">${S.mode===3?'お相手の結果の「好きなもの」を見て選んでください。':S.mode===2&&!S.pre?'ふたりで相談してどうぞ。':''}${S.mode===3||S.pre?'ふたりの「好き」を合わせて、どんな披露宴になるかをお見せします。':'選んだ「好き」が、どんな披露宴になるかをお見せします。'}</p>
+ ${S.mode===3||S.pre?'':`<p class="small">${S.mode===2?'ふたりで相談してどうぞ。':''}選んだ「好き」が、どんな披露宴になるかをお見せします。</p>`}
  <div class="lgrid">${LK.map(l=>{const on=S.likes.includes(l.id);return `<button class="chip${on?' on':''}" data-id="${l.id}" aria-pressed="${on}"${n===3&&!on?' disabled':''}>${l.n}</button>`}).join('')}</div>
  <div class="dock"><button class="pri" id="go"${n?'':' disabled'}>${n?`${S.nx&&S.mode===1?'次へ':'結果を見る'}(${n} / 3)`:'1つ以上選んでください'}</button></div></div>`;
  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
