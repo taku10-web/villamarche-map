@@ -61,7 +61,7 @@ window.VM = {
 {"code":"FOOD10","g":"food","no":10,"name":"ITOMA CHOCOLATE","kana":"いとまちょこれーと","item":"クラフトチョコレート・ホットチョコレート","day":"both","ig":"itomachocolate","booth":"F5","img":"3833cf29-8254-49eb-b03a-fd634de99941","x":37.48,"y":42.05},
 {"code":"SHOP01","g":"shop","no":1,"name":"やぎまる","kana":"やぎまる","item":"似顔絵・イラストグッズ","day":"both","ig":"yagimaru_123","booth":"S6","img":"ecce353f-35d6-4668-9fe7-54af3831d9ec","x":32.3,"y":39.81},
 {"code":"SHOP02","g":"shop","no":2,"name":"Ravir","kana":"らびーる","item":"リボンヘアアクセサリー","day":"both","ig":"ravir.megu","booth":"S10","img":"a6954ffa-27dc-4f37-8427-ffc43368f4a2","x":25.01,"y":23.73},
-{"code":"SHOP03","g":"shop","no":3,"name":"LOHAS","kana":"ろはす","item":"洋服","day":"both","ig":"lohas_select","igt":83.68,"booth":"S9","img":"4381b0c0-1bf9-423a-91dd-46f49fa4f37b","x":29.96,"y":23.73},
+{"code":"SHOP03","g":"shop","no":3,"name":"LOHAS","kana":"ろはす","item":"洋服","day":"both","ig":"lohas_select","igt":83.68,"booth":"S9","src":"img/shops/vm2027_SHOP03.jpg","x":29.96,"y":23.73},
 {"code":"SHOP04","g":"shop","no":4,"name":"MW.","kana":"えむだぶりゅー","item":"アクセサリー","day":"31","ig":"handmade_mw","booth":"S15","img":"0dcb80de-10e1-4524-89ba-4de58010be7b","x":16.65,"y":12.78},
 {"code":"SHOP05","g":"shop","no":5,"name":"＊Poche de la tarte＊","kana":"ぽしぇどぅらたると","item":"天然石アクセサリー・ブレスレット","day":"30","ig":"pochedelatarte","booth":"S8","img":"b789267f-4315-4cb7-8da9-5e71fc931467","x":34.0,"y":23.73},
 {"code":"SHOP06","g":"shop","no":6,"name":"yukiusagi","kana":"ゆきうさぎ","item":"木製カトラリー・名入れ","day":"both","ig":"yukiusagi_spoon","booth":"S3","img":"26d2c2a5-d76a-4936-9210-6bee4509f8ce","x":40.59,"y":42.05},
