@@ -193,8 +193,8 @@ function tourStart() {
   document.body.appendChild(o);
   TY.map(tyImg).concat(WP.map(function (x) { return wpImg(x[0]); })).forEach(function (u) { new Image().src = u; }); // 最後の場面の絵と写真を先に読んでおく
   tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
-  o.addEventListener('touchmove', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
-  o.addEventListener('wheel', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
+  o.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-ts]')) return tourEnd();
     if (tour.busy) return;
@@ -237,7 +237,7 @@ function tourNext() {
     tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
   })();
 }
-/* 最後に、診断でどこまでわかるかを3枚で見せる(本人 1/2: 「〇〇のふたり」と%はやめて、全16タイプ・「これからのふたりに」・エステリオの実際の結婚式)。
+/* 最後に、診断でどこまでわかるかを3枚、タップで順に見せる(本人 1/2: 「〇〇のふたり」と%はやめて、全16タイプ・「これからのふたりに」・エステリオの実際の結婚式)。
    「これからのふたりに」の文は shindan/ の「おたがいのトリセツ」を短く言いかえたもの、写真は結果に実際に出るもの(くま WCGF と しば犬 HCLE の組み合わせ、写真は選んだ「好き」ごとに出るもの) */
 var TY = 'WALF WALE WAGF WAGE WCLF WCLE WCGF WCGE HALF HALE HAGF HAGE HCLF HCLE HCGF HCGE'.split(' ');
 var WP = [['out-9', 'アウトドア'], ['food-7', '食べること'], ['ride-4', '乗りもの'], ['watch-5', 'スポーツ観戦']];
@@ -252,21 +252,23 @@ function tourFin(me) {
     ['こんな結婚式が合いそう', 'エステリオの実際の結婚式の写真から', '<div class="fw">' + WP.map(function (x) { return '<figure><img src="' + wpImg(x[0]) + '" alt=""><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>']
   ];
   me.o.classList.add('fin');
-  me.o.innerHTML = '<div class="fc"><h3>こんなところまでわかる</h3><div class="fl" tabindex="0" aria-label="診断でわかること">' + S.map(function (x) {
+  me.o.innerHTML = '<div class="fc"><h3>こんなところまでわかる</h3><div class="fl" aria-live="polite">' + S.map(function (x) {
     return '<section class="fr"><h4>' + x[0] + '</h4>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '<div class="fb">' + x[2] + '</div></section>';
-  }).join('') + '</div><div class="fd">' + S.map(function (x, i) { return '<button type="button" data-fx="' + i + '" aria-label="' + x[0] + '"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
-    '<a class="btn" href="#/shindan" data-tx>診断してみる</a><button type="button" data-ts>アプリをはじめる</button></div>';
-  var fl = me.o.querySelector('.fl'), ds = me.o.querySelectorAll('[data-fx]');
-  var to = function (i) { var c = fl.children[i]; fl.scrollTo({ left: c.offsetLeft - (fl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); };
-  fl.addEventListener('scroll', function () {
-    var n = Math.round(fl.scrollLeft / (fl.children[1].offsetLeft - fl.children[0].offsetLeft));
-    [].forEach.call(ds, function (d, i) { d.classList.toggle('on', i === n); });
-  }, { passive: true });
+  }).join('') + '</div><div class="dots">' + S.map(function () { return '<i></i>'; }).join('') + '</div>' +
+    '<button type="button" class="btn" data-fx></button><button type="button" data-ts></button></div>';
+  var n = -1, t = 0, fl = me.o.querySelector('.fl'), b = me.o.querySelector('.btn');
+  var next = function () {
+    if (Date.now() - t < 350) return; // 続けて押したとき、2枚ぶん進んだり診断が開いたりしないように
+    if (n === S.length - 1) { tourEnd(true); location.hash = '#/shindan'; return; }
+    n++; t = Date.now();
+    [fl.children, me.o.querySelectorAll('.dots i')].forEach(function (l) { [].forEach.call(l, function (x, i) { x.classList.toggle('on', i === n); }); });
+    var last = n === S.length - 1;
+    b.textContent = last ? '診断してみる' : 'つぎへ'; me.o.querySelector('[data-ts]').textContent = last ? 'アプリをはじめる' : 'スキップ';
+  };
   me.o.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-fx]'), c = e.target.closest('.fr');
-    if (b) to(+b.dataset.fx); else if (c) to([].indexOf.call(fl.children, c)); else if (e.target.closest('[data-tx]')) tourEnd(true);
+    if (e.target.closest('[data-fx]') || (n < S.length - 1 && e.target.closest('.fl'))) next();
   });
-  me.o.querySelector('.btn').focus({ preventScroll: true });
+  next(); b.focus({ preventScroll: true });
 }
 function tourFollow(me) { // 画像の読みこみや画面の伸び縮みで位置が動いても、枠をボタンに合わせ続ける
   if (me.fol) return; me.fol = 1; var last = '';
