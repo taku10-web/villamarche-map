@@ -153,21 +153,12 @@ function showSplash() {
 }
 
 /* ---------- はじめての人への案内 ---------- */
-/* 本人 1/2: メニューを見てわかることは書かず、ホーム画面に追加・お気に入り・インスタ・相性診断の4つだけ。離脱されないよう1画面でできるだけ短く */
+/* 本人 1/2: メニューを見てわかることは書かず、ホーム画面に追加・お気に入り・インスタ・相性診断の4つだけ。離脱されないようできるだけ短く。1画面にまとめる案と見比べて、実際の画面を動かしながら案内する形に決定 */
 function isApp() { return window.matchMedia('(display-mode: standalone)').matches || !!navigator.standalone; }
 function addHow() {
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   // インスタやLINEの中で開いた画面では、ホーム画面に追加できない
   return /Instagram|FBAN|FBAV|Line\//.test(ua) ? (ios ? 'Safari' : 'Chrome') + 'で開くと追加できます' : ios ? '共有ボタン →「ホーム画面に追加」' : '︙ →「ホーム画面に追加」';
-}
-function guideHtml() {
-  var li = function (pic, t, d) { return '<li><span class="gp">' + pic + '</span><span><b>' + t + '</b><small>' + d + '</small></span></li>'; };
-  return '<div class="guide"><h3>このアプリでできること</h3><ul>' +
-    (isApp() ? '' : li('<img src="img/logo-180.png" alt="" width="52" height="52">', 'ホーム画面に追加', addHow())) +
-    li('<i class="gf">♡</i>', '気になるお店は ♡', 'お気に入りに保存できます') +
-    li('<i class="gi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".7" fill="currentColor"/></svg></i>', 'お店のインスタへ直行', '紹介画像の @ のボタンを押すだけ') +
-    '<li><a href="#/shindan"><span class="gp"><img src="shindan/types/HALF.webp" alt="" width="52" height="52"></span><span><b>ふたりの相性診断</b><small>12問で、ふたりの動物タイプがわかる</small></span><em>›</em></a></li>' +
-    '</ul><button type="button" class="btn" data-gx>OK</button></div>';
 }
 function guideFirst() {
   // 一度出したら次からは出さない。もう使っている人(お気に入りなどの保存がある人)と、ホーム画面のアプリにも出さない
@@ -175,16 +166,11 @@ function guideFirst() {
     if (localStorage.getItem('vm-guide') || localStorage.getItem('vm-fav') || localStorage.getItem('vm-a2hs') || isApp()) return;
     localStorage.setItem('vm-guide', '1');
   } catch (e) { return; }
-  if (!location.hash.replace(/^#\/?/, '')) guideOpen();
+  if (!location.hash.replace(/^#\/?/, '')) tourStart();
 }
 document.addEventListener('click', function (e) {
-  if (e.target.closest('[data-gx]')) closeSheet();
-  else if (e.target.closest('[data-guide]')) guideOpen();
+  if (e.target.closest('[data-guide]')) tourStart();
 });
-/* 案は2つ。sheet: 1画面にまとめる / tour: 実際の画面を動かしながら順に案内する(本人 1/2 見比べ中。決まったら片方を消す) */
-var GUIDE = window.VM_GUIDE || 'sheet';
-function guideOpen() { if ((window.VM_GUIDE || GUIDE) === 'tour') tourStart(); else openSheet(guideHtml()); }
-
 /* 実際のボタンを光らせて順に案内する。光っている所を押すか「つぎへ」で進み、「スキップ」でいつでも閉じる */
 var tour = null;
 function tourCard(sel) { // お気に入りとインスタのボタンが両方ある最初のお店
