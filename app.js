@@ -178,11 +178,12 @@ function tourCard(sel) { // お気に入りとインスタのボタンが両方�
   return c && c.querySelector(sel);
 }
 function tourSteps() {
-  return [ // ホーム画面に追加を最初に(本人 1/2)
-    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
-    { h: '#/search', el: function () { return tourCard('.favi'); }, t: '気になるお店は、♡ をタップ', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
+  return [ // ホーム画面に追加は「忘れちゃうから」一番最後(本人 1/2)
+    { h: '#/search', el: function () { return tourCard('.favi'); }, t: '行きたいお店を、先にチェック', d: '♡ のお店を、マップにまとめて出せます', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
     { h: '#/search', el: function () { return tourCard('.ighit'); }, t: 'お店のインスタは、ここから' }, // 案内の途中でアプリから出ないよう、押しても開かずにつぎへ進む
-    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから' } // 押しても「つぎへ」でも、結果のサンプルへ
+    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから' }, // 押しても「つぎへ」でも、結果のサンプルへ
+    { fin: 1 },
+    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() }
   ].filter(Boolean);
 }
 function tourStart() {
@@ -197,8 +198,10 @@ function tourStart() {
   o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-ts]')) return tourEnd();
-    if (tour.busy) return;
-    if (e.target.closest('[data-tn]')) return tourNext();
+    if (tour.busy || Date.now() - tour.at < 350) return; // 続けて押したとき、次の場面まで進まないように
+    var end = tour.i === tour.s.length - 1;
+    if (e.target.closest('[data-tn]')) return end ? tourShindan() : tourNext();
+    if (end) return;
     var b = tour.el && tour.el.getBoundingClientRect(), s = tour.s[tour.i];
     if (!b || e.target.closest('.tb') || e.clientX < b.left - 8 || e.clientX > b.right + 8 || e.clientY < b.top - 8 || e.clientY > b.bottom + 8) return;
     if (!s.act) return tourNext();
@@ -213,9 +216,11 @@ function tourEnd(stay) {
   if (!stay) window.scrollTo(0, 0);
   if (!stay && location.hash === '#/search') location.replace('#/'); // 途中でやめてもトップに戻す
 }
+function tourShindan() { tourEnd(true); location.hash = '#/shindan'; }
 function tourNext() {
   var me = tour, s = me.s[++me.i];
-  if (!s) return tourFin(me);
+  if (!s) return tourEnd();
+  if (s.fin) return tourFin(me);
   me.busy = true; me.el = null; me.o.classList.add('wait');
   if ((location.hash || '#/') !== s.h) location.replace(s.h);
   var n = 0;
@@ -232,8 +237,10 @@ function tourNext() {
     me.el = el; me.busy = false;
     me.o.querySelector('p').textContent = s.t;
     me.o.querySelector('small').textContent = s.d || ''; me.o.querySelector('small').hidden = !s.d;
-    me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
-    var nx = me.o.querySelector('[data-tn]'); nx.textContent = 'つぎへ';
+    me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return x.fin ? '' : '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
+    var nx = me.o.querySelector('[data-tn]'), end = me.i === me.s.length - 1;
+    nx.textContent = end ? '診断してみる' : 'つぎへ'; me.o.querySelector('.tf [data-ts]').textContent = end ? 'アプリをはじめる' : 'スキップ';
+    me.o.classList.toggle('end', end); me.at = Date.now();
     tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
   })();
 }
@@ -252,21 +259,27 @@ function tourFin(me) {
     ['こんな結婚式が合いそう', 'エステリオの実際の結婚式の写真から', '<div class="fw">' + WP.map(function (x) { return '<figure><img src="' + wpImg(x[0]) + '" alt=""><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>']
   ];
   me.o.classList.add('fin');
-  me.o.innerHTML = '<div class="fc"><h3>こんなところまでわかる</h3><div class="fl" aria-live="polite">' + S.map(function (x) {
+  var fc = document.createElement('div'), end = me.i === me.s.length - 1; fc.className = 'fc'; me.o.appendChild(fc);
+  fc.innerHTML = '<h3>こんなところまでわかる</h3><div class="fl" aria-live="polite">' + S.map(function (x) {
     return '<section class="fr"><h4>' + x[0] + '</h4>' + (x[1] ? '<small>' + x[1] + '</small>' : '') + '<div class="fb">' + x[2] + '</div></section>';
   }).join('') + '</div><div class="dots">' + S.map(function () { return '<i></i>'; }).join('') + '</div>' +
-    '<button type="button" class="btn" data-fx></button><button type="button" data-ts></button></div>';
-  var n = -1, t = 0, fl = me.o.querySelector('.fl'), b = me.o.querySelector('.btn');
+    '<button type="button" class="btn" data-fx></button><button type="button" data-ts></button>';
+  var n = -1, t = 0, fl = fc.querySelector('.fl'), b = fc.querySelector('.btn');
   var next = function () {
     if (Date.now() - t < 350) return; // 続けて押したとき、2枚ぶん進んだり診断が開いたりしないように
-    if (n === S.length - 1) { tourEnd(true); location.hash = '#/shindan'; return; }
+    if (n === S.length - 1) {
+      if (end) return tourShindan();
+      fc.remove(); me.o.classList.remove('fin'); return tourNext();
+    }
     n++; t = Date.now();
-    [fl.children, me.o.querySelectorAll('.dots i')].forEach(function (l) { [].forEach.call(l, function (x, i) { x.classList.toggle('on', i === n); }); });
-    var last = n === S.length - 1;
-    b.textContent = last ? '診断してみる' : 'つぎへ'; me.o.querySelector('[data-ts]').textContent = last ? 'アプリをはじめる' : 'スキップ';
+    [fl.children, fc.querySelectorAll('.dots i')].forEach(function (l) { [].forEach.call(l, function (x, i) { x.classList.toggle('on', i === n); }); });
+    var last = end && n === S.length - 1; // ホーム画面のアプリでは、ここが最後の場面
+    b.textContent = last ? '診断してみる' : 'つぎへ'; fc.querySelector('[data-ts]').textContent = last ? 'アプリをはじめる' : 'スキップ';
   };
-  me.o.addEventListener('click', function (e) {
-    if (e.target.closest('[data-fx]') || (n < S.length - 1 && e.target.closest('.fl'))) next();
+  fc.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ts]')) return;
+    e.stopPropagation();
+    if (e.target.closest('[data-fx]') || (!(end && n === S.length - 1) && e.target.closest('.fl'))) next();
   });
   next(); b.focus({ preventScroll: true });
 }
