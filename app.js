@@ -166,7 +166,7 @@ function vBooking() {
     '<h4 class="band"><small>かんたん見積もりをした方に</small>当日限定の特典</h4><ul>' + B.perks.map(function (x, i) {
       return '<li>' + ill(x.img) + '<div><em>特典 ' + (i + 1) + '</em><b>' + esc(x.t) + '</b><p>' + esc(x.d) + '</p></div></li>';
     }).join('') + '</ul><p class="nt">' + B.notes.map(esc).join('<br>') + '</p>' +
-    '<p class="nt dl">当日お申し込みのうえご成約の方には、' + esc(B.deal.t) + '。' + esc(B.deal.d) + '。</p></section>' +
+    '<p class="nt dl">花嫁フェス会場でご予約のうえ、ご成約された方には、' + esc(B.deal.t) + '。' + esc(B.deal.d) + '。</p></section>' +
     '<div class="card"><h4>どんな見積もりができる?</h4><p>' + esc(B.about) + '</p></div>' +
     // ここから下は「あわせて楽しめます」(衣裳展示→Instagram)。フリマは花嫁フェスの一部ではないので載せない(本人 12/28)
     '<h4 class="also">あわせて楽しめます</h4><p class="lead s" style="margin-top:4px">衣裳展示は、見るだけでも大歓迎です。</p>' +
@@ -180,7 +180,7 @@ function vBooking() {
 function infoHtml() {
   if (!(E.info || []).length) return '';
   return '<section class="card info"><h3>ご来場の前に</h3><dl class="kv">' + E.info.map(function (x) {
-    return '<dt>' + esc(x.t) + '</dt><dd>' + esc(x.d) + (x.ig ? '<a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a>' : '') + '</dd>';
+    return '<dt>' + esc(x.t) + '</dt><dd>' + esc(x.d) + (x.ig ? '<a href="' + esc(E.instagram) + '" target="_blank" rel="noopener">公式Instagramを見る</a>' : '') + (x.href ? '<a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.btn) + '</a>' : '') + '</dd>';
   }).join('') + '</dl></section>';
 }
 function vHome() {
@@ -952,6 +952,12 @@ function vShop(s) {
 
 /* --- フリマ --- */
 var fDay = '30';
+/* 出店者の募集の案内。締切(data.js の flea.recruit.until)を過ぎたら出さない */
+function fleaRecruit() {
+  var r = VM.flea.recruit;
+  if (!r || Date.now() >= Date.parse(r.until)) return '';
+  return '<div class="fleainfo" style="margin:22px 0 0;text-align:center"><b>' + esc(r.text) + '</b></div><a class="btn sub" style="margin:10px 0 0" href="' + esc(r.href) + '" target="_blank" rel="noopener">' + esc(r.btn) + '</a>';
+}
 function fleaAt(d, n) { return (VM.flea.list || []).filter(function (f) { return f.day === d && +f.no === +n; })[0]; }
 function fleaSvg() {
   // ホール: 横10m × 縦16m。上=スクリーン(奥)、下=窓側。1単位=0.1m
@@ -982,7 +988,7 @@ function fleaSvg() {
   return s + '</svg>';
 }
 function vFlea() {
-  if (VM.flea.soon) return header('フリーマーケット') + '<div class="flea"><div class="fleainfo" style="margin:10px 0 0;padding:34px 18px;text-align:center;line-height:1.8"><b style="display:block;font-size:22px;letter-spacing:.08em;margin-bottom:8px">近日公開</b>フリーマーケットの出店情報は、<br>準備ができしだいここに載せます。<br><small style="display:block;margin-top:12px;font-size:13px">会場: ' + esc(VM.flea.venue) + '<br>両日 ' + esc(E.hours) + '</small></div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a></div>';
+  if (VM.flea.soon) return header('フリーマーケット') + '<div class="flea"><div class="fleainfo" style="margin:10px 0 0;padding:34px 18px;text-align:center;line-height:1.8"><b style="display:block;font-size:22px;letter-spacing:.08em;margin-bottom:8px">近日公開</b>フリーマーケットの出店情報は、<br>準備ができしだいここに載せます。<br><small style="display:block;margin-top:12px;font-size:13px">会場: ' + esc(VM.flea.venue) + '<br>両日 ' + esc(E.hours) + '</small></div><a class="btn g" style="--g:#1A6A8E;margin:14px 0 0" href="#/map/@' + VM.places.findIndex(function (p) { return p.go === 'flea'; }) + '">会場の場所をマップで見る</a>' + fleaRecruit() + '</div>';
   if (st.day === '30' || st.day === '31') fDay = st.day;
   var tot = VM.flea.layout.length, cnt = function (d) { return (VM.flea.list || []).filter(function (f) { return f.day === d; }).length; };
   var dbar = '<div class="seg fday" role="group" aria-label="日付">' + ['30', '31'].map(function (d) { return '<button type="button" data-fd="' + d + '" class="' + (fDay === d ? 'on' : '') + '" aria-pressed="' + (fDay === d) + '">' + DY[d] + '<small>' + cnt(d) + '/' + tot + '区画</small></button>'; }).join('') + '</div>';
