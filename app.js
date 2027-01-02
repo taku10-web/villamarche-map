@@ -191,10 +191,10 @@ function tourStart() {
   var o = document.createElement('div'); o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '使い方');
   o.innerHTML = '<div class="hole"></div><div class="tb"><p aria-live="polite"></p><small></small><div class="tf"><button type="button" data-ts>スキップ</button><span class="dots"></span><button type="button" class="nx" data-tn></button></div></div>';
   document.body.appendChild(o);
-  ['WALF', 'HCGE'].forEach(function (k) { new Image().src = 'shindan/types/' + k + '.webp'; }); // 最後の場面の絵を先に読んでおく
+  ['WALF', 'HCGE', 'WCGF', 'HCLE', 'HAGF', 'HCGF'].forEach(function (k) { new Image().src = 'shindan/types/' + k + '.webp'; }); // 最後の場面の絵を先に読んでおく
   tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
-  o.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-  o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('touchmove', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
+  o.addEventListener('wheel', function (e) { if (!e.target.closest('.fl')) e.preventDefault(); }, { passive: false });
   o.addEventListener('click', function (e) {
     if (e.target.closest('[data-ts]')) return tourEnd();
     if (tour.busy) return;
@@ -237,15 +237,35 @@ function tourNext() {
     tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
   })();
 }
-/* 最後に診断の結果のサンプルを見せる(本人 1/2「こんなことがわかりますみたいな簡単な説明」)。組み合わせの名前・タイプ・動物は shindan/ の実際の結果と同じ(WALF+HCGE)。80% はこの組み合わせで実際に出る値 */
+/* 最後に診断の結果の例を見せる(本人 1/2「どんな人が使ってどんな結果が出て」)。横にめくる3組。
+   実在の人の声に見えないよう「結果の例」と書き、名前は動物にする。組み合わせの名前・タイプ・文は shindan/ の実際の結果のまま、相性の%もその組み合わせで実際に出る値 */
+var EX = [
+  { w: '付き合って1年のふたり', a: ['WALF', 'きつね', 'アイデア全開の<br>お祭り隊長'], b: ['HCGE', 'カピバラ', 'あたたかな<br>おもてなし名人'], c: 'ひらめきとやさしさの名コンビ', p: 80,
+    h: 'こんなふたり', d: '旅行ではカピバラさんが計画を立て、きつねさんが楽しい寄り道を見つけます。' },
+  { w: '結婚準備中のふたり', a: ['WCGF', 'くま', '食べて笑って、<br>宴の主役'], b: ['HCLE', 'しば犬', '誠実な<br>王道派'], c: '明るさと誠実さの名コンビ', p: 83,
+    h: 'くまさんのトリセツ', d: '悩んでいるときは、すぐにアドバイスをせず、まず最後まで話を聞いてあげてください。' },
+  { w: '結婚10年のふたり', a: ['HAGF', 'はりねずみ', 'ふたりの<br>物語作家'], b: ['HCGF', 'コアラ', 'やわらかな感性の<br>持ち主'], c: 'やわらかな感性のコンビ', p: 93,
+    h: '似ているところ、ちがうところ', x: [['わいわい', 'ほっこり', 65, 94], ['個性派', '王道', 35, 65], ['論理派', '共感派', 62, 69], ['自由派', '計画派', 31, 38]] }
+];
 function tourFin(me) {
   me.el = null; me.busy = true;
-  var an = function (k, w, t) { return '<div><img src="shindan/types/' + k + '.webp" alt="" width="120" height="120"><small>' + w + '</small><b>' + t + '</b></div>'; };
+  var an = function (x) { return '<div><img src="shindan/types/' + x[0] + '.webp" alt="" width="120" height="120"><small>' + x[1] + '</small><b>' + x[2] + '</b></div>'; };
   me.o.classList.add('fin');
-  me.o.innerHTML = '<div class="fc"><h3>こんなことがわかります</h3><div class="fr"><span class="sm">サンプル</span><div class="fa">' + an('WALF', 'きつね', 'アイデア全開の<br>お祭り隊長') + an('HCGE', 'カピバラ', 'あたたかな<br>おもてなし名人') + '</div>' +
-    '<p>ひらめきとやさしさの名コンビ</p><div class="fs"><span>ふたりの相性</span><em><i></i></em><strong>80%</strong></div></div>' +
+  me.o.innerHTML = '<div class="fc"><h3>こんなことがわかります</h3><div class="fl" tabindex="0" aria-label="結果の例">' + EX.map(function (e) {
+    return '<section class="fr"><h4>' + e.w + '<small>結果の例</small></h4><div class="fa">' + an(e.a) + an(e.b) + '</div><p>' + e.c + '</p><div class="fs"><span>ふたりの相性</span><em><i style="width:' + e.p + '%"></i></em><strong>' + e.p + '%</strong></div>' +
+      '<div class="fh"><b>' + e.h + '</b>' + (e.d ? '<span>' + e.d + '</span>' : e.x.map(function (x) { return '<div class="fx"><span>' + x[0] + '</span><em><i style="left:' + x[2] + '%"></i><i style="left:' + x[3] + '%"></i></em><span>' + x[1] + '</span></div>'; }).join('')) + '</div></section>';
+  }).join('') + '</div><div class="fd">' + EX.map(function (e, i) { return '<button type="button" data-fx="' + i + '" aria-label="' + e.w + 'の例"' + (i ? '' : ' class="on"') + '></button>'; }).join('') + '</div>' +
     '<a class="btn" href="#/shindan" data-tx>診断してみる</a><button type="button" data-ts>アプリをはじめる</button></div>';
-  me.o.addEventListener('click', function (e) { if (e.target.closest('[data-tx]')) tourEnd(true); });
+  var fl = me.o.querySelector('.fl'), ds = me.o.querySelectorAll('[data-fx]');
+  var to = function (i) { var c = fl.children[i]; fl.scrollTo({ left: c.offsetLeft - (fl.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); };
+  fl.addEventListener('scroll', function () {
+    var n = Math.round(fl.scrollLeft / (fl.children[1].offsetLeft - fl.children[0].offsetLeft));
+    [].forEach.call(ds, function (d, i) { d.classList.toggle('on', i === n); });
+  }, { passive: true });
+  me.o.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fx]'), c = e.target.closest('.fr');
+    if (b) to(+b.dataset.fx); else if (c) to([].indexOf.call(fl.children, c)); else if (e.target.closest('[data-tx]')) tourEnd(true);
+  });
   me.o.querySelector('.btn').focus({ preventScroll: true });
 }
 function tourFollow(me) { // 画像の読みこみや画面の伸び縮みで位置が動いても、枠をボタンに合わせ続ける

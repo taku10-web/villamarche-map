@@ -3,7 +3,7 @@
    - 自分の写真: 保存ずみがあればそれを使う(同じ名前で差し替えたら VER を上げる)
    - お店の紹介画像とフォント: 一度見たら保存。画像はアドレスに固有の番号が入るので VER を上げても消さない */
 var VER = 'vm2027-v186', EXT = 'vm2027-ext';
-var CORE = ['./', 'app.js', 'data.js', 'gallery.js', 'manifest.webmanifest', 'img/floor.svg', 'img/hero.jpg', 'img/logo-180.png', 'img/logo-192.png', 'img/logo-tab-48.png', 'img/spots/chapel-in.jpg', 'img/illust/calc.webp', 'img/illust/lottery.webp', 'img/illust/swatch.webp', 'img/illust/dressticket.webp', 'img/illust/camera.webp', 'img/illust/dress.webp', 'shindan/', 'shindan/hero.jpg', 'shindan/types/WALF.webp', 'shindan/types/HCGE.webp'];
+var CORE = ['./', 'app.js', 'data.js', 'gallery.js', 'manifest.webmanifest', 'img/floor.svg', 'img/hero.jpg', 'img/logo-180.png', 'img/logo-192.png', 'img/logo-tab-48.png', 'img/spots/chapel-in.jpg', 'img/illust/calc.webp', 'img/illust/lottery.webp', 'img/illust/swatch.webp', 'img/illust/dressticket.webp', 'img/illust/camera.webp', 'img/illust/dress.webp', 'shindan/', 'shindan/hero.jpg', 'shindan/types/WALF.webp', 'shindan/types/HCGE.webp', 'shindan/types/WCGF.webp', 'shindan/types/HCLE.webp', 'shindan/types/HAGF.webp', 'shindan/types/HCGF.webp'];
 var EXT_HOSTS = ['s3-ap-northeast-1.amazonaws.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', function (e) {
