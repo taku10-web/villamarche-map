@@ -238,7 +238,7 @@ function tourNext() {
   })();
 }
 /* 最後に、診断でどこまでわかるかを3枚で見せる(本人 1/2: 「〇〇のふたり」と%はやめて、全16タイプ・「これからのふたりに」・エステリオの実際の結婚式)。
-   「これからのふたりに」の文(おたがいのトリセツ)と写真は shindan/ の結果に実際に出るもの(くま WCGF と しば犬 HCLE の組み合わせ、写真は選んだ「好き」ごとに出るもの) */
+   「これからのふたりに」の文は shindan/ の「おたがいのトリセツ」を短く言いかえたもの、写真は結果に実際に出るもの(くま WCGF と しば犬 HCLE の組み合わせ、写真は選んだ「好き」ごとに出るもの) */
 var TY = 'WALF WALE WAGF WAGE WCLF WCLE WCGF WCGE HALF HALE HAGF HAGE HCLF HCLE HCGF HCGE'.split(' ');
 var WP = [['out-9', 'アウトドア'], ['food-7', '食べること'], ['ride-4', '乗りもの'], ['watch-5', 'スポーツ観戦']];
 function tyImg(k) { return 'shindan/types/' + k + '.webp'; }
@@ -248,7 +248,7 @@ function tourFin(me) {
   var tip = function (k, w, d) { return '<div class="ft"><img src="' + tyImg(k) + '" alt="" width="84" height="84"><div><b>' + w + '</b><span>' + d + '</span></div></div>'; };
   var S = [
     ['ふたりは、どのタイプ？', '全16タイプの性格', '<div class="f16">' + TY.map(function (k) { return '<img src="' + tyImg(k) + '" alt="" width="64" height="64">'; }).join('') + '</div>'],
-    ['これからのふたりに', '', tip('WCGF', '悩んでいるくまさんに', 'すぐにアドバイスをせず、まず最後まで話を聞いてあげてください。') + tip('HCLE', '疲れているしば犬さんに', 'お出かけに誘うのは、元気が戻ってからにしてあげてください。')],
+    ['これからのふたりに', '', tip('WCGF', '悩んでいるくまさんには', 'まず、ゆっくり話を<br>聞いてあげましょう。') + tip('HCLE', '疲れているしば犬さんには', '元気が戻ってから、<br>お出かけに誘いましょう。')],
     ['こんな結婚式が合いそう', 'エステリオの実際の結婚式の写真から', '<div class="fw">' + WP.map(function (x) { return '<figure><img src="' + wpImg(x[0]) + '" alt=""><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>']
   ];
   me.o.classList.add('fin');
