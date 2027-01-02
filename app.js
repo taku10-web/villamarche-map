@@ -155,13 +155,15 @@ function showSplash() {
 /* ---------- はじめての人への案内 ---------- */
 /* 本人 1/2: メニューを見てわかることは書かず、ホーム画面に追加・お気に入り・インスタ・相性診断の4つだけ。離脱されないよう1画面でできるだけ短く */
 function isApp() { return window.matchMedia('(display-mode: standalone)').matches || !!navigator.standalone; }
-function guideHtml() {
+function addHow() {
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   // インスタやLINEの中で開いた画面では、ホーム画面に追加できない
-  var add = /Instagram|FBAN|FBAV|Line\//.test(ua) ? (ios ? 'Safari' : 'Chrome') + 'で開くと追加できます' : ios ? '共有ボタン →「ホーム画面に追加」' : '︙ →「ホーム画面に追加」';
+  return /Instagram|FBAN|FBAV|Line\//.test(ua) ? (ios ? 'Safari' : 'Chrome') + 'で開くと追加できます' : ios ? '共有ボタン →「ホーム画面に追加」' : '︙ →「ホーム画面に追加」';
+}
+function guideHtml() {
   var li = function (pic, t, d) { return '<li><span class="gp">' + pic + '</span><span><b>' + t + '</b><small>' + d + '</small></span></li>'; };
   return '<div class="guide"><h3>このアプリでできること</h3><ul>' +
-    (isApp() ? '' : li('<img src="img/logo-180.png" alt="" width="52" height="52">', 'ホーム画面に追加', add)) +
+    (isApp() ? '' : li('<img src="img/logo-180.png" alt="" width="52" height="52">', 'ホーム画面に追加', addHow())) +
     li('<i class="gf">♡</i>', '気になるお店は ♡', 'お気に入りに保存できます') +
     li('<i class="gi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".7" fill="currentColor"/></svg></i>', 'お店のインスタへ直行', '紹介画像の @ のボタンを押すだけ') +
     '<li><a href="#/shindan"><span class="gp"><img src="shindan/types/HALF.webp" alt="" width="52" height="52"></span><span><b>ふたりの相性診断</b><small>12問で、ふたりの動物タイプがわかる</small></span><em>›</em></a></li>' +
@@ -173,12 +175,91 @@ function guideFirst() {
     if (localStorage.getItem('vm-guide') || localStorage.getItem('vm-fav') || localStorage.getItem('vm-a2hs') || isApp()) return;
     localStorage.setItem('vm-guide', '1');
   } catch (e) { return; }
-  if (!location.hash.replace(/^#\/?/, '')) openSheet(guideHtml());
+  if (!location.hash.replace(/^#\/?/, '')) guideOpen();
 }
 document.addEventListener('click', function (e) {
   if (e.target.closest('[data-gx]')) closeSheet();
-  else if (e.target.closest('[data-guide]')) openSheet(guideHtml());
+  else if (e.target.closest('[data-guide]')) guideOpen();
 });
+/* 案は2つ。sheet: 1画面にまとめる / tour: 実際の画面を動かしながら順に案内する(本人 1/2 見比べ中。決まったら片方を消す) */
+var GUIDE = window.VM_GUIDE || 'sheet';
+function guideOpen() { if ((window.VM_GUIDE || GUIDE) === 'tour') tourStart(); else openSheet(guideHtml()); }
+
+/* 実際のボタンを光らせて順に案内する。光っている所を押すか「つぎへ」で進み、「スキップ」でいつでも閉じる */
+var tour = null;
+function tourCard(sel) { // お気に入りとインスタのボタンが両方ある最初のお店
+  var c = [].filter.call(document.querySelectorAll('#sld .sc'), function (x) { return x.querySelector('.ighit') && x.querySelector('.favi'); })[0];
+  return c && c.querySelector(sel);
+}
+function tourSteps() {
+  return [
+    { h: '#/search', el: function () { return tourCard('.favi'); }, t: '気になるお店は、♡ をタップ', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
+    { h: '#/search', el: function () { return tourCard('.ighit'); }, t: 'お店のインスタは、ここから' }, // 案内の途中でアプリから出ないよう、押しても開かずにつぎへ進む
+    isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
+    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから', last: 1, act: function () { location.hash = '#/shindan'; } }
+  ].filter(Boolean);
+}
+function tourStart() {
+  if (tour) return;
+  closeSheet(); st.g = 'all'; st.q = ''; st.pur = '';
+  var o = document.createElement('div'); o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '使い方');
+  o.innerHTML = '<div class="hole"></div><div class="tb"><p aria-live="polite"></p><small></small><div class="tf"><button type="button" data-ts>スキップ</button><span class="dots"></span><button type="button" class="nx" data-tn></button></div></div>';
+  document.body.appendChild(o);
+  tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
+  o.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  o.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ts]')) return tourEnd();
+    if (tour.busy) return;
+    if (e.target.closest('[data-tn]')) return tourNext();
+    var b = tour.el && tour.el.getBoundingClientRect(), s = tour.s[tour.i];
+    if (!b || e.target.closest('.tb') || e.clientX < b.left - 8 || e.clientX > b.right + 8 || e.clientY < b.top - 8 || e.clientY > b.bottom + 8) return;
+    if (s.last) { tourEnd(true); return s.act(); }
+    if (!s.act) return tourNext();
+    s.act(tour.el); o.querySelector('p').textContent = s.done; tour.busy = true;
+    var me = tour; setTimeout(function () { if (tour === me) tourNext(); }, 900);
+  });
+  tourNext();
+}
+function tourEnd(stay) {
+  if (!tour) return;
+  tour.o.remove(); tour = null;
+  if (!stay && location.hash === '#/search') location.replace('#/'); // 途中でやめてもトップに戻す
+}
+function tourNext() {
+  var me = tour, s = me.s[++me.i];
+  if (!s) return tourEnd();
+  me.busy = true; me.el = null; me.o.classList.add('wait');
+  if ((location.hash || '#/') !== s.h) location.replace(s.h);
+  var n = 0;
+  (function find() { // 画面が切りかわり、紹介画像が出るまで少し待つ
+    if (tour !== me) return;
+    var el = (location.hash || '#/') === s.h && s.el(), im = el && el.closest('.pic') && el.closest('.pic').querySelector('img');
+    if ((!el || (im && !im.complete)) && n++ < 30) return void setTimeout(find, 100);
+    if (!el) { me.busy = false; return tourNext(); }
+    var r = el.getBoundingClientRect();
+    window.scrollTo(0, Math.max(0, window.scrollY + r.top + r.height / 2 - innerHeight * .42));
+    me.el = el; me.busy = false;
+    me.o.querySelector('p').textContent = s.t;
+    me.o.querySelector('small').textContent = s.d || ''; me.o.querySelector('small').hidden = !s.d;
+    me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
+    me.o.querySelector('[data-ts]').style.visibility = s.last ? 'hidden' : '';
+    var nx = me.o.querySelector('[data-tn]'); nx.textContent = s.last ? 'おわる' : 'つぎへ';
+    tourPlace(); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
+  })();
+}
+function tourPlace() {
+  if (!tour || !tour.el) return;
+  var b = tour.el.getBoundingClientRect(), h = tour.o.querySelector('.hole'), t = tour.o.querySelector('.tb'), g = 7;
+  h.style.cssText = 'left:' + (b.left - g) + 'px;top:' + (b.top - g) + 'px;width:' + (b.width + g * 2) + 'px;height:' + (b.height + g * 2) + 'px';
+  var below = b.bottom + g + 18, fits = below + t.offsetHeight + 12 < innerHeight;
+  t.style.top = (fits ? below : Math.max(12, b.top - g - 18 - t.offsetHeight)) + 'px';
+  t.classList.toggle('up', !fits);
+  t.style.setProperty('--ax', Math.max(24, Math.min(t.offsetWidth - 24, b.left + b.width / 2 - t.offsetLeft)) + 'px');
+}
+window.addEventListener('resize', tourPlace);
+window.addEventListener('keydown', function (e) { if (e.key === 'Escape') tourEnd(); });
+window.addEventListener('popstate', function () { if (tour && (location.hash || '#/') !== tour.s[tour.i].h) tourEnd(true); });
 
 /* ---------- 画面 ---------- */
 var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
