@@ -182,7 +182,7 @@ function tourSteps() {
     isApp() ? null : { h: '#/', el: function () { return document.getElementById('a2hs') || document.querySelector('.hero'); }, t: 'ホーム画面に追加できます', d: addHow() },
     { h: '#/search', el: function () { return tourCard('.favi'); }, t: '気になるお店は、♡ をタップ', done: 'お気に入りに保存しました', act: function (el) { if (el.getAttribute('aria-pressed') !== 'true') el.click(); } },
     { h: '#/search', el: function () { return tourCard('.ighit'); }, t: 'お店のインスタは、ここから' }, // 案内の途中でアプリから出ないよう、押しても開かずにつぎへ進む
-    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから', last: 1, act: function () { location.hash = '#/shindan'; } }
+    { h: '#/', el: function () { return document.querySelector('.menu a[href="#/shindan"]'); }, t: 'ふたりの相性診断は、ここから' } // 押しても「つぎへ」でも、結果のサンプルへ
   ].filter(Boolean);
 }
 function tourStart() {
@@ -191,6 +191,7 @@ function tourStart() {
   var o = document.createElement('div'); o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '使い方');
   o.innerHTML = '<div class="hole"></div><div class="tb"><p aria-live="polite"></p><small></small><div class="tf"><button type="button" data-ts>スキップ</button><span class="dots"></span><button type="button" class="nx" data-tn></button></div></div>';
   document.body.appendChild(o);
+  ['WALF', 'HCGE'].forEach(function (k) { new Image().src = 'shindan/types/' + k + '.webp'; }); // 最後の場面の絵を先に読んでおく
   tour = { o: o, i: -1, s: tourSteps(), el: null, busy: false };
   o.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
   o.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
@@ -200,7 +201,6 @@ function tourStart() {
     if (e.target.closest('[data-tn]')) return tourNext();
     var b = tour.el && tour.el.getBoundingClientRect(), s = tour.s[tour.i];
     if (!b || e.target.closest('.tb') || e.clientX < b.left - 8 || e.clientX > b.right + 8 || e.clientY < b.top - 8 || e.clientY > b.bottom + 8) return;
-    if (s.last) { tourEnd(true); return s.act(); }
     if (!s.act) return tourNext();
     s.act(tour.el); o.querySelector('p').textContent = s.done; tour.busy = true;
     var me = tour; setTimeout(function () { if (tour === me) tourNext(); }, 900);
@@ -210,11 +210,12 @@ function tourStart() {
 function tourEnd(stay) {
   if (!tour) return;
   tour.o.remove(); tour = null;
+  if (!stay) window.scrollTo(0, 0);
   if (!stay && location.hash === '#/search') location.replace('#/'); // 途中でやめてもトップに戻す
 }
 function tourNext() {
   var me = tour, s = me.s[++me.i];
-  if (!s) return tourEnd();
+  if (!s) return tourFin(me);
   me.busy = true; me.el = null; me.o.classList.add('wait');
   if ((location.hash || '#/') !== s.h) location.replace(s.h);
   var n = 0;
@@ -232,10 +233,20 @@ function tourNext() {
     me.o.querySelector('p').textContent = s.t;
     me.o.querySelector('small').textContent = s.d || ''; me.o.querySelector('small').hidden = !s.d;
     me.o.querySelector('.dots').innerHTML = me.s.map(function (x, i) { return '<i' + (i === me.i ? ' class="on"' : '') + '></i>'; }).join('');
-    me.o.querySelector('[data-ts]').style.visibility = s.last ? 'hidden' : '';
-    var nx = me.o.querySelector('[data-tn]'); nx.textContent = s.last ? 'おわる' : 'つぎへ';
+    var nx = me.o.querySelector('[data-tn]'); nx.textContent = 'つぎへ';
     tourPlace(); tourFollow(me); me.o.classList.remove('wait'); nx.focus({ preventScroll: true });
   })();
+}
+/* 最後に診断の結果のサンプルを見せる(本人 1/2「こんなことがわかりますみたいな簡単な説明」)。組み合わせの名前・タイプ・動物は shindan/ の実際の結果と同じ(WALF+HCGE)。80% はこの組み合わせで実際に出る値 */
+function tourFin(me) {
+  me.el = null; me.busy = true;
+  var an = function (k, w, t) { return '<div><img src="shindan/types/' + k + '.webp" alt="" width="120" height="120"><small>' + w + '</small><b>' + t + '</b></div>'; };
+  me.o.classList.add('fin');
+  me.o.innerHTML = '<div class="fc"><h3>こんなことがわかります</h3><div class="fr"><span class="sm">サンプル</span><div class="fa">' + an('WALF', 'きつね', 'アイデア全開の<br>お祭り隊長') + an('HCGE', 'カピバラ', 'あたたかな<br>おもてなし名人') + '</div>' +
+    '<p>ひらめきとやさしさの名コンビ</p><div class="fs"><span>ふたりの相性</span><em><i></i></em><strong>80%</strong></div></div>' +
+    '<a class="btn" href="#/shindan" data-tx>診断してみる</a><button type="button" data-ts>アプリをはじめる</button></div>';
+  me.o.addEventListener('click', function (e) { if (e.target.closest('[data-tx]')) tourEnd(true); });
+  me.o.querySelector('.btn').focus({ preventScroll: true });
 }
 function tourFollow(me) { // 画像の読みこみや画面の伸び縮みで位置が動いても、枠をボタンに合わせ続ける
   if (me.fol) return; me.fol = 1; var last = '';
@@ -256,7 +267,7 @@ function tourPlace() {
 }
 window.addEventListener('resize', tourPlace);
 window.addEventListener('keydown', function (e) { if (e.key === 'Escape') tourEnd(); });
-window.addEventListener('popstate', function () { if (tour && (location.hash || '#/') !== tour.s[tour.i].h) tourEnd(true); });
+window.addEventListener('popstate', function () { if (tour && (location.hash || '#/') !== (tour.s[tour.i] || { h: '#/' }).h) tourEnd(true); });
 
 /* ---------- 画面 ---------- */
 var FAIR = 'https://select.crm.oiwaii-taian.com/customer/public/bridal_fair_pages/uYuoFF0qslxtUAQXw2CFJeeGN6ydmyFa/fairs';
