@@ -108,7 +108,7 @@ h3{font-size:17px;margin:24px 0 6px;line-height:1.5}
 /* 好きを叶えるなら */
 .wish{border-top:1px solid var(--line);margin-top:34px}
 .plan{border-radius:20px;background:var(--bg);padding:18px;margin:14px 0}
-.plan>b{font-size:19px;line-height:1.5}
+.plan>b{display:block;font-size:19px;line-height:1.5}
 .plan dl{display:grid;grid-template-columns:3.4em 1fr;gap:12px 6px;margin:12px 0}
 .plan dt{font-weight:700;font-size:15px;color:var(--dk)}.plan dd{margin:0;line-height:1.6}.plan dd span{display:block;margin:0 0 4px}
 .plan p{margin:0;padding-top:12px;border-top:1px solid var(--line)}
@@ -136,6 +136,16 @@ h3{font-size:17px;margin:24px 0 6px;line-height:1.5}
 @media(max-width:350px){.two{gap:8px;margin:0 -10px}.per{padding:8px 5px 10px}.per b{font-size:14px;letter-spacing:-.03em}}
 @media(max-width:350px){.tcell{padding:8px 5px 12px;font-size:13.5px;letter-spacing:-.03em}}
 @media(max-width:350px){.tcell .fit{white-space:normal;font-size:13px}}
+.solo .kind{display:block;font-size:25px;font-weight:700;line-height:1.3;color:var(--w)}.card1 .art{width:190px}.card1 h1{font-size:20px;margin:0 0 10px}
+.fav{margin:14px 0 0;padding:12px 14px 14px;border-radius:18px;background:#fff}.fav b{display:block;margin:0 0 8px;font-size:15px}.fav .tags span{background:var(--w,var(--dk));border-color:transparent;color:#fff;font-weight:700;font-size:15px}
+.who2{margin:0 0 4px;font-size:15px;line-height:1.6}.who2 b{color:var(--w)}
+.two2{min-height:88px;border-radius:22px;font-size:19px;margin:0 0 12px;line-height:1.5}.two2 small{display:block;font-size:14px;font-weight:500}.two2.re{background:var(--p2)}.nms{margin-top:22px}
+.pcard{border-radius:20px;background:var(--p2b);padding:18px;margin:24px 0 0}.pcard h2{font-size:20px;margin:0 0 8px}.pcard p{margin:0 0 6px}.pcard button{margin:12px 0 0}
+.mine{display:flex;align-items:center;gap:12px;min-height:0;margin:0 0 12px;padding:8px 16px 8px 8px;border-radius:20px;background:var(--p2b);text-align:left;font-size:16.5px;line-height:1.45}.mine .art{width:68px;flex:none}.mine small{display:block;font-size:13.5px;font-weight:500}
+.nms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nms .field{margin:0 0 14px;font-size:14px}.nms .field input{margin-top:4px;padding:10px 12px;font-size:16px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}.pick button{min-height:0;margin:0;padding:4px 2px 8px;border-radius:16px;background:var(--t);font-size:13px;line-height:1.3;white-space:nowrap}
+.ax s{position:absolute;top:-4px;height:16px;border-radius:9px;background:var(--p2);opacity:.38}
+@media(max-width:350px){.pick{gap:5px;margin:0 -8px 14px}.pick button{font-size:12px;letter-spacing:-.04em}}
 </style>
 </head>
 <body>
@@ -244,7 +254,16 @@ const cpKey=(a,b)=>ORD.indexOf(a)<=ORD.indexOf(b)?a+'+'+b:b+'+'+a;
 const S={mode:null,names:['',''],ans:[[],[]],who:0,step:'top',type:'',likes:[]};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nm=i=>esc(S.names[i]||(i?'ふたりめ':'ひとりめ'));
+const nm=i=>esc(S.names[i]||(S.mode===3||S.pre?anm(i):i?'ふたりめ':'ひとりめ'));
+// 自分の分が先に入っているとき: mode 3 は相手をタイプ(S.pt)で入力、mode 2 + S.pre は相手だけ12問に答える。S.ml は自分の好きなもの。名前が空なら動物の名前
+const ptk=()=>S.mode===3?S.pt:S.ans[1].length===Q.length?code(axes([S.ans[1]])):'';
+const anm=i=>{const a=code(axes([S.ans[0]])),b=ptk();return i?(b?(a===b?'お相手の':'')+AN[b]:'お相手'):AN[a]};
+// 自分のひとりの結果。「ふたりで答える」をしても消えない
+let meM=null;
+function me(){let d=meM;try{d=JSON.parse(localStorage.getItem('vm-shindan-me'))||d}catch(e){}if(!d){const l=last();if(l&&l.mode===1)d={ans:l.ans[0],likes:l.likes}}return d&&d.ans&&d.ans.length===Q.length?d:null}
+function setMe(o){meM={...me(),...o};try{localStorage.setItem('vm-shindan-me',JSON.stringify(meM))}catch(e){}}
+function toPartner(){const m=me();if(S.mode!==3&&!S.pre)S.names=[m&&m.name||'',''];S.step='partner';render()}
+const fromMe=()=>{const m=me();return {ans:[[...m.ans],[]],ml:mig(m.likes),likes:[]}};
 // 各軸の「a側」の割合(0〜1)
 const axes=lists=>AX.map((_,x)=>{let n=0,t=0;lists.forEach(l=>l.forEach((v,i)=>{if(Q[i].x===x){t++;if(v===0)n++}}));return t?n/t:.5});
 const code=r=>AX.map((a,x)=>r[x]>=.5?a.a:a.b).join('');
@@ -257,6 +276,9 @@ const AN={WALF:'きつね',WALE:'とら',WAGF:'うさぎ',WAGE:'ライオン',WC
 const art=(k,alt)=>`<img class="art" src="types/${k}.webp" width="480" height="480" alt="${alt?AN[k]+'のイラスト':''}">`;
 const tint=k=>'#'+tc(k).slice(1).match(/../g).map(h=>Math.round(255-(255-parseInt(h,16))*.14).toString(16).padStart(2,'0')).join('');
 const one=t=>t.replace(/ふたり$/,'人');
+const lkn=a=>mig(a).map(id=>LK.find(l=>l.id===id).n);
+// ひとりの結果のまとめ: 相手に見せる、相手が入力するときに見る
+const mycard=(k,lk)=>`<div class="solo card1" style="--t:${tint(k)};--w:${tc(k)}">${art(k,1)}<span class="kind">${AN[k]}タイプ</span><h1 class="fit">${T[k].n}</h1>${tags(k)}<div class="fav"><b>好きなもの</b><div class="tags">${lkn(lk).map(n=>`<span>${n}</span>`).join('')}</div></div></div>`;
 const tags=k=>`<div class="tags">${[...k].map((c,i)=>`<span>${c===AX[i].a?AX[i].an:AX[i].bn}</span>`).join('')}</div>`;
 const PW=['--w:var(--p1);--t:#E4F0F6','--w:var(--p2);--t:var(--p2b)'];
 let warm=0;
@@ -264,27 +286,62 @@ function preload(){if(warm)return;warm=1;ORD.forEach(k=>{new Image().src=`types/
 
 function render(){
  save();scrollTo(0,0);
- const V={top,names,q:question,swap,res:result,enkai,likes,types};(V[S.step]||top)();
+ const V={top,names,q:question,swap,res:result,enkai,likes,types,pair,partner};(V[S.step]||top)();
  requestAnimationFrame(()=>fitAll(app));
 }
 function top(){
- const L=last();
+ const L=last(),M=me(),mk=M&&code(axes([M.ans]));
  app.innerHTML=`<div class="hero"><img src="hero.jpg" alt="ヴィラ・エステリオの入口とガーデン"></div>
  <div class="pad"><div class="cast">${['WAGF','WALF','HCLE','HCGE'].map(k=>art(k)).join('')}</div>
  <h1>ふたりの相性診断</h1>
  <p class="lead">2択の質問に答えるだけで、<wbr>ふたりの性格と相性が<wbr>わかります。</p>
  <div class="facts"><span><b>12問</b>ひとりずつ</span><span><b>約2分</b>で終わる</span><span><b>16タイプ</b>の性格</span></div>
+ ${M?`<button class="mine" id="mecard">${art(mk)}<span><small>あなたは「${AN[mk]}」タイプ</small>自分の結果を見る</span></button>`:''}
  <button class="pri" data-m="2">ふたりで答える</button>
- <button class="ghost" data-m="1">ひとりで答える(タイプだけ)</button>
+ <button class="ghost" data-m="1">ひとりで答える</button>
  ${L?`<button class="link" id="last">前回の診断結果を見る</button>`:''}
  <button class="link" id="typ">16タイプの一覧を見る</button>
  <p class="small" style="margin:14px 0 6px">おまけに、ふたりの好きなものを叶えた披露宴の実例も、参考にご紹介します。</p>
  <button class="link" id="enk">ご家族のお祝い・ご宴会のご提案を見る</button></div>`;
  document.getElementById('enk').onclick=()=>{S.step='enkai';render()};
  document.getElementById('typ').onclick=()=>{S.step='types';render()};
+ const mc=document.getElementById('mecard');if(mc)mc.onclick=toSolo;
  const lb=document.getElementById('last');if(lb)lb.onclick=()=>{Object.assign(S,last());S.step='res';render()};
- app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;S.ans=[[],[]];S.likes=[];S.who=0;S.step=S.mode===2?'names':'q';render()});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='2')return toPartner();fresh(+b.dataset.m)});
 }
+// nx=1: ひとりで答えたあと、そのまま相手のタイプ選びへ
+function fresh(m,nx){
+ S.mode=m;S.pre=0;S.nx=nx||0;if(nx)S.names=['',''];S.ans=[[],[]];S.likes=[];S.who=0;S.step=m===2?'names':'q';render();
+}
+function partner(){
+ const M=me(),k=M&&code(axes([M.ans]));preload();
+ app.innerHTML=`<div class="pad in"><div class="qh"><button class="bk" id="back" aria-label="もどる">‹</button></div>
+ ${M?`<h2>あなたの分は、もう入っています</h2>
+ <button class="mine" id="solo">${art(k)}<span>${AN[k]}タイプ<small>好きなもの: ${lkn(M.likes).join('、')}</small></span></button>`:''}
+ <h2 style="margin-top:${M?26:6}px">お相手のタイプは?</h2>
+ <button class="pri two2" id="done">もう分かっている</button>
+ <button class="pri two2 re" id="yet">これから答える</button>
+ ${M?`<div class="nms"><label class="field">あなたの名前<input id="n0" maxlength="12" value="${esc(S.names[0])}" placeholder="なくてもOK" autocomplete="off"></label>
+ <label class="field">お相手の名前<input id="n1" maxlength="12" value="${esc(S.names[1])}" placeholder="なくてもOK" autocomplete="off"></label></div>
+ <button class="link" id="redo">自分の分をやり直す</button>
+ <button class="link" id="both">ふたりとも最初から答える</button>`:''}</div>`;
+ const $=i=>document.getElementById(i),v=i=>$('n'+i).value.trim(),nms=()=>{S.names=[v(0),v(1)];setMe({ans:M.ans,likes:M.likes,name:S.names[0]})};
+ $('back').onclick=()=>{S.step='top';render()};
+ if(!M){$('done').onclick=()=>fresh(1,1);$('yet').onclick=()=>fresh(2);return}
+ $('done').onclick=()=>{nms();S.step='pair';render()};
+ $('yet').onclick=()=>{nms();Object.assign(S,{mode:2,pre:1,who:1,step:'swap'},fromMe());render()};
+ $('solo').onclick=toSolo;$('redo').onclick=()=>fresh(1);$('both').onclick=()=>fresh(2);
+}
+function pair(){
+ const M=me();if(!M){S.step='top';return top()}
+ preload();
+ app.innerHTML=`<div class="pad in"><div class="qh"><button class="bk" id="back" aria-label="もどる">‹</button></div>
+ <h2>お相手はどのタイプ?</h2>
+ <div class="pick">${ORD.map(t=>`<button style="--t:${tint(t)}" data-pick="${t}">${art(t)}${AN[t]}</button>`).join('')}</div></div>`;
+ app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{Object.assign(S,{mode:3,pre:0,who:0,pt:b.dataset.pick,step:'likes'},fromMe());render()});
+ document.getElementById('back').onclick=()=>{S.step='partner';render()};
+}
+function toSolo(){const M=me();Object.assign(S,{mode:1,ans:[M.ans,[]],likes:[...M.likes||[]],who:0,pre:0,step:'res'});render()}
 function types(){
  app.innerHTML=`<div class="pad in" style="padding-top:26px"><h2>16タイプの一覧</h2>
  <p class="small">気になるタイプを押すと、くわしく見られます。</p>
@@ -301,14 +358,14 @@ function names(){
  <p class="small" style="margin-top:10px">ニックネームでOK。ひとりずつ交代で答えます。<br>相手の答えは、最後まで見ないでくださいね。</p></div></div>`;
  const v=i=>document.getElementById('n'+i).value.trim();
  document.getElementById('go').onclick=()=>{S.names=[v(0),v(1)];S.step='q';render()};
- document.getElementById('back').onclick=()=>{S.step='top';render()};
+ document.getElementById('back').onclick=()=>{S.step='partner';render()};
 }
 function question(){
  preload();
  const i=S.ans[S.who].length,q=Q[i];
  app.innerHTML=`<div class="pad full" style="${PW[S.who]}">
  <div class="qh"><button class="bk" id="back" aria-label="ひとつもどる">‹</button><div class="bar"><i style="width:${((i+1)/Q.length)*100}%"></i></div><span><b>${i+1}</b> / ${Q.length}</span></div>
- <div class="qb in">${S.mode===2?`<span class="who">${nm(S.who)}さんの番</span>`:''}
+ <div class="qb in">${S.mode===2?`<span class="who">${nm(S.who)}さんの番</span>`:S.nx?'<span class="who">あなたの番</span>':''}
  <h2>${q.q}</h2>
  ${q.a.map((a,j)=>`<button class="opt" data-j="${j}">${a}</button>`).join('')}
  <p class="small">迷ったら、どちらかといえば近いほうを。</p></div></div>`;
@@ -324,22 +381,24 @@ function question(){
  document.getElementById('back').onclick=()=>{
   if(done)return;
   if(i>0)S.ans[S.who].pop();
+  else if(S.pre)S.step='partner';
   else if(S.who===1){S.who=0;S.ans[0].pop()}
-  else S.step=S.mode===2?'names':'top';
+  else S.step=S.mode===2?'names':S.nx?'partner':'top';
   render();
  };
 }
 function swap(){
- app.innerHTML=`<div class="pad full in" style="${PW[1]}"><div class="qb center">${art('WAGF')}<h2 style="margin:0 0 8px">${nm(0)}さん、おつかれさま!</h2>
+ app.innerHTML=`<div class="pad full in" style="${PW[1]}"><div class="qb center">${art('WAGF')}<h2 style="margin:0 0 8px">${S.pre?`${nm(1)}さんの番です`:`${nm(0)}さん、おつかれさま!`}</h2>
  <p style="margin-bottom:22px">スマホを${nm(1)}さんに渡してください。</p>
  <button class="pri" id="go" style="background:var(--w)">${nm(1)}さん、はじめる</button></div></div>`;
  document.getElementById('go').onclick=()=>{S.who=1;S.step='q';render()};
 }
 // 4つのバランス: 1本の線の上に、ひとりなら1つ、ふたりなら2つの丸を置く
-function gauge(rs){
+function gauge(rs,band){
  return `<div>${AX.map((a,x)=>{const A=rs.some(r=>r[x]>=.5),B=rs.some(r=>r[x]<.5);let p=rs.map(r=>(1-r[x])*92+4);
+  const bd=band?`<s style="left:${rs[1][x]>=.5?0:50}%;width:50%"></s>`:'';if(band)p=[p[0]];
   if(p.length===2&&Math.abs(p[0]-p[1])<1){const c=Math.min(94,Math.max(6,p[0]));p=[c-3.5,c+3.5]}
-  return `<div class="ax"><p><span${A?' class="on"':''}>${a.an}</span><span${B?' class="on"':''}>${a.bn}</span></p><em>${p.map((v,i)=>`<i style="left:${v}%;--w:var(--p${i+1})"></i>`).join('')}</em></div>`}).join('')}</div>`;
+  return `<div class="ax"><p><span${A?' class="on"':''}>${a.an}</span><span${B?' class="on"':''}>${a.bn}</span></p><em>${bd}${p.map((v,i)=>`<i style="left:${v}%;--w:var(--p${i+1})"></i>`).join('')}</em></div>`}).join('')}</div>`;
 }
 const about=k=>{const L=[...k];return `<h3>得意なこと</h3><ul class="ul">${L.map(c=>`<li>${TR[c].s}</li>`).join('')}</ul>
  <h3>ちょっと苦手なこと</h3><ul class="ul">${L.map(c=>`<li>${TR[c].w}</li>`).join('')}</ul>
@@ -389,39 +448,43 @@ function careFor(P,Q,pk,qk,pr,qr,seed,w){
  const ord=AX.map((x,i)=>[(pk[i]!==qk[i]?1+Math.abs(pr[i]-qr[i]):0)+Math.abs(pr[i]-.5)+(3-i)*.001,i]).sort((m,n)=>n[0]-m[0]).slice(0,2).map(r=>r[1]);
  return `<div class="care" style="${PW[w]}"><header>${art(pk)}<span>${P}さんのトリセツ<small>${Q}さんへ</small></span></header>${ord.map(x=>{const [h,m]=CR[x][(seed+x)%3];return `<div class="tip"><h3>${h}</h3><p>${m[pk[x]]}</p><p>${m[pk[x]+qk[x]]}</p></div>`}).join('')}</div>`}
 // 性格のちがいから出す「こんなふたり」(2つ)と、おたがいにできること
-function match(a,b,ra,rb){
+function match(a,b,ra,rb,ty){
  const rank=AX.map((x,i)=>[(a[i]!==b[i]?Math.abs(ra[i]-rb[i])+.5:Math.min(Math.abs(ra[i]-.5),Math.abs(rb[i]-.5))*2)+(3-i)*.001,i]).sort((m,n)=>n[0]-m[0]).map(r=>r[1]);
- const cs=[...S.ans[0],...S.ans[1]].reduce((t,c,i)=>(t*3+c+i)%9973,7),v=cs%3;
+ // タイプだけで見るときは、どちらのスマホで見ても同じ文が出るように、タイプの組み合わせで決める
+ const ia=ORD.indexOf(a),ib=ORD.indexOf(b),cs=ty?Math.min(ia,ib)*5+Math.max(ia,ib):[...S.ans[0],...S.ans[1]].reduce((t,c,i)=>(t*3+c+i)%9973,7),v=cs%3,sw=ty&&ia>ib?1:0;
  const sc=rank.slice(0,2).map(i=>{const x=AX[i];if(a[i]!==b[i]){const p=a[i]===x.a?nm(0):nm(1),q=a[i]===x.a?nm(1):nm(0);return SC[i].m[v](p,q)}return SC[i][a[i]===x.a?'a':'b'][v]});
  return {scene:`<ul class="scene">${sc.map(t=>`<li>${t}</li>`).join('')}</ul>`,
-  care:careFor(nm(0),nm(1),a,b,ra,rb,cs,0)+careFor(nm(1),nm(0),b,a,rb,ra,cs+1,1)};
+  care:careFor(nm(0),nm(1),a,b,ra,rb,cs+sw,0)+careFor(nm(1),nm(0),b,a,rb,ra,cs+1-sw,1)};
 }
 function result(){
  let html='<div class="pad in">';
  if(S.mode===1){
-  const r=axes([S.ans[0]]),k=code(r);S.type=k;save();
-  html+=`${face(k)}<div class="sec" style="--w:${tc(k)}"><h2>どんな人?</h2><p class="say">${T[k].d}</p>${about(k)}</div>
+  const r=axes([S.ans[0]]),k=code(r);S.type=k;save();setMe({ans:[...S.ans[0]],likes:[...S.likes]});
+  html+=`${mycard(k,S.likes)}<div class="pcard"><h2>お相手との相性を見る</h2><button class="pri" id="pairb">お相手の分を入れる</button></div><div class="sec" style="--w:${tc(k)}"><h2>どんな人?</h2><p class="say">${T[k].d}</p>${about(k)}</div>
   <div class="sec"><h2>あなたの4つのバランス</h2>${gauge([r])}</div>${ideas([...k],T[k].n)}`+cta();
  }else{
-  const ra=axes([S.ans[0]]),rb=axes([S.ans[1]]),r=axes([S.ans[0],S.ans[1]]);
+  // タイプだけのときは、そのタイプの平均の位置(同じ側どうしの差の平均0.125、反対側どうし0.5)で計算する
+  const ty=S.mode===3,mid=k=>AX.map((x,i)=>k[i]===x.a?.75:.25),my=axes([S.ans[0]]);
+  const ra=ty?mid(code(my)):my,rb=ty?mid(S.pt):axes([S.ans[1]]),r=ty?ra.map((v,i)=>(v+rb[i])/2):axes([S.ans[0],S.ans[1]]);
   const a=code(ra),b=code(rb),k=code(r);S.type=k;save();
   const c=CP[cpKey(a,b)],st=AX.map((_,x)=>a[x]===b[x]?a[x]:'M');
-  const pct=Math.round(100-AX.reduce((s,_,x)=>s+Math.abs(ra[x]-rb[x]),0)/4*40);
-  const m=match(a,b,ra,rb),per=(i,t)=>`<button class="per" style="${PW[i]}" data-type="${t}">${art(t,1)}<span class="nm">${nm(i)}さん</span><b class="fit">${T[t].n}</b><u>くわしく見る</u></button>`;
+  const pct=Math.round(100-AX.reduce((s,_,x)=>s+(ty&&a[x]===b[x]?.125:Math.abs(ra[x]-rb[x])),0)/4*40);
+  const m=match(a,b,ra,rb,ty),per=(i,t)=>`<button class="per" style="${PW[i]}" data-type="${t}">${art(t,1)}<span class="nm">${nm(i)}さん</span><b class="fit">${T[t].n}</b><u>くわしく見る</u></button>`;
   html+=`<div class="duo"><p class="small">${nm(0)}さんと${nm(1)}さんは</p><h1 class="fit">${c[0]}</h1>
   <div class="two">${per(0,a)}${per(1,b)}</div>
   <div class="score"><strong>${pct}<small>%</small></strong><div>ふたりの相性<em><i style="width:${pct}%"></i></em></div></div></div>
   <div class="sec"><h2>こんなふたり</h2><p class="say">${c[1]}</p>${m.scene}</div>
-  <div class="sec"><h2>似ているところ、ちがうところ</h2><div class="key"><span style="${PW[0]}">${nm(0)}さん</span><span style="${PW[1]}">${nm(1)}さん</span></div>${gauge([ra,rb])}</div>
+  <div class="sec"><h2>似ているところ、ちがうところ</h2><div class="key"><span style="${PW[0]}">${nm(0)}さん</span><span style="${PW[1]}">${nm(1)}さん</span></div>${gauge([my,rb],ty)}</div>
   <div class="sec"><h2>おたがいのトリセツ</h2><p class="small">相手ともっと仲よくなれる、ちょっとしたコツです。</p>${m.care}</div>
-  ${ideas(st,c[0])}`+cta();
+  ${ideas(st,c[0])}`+cta()+(ty?'<button class="ghost" id="pairb">ほかのタイプとの相性を見る</button>':'');
  }
  html+=`<button class="pri" id="again">もう一度やる</button>
  <button class="link" data-enk="1">ご家族のお祝い・ご宴会のご提案も見る</button>
  <button class="link" id="typ">16タイプの一覧を見る</button>
  <p class="small" style="margin-top:14px">お遊びの診断です。提案は一例で、ヴィラ・エステリオではふたりの趣味に合わせてテーマを自由に考える披露宴ができます。結果にかかわらず、なんでもご相談ください。</p></div>`;
  app.innerHTML=html;initGal();
- document.getElementById('again').onclick=()=>{S.step='top';S.ans=[[],[]];S.likes=[];S.who=0;render()};
+ const pb=document.getElementById('pairb');if(pb)pb.onclick=()=>{if(S.mode===1)return toPartner();S.step='pair';render()};
+ document.getElementById('again').onclick=()=>{S.step='top';S.ans=[[],[]];S.likes=[];S.who=0;S.pre=0;render()};
  document.getElementById('typ').onclick=()=>{S.step='types';render()};
  app.querySelector('[data-enk]').onclick=()=>{S.step='enkai';render()};
 }
@@ -430,22 +493,24 @@ function likes(){
  S.likes=mig(S.likes).slice(0,3);
  const n=S.likes.length;
  app.innerHTML=`<div class="pad" style="padding-bottom:0"><div class="qh"><button class="bk" id="back" aria-label="ひとつもどる">‹</button><div class="bar"><i style="width:100%"></i></div><span>さいごの質問</span></div>
- <h2 style="margin-top:10px">${S.mode===2?'ふたりの好きなものを、3つまで選んでください':'好きなものを3つまで選んでください'}</h2>
- <p class="small">${S.mode===2?'ふたりで相談してどうぞ。':''}選んだ「好き」が、どんな披露宴になるかをお見せします。</p>
+ <h2 style="margin-top:10px">${S.mode===3||S.pre?`${nm(1)}さんの好きなものを、<br>3つまで選んでください`:S.mode===2?'ふたりの好きなものを、3つまで選んでください':'好きなものを3つまで選んでください'}</h2>
+ ${S.mode===3||S.pre?'':`<p class="small">${S.mode===2?'ふたりで相談してどうぞ。':''}選んだ「好き」が、どんな披露宴になるかをお見せします。</p>`}
  <div class="lgrid">${LK.map(l=>{const on=S.likes.includes(l.id);return `<button class="chip${on?' on':''}" data-id="${l.id}" aria-pressed="${on}"${n===3&&!on?' disabled':''}>${l.n}</button>`}).join('')}</div>
- <div class="dock"><button class="pri" id="go"${n?'':' disabled'}>${n?`結果を見る(${n} / 3)`:'1つ以上選んでください'}</button></div></div>`;
+ <div class="dock"><button class="pri" id="go"${n?'':' disabled'}>${n?`${S.nx&&S.mode===1?'次へ':'結果を見る'}(${n} / 3)`:'1つ以上選んでください'}</button></div></div>`;
  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.id,i=S.likes.indexOf(id);
   if(i>=0)S.likes.splice(i,1);else if(S.likes.length<3)S.likes.push(id);
   likes();save();
   const f=app.querySelector(`[data-id="${id}"]`);if(f)f.focus({preventScroll:true});
  });
- document.getElementById('go').onclick=()=>{if(S.likes.length){S.step='res';render()}};
- document.getElementById('back').onclick=()=>{S.ans[S.who].pop();S.step='q';render()};
+ document.getElementById('go').onclick=()=>{if(!S.likes.length)return;if(S.mode===1&&S.nx){S.nx=0;setMe({ans:[...S.ans[0]],likes:[...S.likes],name:''});S.step='pair'}else S.step='res';render()};
+ document.getElementById('back').onclick=()=>{if(S.mode===3)S.step='pair';else{S.ans[S.who].pop();S.step='q'}render()};
 }
+function both(a,b){if(ORD.indexOf(code(axes([S.ans[0]])))>ORD.indexOf(ptk()))[a,b]=[b,a];const o=a.filter(x=>b.includes(x));for(let i=0;i<3;i++)for(const l of [a,b])if(l[i])o.push(l[i]);return [...new Set(o)]}
 function ideas(st,name){
  S.likes=mig(S.likes);
- const ls=S.likes.map(id=>LK.find(l=>l.id===id)).filter(Boolean);
+ const ow=S.mode===3||S.pre,mine=ow?mig(S.ml):[],own=ow?both(mine,S.likes):S.likes;
+ const ls=own.map(id=>LK.find(l=>l.id===id)).filter(Boolean);
  const k=S.type||'WCGE',pick=i=>st[i]==='M'?k[i]:st[i];
  const th=pick(1),sh=pick(0),tone=pick(3),k4=[0,1,2,3].map(pick).join('');
  // 最初の横スライドは合計6枚: 選んだ好きなものから順番に1枚ずつ(3つなら2枚ずつ、性格に合う順)。最大6枚。足りないときは性格に4軸ぴったりの写真だけで補い、それでも足りなければ6枚未満でよい(本人)
@@ -457,7 +522,7 @@ function ideas(st,name){
  const row=(h,f)=>`<dt>${h}</dt><dd>${ls.map(l=>`<span class="fit">${f(l)}</span>`).join('')}</dd>`;
  return `<div class="sec wish"><h2 class="ka">参考に、<wbr>ふたりの「好き」を<wbr>叶えるなら</h2>
  <p class="small">ヴィラ・エステリオは、ふたりのわがままを叶える式場。好きなものを、そのまま披露宴にできます。</p>
- <div class="plan"><b class="fit">${ls.map(l=>l.rn||l.n).join(' × ')}</b><span class="small">「${name}」のふたりへの提案</span>
+ ${ow?`<p class="who2" style="${PW[0]}"><b>${nm(0)}さんの好き</b> ${lkn(mine).join("、")}</p><p class="who2" style="${PW[1]}"><b>${nm(1)}さんの好き</b> ${lkn(S.likes).join("、")}</p>`:""}<div class="plan"><b${ls.length>3?"":' class="fit"'}>${ls.map(l=>l.rn||l.n).join(' × ')}</b><span class="small">「${name}」のふたりへの提案</span>
  <dl>${row('テーマ',l=>th==='A'?l.s[0]:l.s[1])}${row('料理',l=>l.s[2])}${row('演出',l=>sh==='W'?l.s[3]:l.s[4])}</dl>
  <p>${tone==='F'?'台本どおりより、その場の盛り上がりを大切にした1日に。':'最後は、ふたりの「好き」にちなんだ手紙やムービーで、じんわりと。'}</p></div>
  <div class="pgal" hidden><h3>参考事例</h3><p class="small">ヴィラ・エステリオで、ふたりの「好き」を形にしてきた披露宴の一部です。</p><div class="strip">${galMain.map(f=>fig(f,why[f])).join('')}</div>${galRest.length?`<button class="ghost galmore" data-rest="${galRest.map(f=>f+':'+why[f]).join(' ')}">すべての写真を見る(あと${galRest.length}枚)</button>`:''}</div></div>`;
@@ -529,6 +594,7 @@ function initGal(){const g=app.querySelector('.pgal');if(!g)return;const mb=g.qu
  g.querySelectorAll('img[data-src]:not([src])').forEach(im=>{im.addEventListener('load',()=>{g.hidden=false});im.addEventListener('error',()=>im.parentNode.remove());im.addEventListener('click',()=>{const v=document.createElement('div');v.className='lbox';const b=document.createElement('img');b.src=im.src;b.alt=im.alt;v.appendChild(b);v.addEventListener('click',()=>v.remove());document.body.appendChild(v)});im.src=im.dataset.src})}
 function fitAll(root){(root||document).querySelectorAll('.fit').forEach(e=>{if(e.dataset.fs===undefined)e.dataset.fs=e.style.fontSize;e.style.fontSize=e.dataset.fs;let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>11){f-=.5;e.style.fontSize=f+'px'}})}
 addEventListener('resize',()=>fitAll());
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>fitAll()); // 文字の形が後から届いたら、はみ出しを合わせ直す
 function openType(k){back=document.activeElement;const sh=sheet.firstChild;sh.innerHTML=detail(k);sheet.classList.add('open');fitAll(sh);sh.scrollTop=0;sh.focus({preventScroll:true});requestAnimationFrame(()=>{sh.scrollTop=0})}
 let back=null;
 function closeSheet(){sheet.classList.remove('open');if(back&&back.isConnected)back.focus({preventScroll:true})}
